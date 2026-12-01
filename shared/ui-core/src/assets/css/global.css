@@ -77,25 +77,53 @@ img, picture, video, canvas, svg {
   --md-on-primary: #FFFFFF;
   --md-primary-container: #EADDFF;
   --md-on-primary-container: #21005D;
+  --md-secondary: #625B71;
+  --md-on-secondary: #FFFFFF;
   --md-secondary-container: #E8DEF8;
   --md-on-secondary-container: #1D192B;
+  --md-tertiary: #7D5260;
+  --md-on-tertiary: #FFFFFF;
+  --md-tertiary-container: #FFD8E4;
+  --md-on-tertiary-container: #31111D;
   
   --md-background: #FEF7FF;
   --md-on-background: #1D1B20;
   
   --md-surface: #FEF7FF;
+  --md-surface-container-lowest: #FFFFFF;
   --md-surface-container-low: #F7F2FA;
+  --md-surface-container: #F3EDF7;
+  --md-surface-container-high: #ECE6F0;
   --md-surface-container-highest: #E6E0E9;
   --md-surface-variant: #E7E0EC;
   --md-on-surface-variant: #49454F;
   
   --md-outline: #79747E;
+  --md-outline-variant: #CAC4D0;
+
+  /* Semantic accents: full role sets so any component can tint itself. */
   --md-error: #B3261E;
+  --md-on-error: #FFFFFF;
+  --md-error-container: #F9DEDC;
+  --md-on-error-container: #410E0B;
+  --md-success: #2E7D32;
+  --md-on-success: #FFFFFF;
+  --md-success-container: #D6F0D7;
+  --md-on-success-container: #0B3D0E;
+  --md-warning: #7A5900;
+  --md-on-warning: #FFFFFF;
+  --md-warning-container: #FFE0B2;
+  --md-on-warning-container: #4A2800;
+  --md-info: #00639B;
+  --md-on-info: #FFFFFF;
+  --md-info-container: #D1E4FF;
+  --md-on-info-container: #001D36;
+
   --md-section-gap: 24px;
 }
 
 /* El selector donde se inyecta la clase reactiva */
-body.dark-theme,.dark-theme {
+body.zn-theme-dark,.zn-theme-dark,body.dark-theme,.dark-theme {
   /* ==========================================================================
      PALETA M3 - MODO OSCURO (Inversión de Tokens)
      ========================================================================== */
@@ -103,20 +131,46 @@ body.dark-theme,.dark-theme {
   --md-on-primary: #381E72;
   --md-primary-container: #4F378B;
   --md-on-primary-container: #EADDFF;
+  --md-secondary: #CCC2DC;
+  --md-on-secondary: #332D41;
   --md-secondary-container: #4A4458;
   --md-on-secondary-container: #E8DEF8;
+  --md-tertiary: #EFB8C8;
+  --md-on-tertiary: #492532;
+  --md-tertiary-container: #633B48;
+  --md-on-tertiary-container: #FFD8E4;
   
   --md-background: #141218;
   --md-on-background: #E6E1E5;
   
   --md-surface: #141218;
+  --md-surface-container-lowest: #0F0D13;
   --md-surface-container-low: #1D1B20;
+  --md-surface-container: #211F26;
+  --md-surface-container-high: #2B2930;
   --md-surface-container-highest: #36343B;
   --md-surface-variant: #49454F;
   --md-on-surface-variant: #CAC4D0;
   
   --md-outline: #938F99;
+  --md-outline-variant: #49454F;
+
   --md-error: #F2B8B5;
+  --md-on-error: #601410;
+  --md-error-container: #8C1D18;
+  --md-on-error-container: #F9DEDC;
+  --md-success: #8BD48F;
+  --md-on-success: #00390F;
+  --md-success-container: #1B5E20;
+  --md-on-success-container: #D7F0D7;
+  --md-warning: #FFB95C;
+  --md-on-warning: #452B00;
+  --md-warning-container: #5B3F00;
+  --md-on-warning-container: #FFDEA8;
+  --md-info: #9CCBFF;
+  --md-on-info: #00325B;
+  --md-info-container: #00497D;
+  --md-on-info-container: #D1E4FF;
 }
 
 /* ==========================================================================

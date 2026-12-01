@@ -5,6 +5,7 @@
     :tabindex="tabindex"
     :aria-checked="ariaChecked"
     :aria-disabled="disabled ? 'true' : undefined"
+    :style="schemeStyle"
     @click="onClick"
     @keydown="onKeydown"
   >
@@ -39,6 +40,8 @@
 
 <script setup>
 import { computed, useSlots } from 'vue'
+import { useSchemeStyle } from '../../composables/useSchemeStyle.js'
+import { isSchemeVariant } from '../../theme/scheme.js'
 
 /**
  * Chip MD3. Las cuatro variantes de Material Design 3 comparten la misma
@@ -73,8 +76,18 @@ const props = defineProps({
   clickable: { type: Boolean, default: false },
   /** Estilo elevado de MD3 (assist, filter y suggestion). */
   elevated: { type: Boolean, default: false },
-  removeLabel: { type: String, default: '' }
+  removeLabel: { type: String, default: '' },
+  /** Named color scheme for this chip (`success`, `error`…). */
+  scheme: { type: String, default: 'default', validator: isSchemeVariant },
+  /** Custom seed color; wins over `scheme`. */
+  color: { type: String, default: '' }
 })
+
+const schemeStyle = useSchemeStyle(() => ({
+  scheme: props.scheme,
+  color: props.color,
+  decoration: 'container'
+}))
 
 const emit = defineEmits(['click', 'remove'])
 const slots = useSlots()

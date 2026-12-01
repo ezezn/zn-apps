@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { ZnCard } from '@zn-apps/ui-core'
 import ZnDashletCounter from '../ZnDashletCounter.vue'
 
 describe('ZnDashletCounter', () => {
@@ -48,11 +49,17 @@ describe('ZnDashletCounter', () => {
     expect(wrapper.find('.zn-dashlet--success').exists()).toBe(true)
   })
 
-  it('toggles filled mode', () => {
-    const wrapperFilled = mount(ZnDashletCounter, { props: { filled: true } })
-    expect(wrapperFilled.attributes('style')).toContain('background:')
+  it('uses a dynamic scheme when filled and the theme scheme when outlined', () => {
+    const filled = mount(ZnDashletCounter, { props: { filled: true, variant: 'success' } })
+    const filledCard = filled.findComponent(ZnCard)
+    expect(filledCard.props('scheme')).toBe('success')
+    expect(filledCard.attributes('style')).toContain('--md-surface')
 
-    const wrapperOutline = mount(ZnDashletCounter, { props: { filled: false } })
-    expect(wrapperOutline.attributes('style')).toContain('background: transparent')
+    const outline = mount(ZnDashletCounter, { props: { filled: false, variant: 'success' } })
+    const outlineCard = outline.findComponent(ZnCard)
+    expect(outlineCard.props('scheme')).toBe('default')
+    expect(outlineCard.classes()).not.toContain('zn-card--dynamic')
+    expect(outlineCard.attributes('style')).not.toContain('--md-surface')
+    expect(outlineCard.attributes('style')).toContain('background: transparent')
   })
 })

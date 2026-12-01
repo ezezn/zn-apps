@@ -18,7 +18,7 @@ Location: `shared/ui-core/`. Published as `dist/ui-core.js` + `dist/ui-core.css`
 | `navigation/` | `ZnTabs`, `ZnDrawer` |
 | `containers/` | `ZnBox`, `ZnRow`, `ZnSection`, `ZnCard` |
 | `controls/` | `ZnButton`, `ZnChip`, `ZnSwitch` |
-| `input/` | `ZnSingleLineText`, `ZnMultilineText`, `ZnEmailInput`, `ZnPhoneInput`, `ZnNumberInput`, `ZnDateInput`, `ZnTimeInput`, `ZnDateTimeInput`, `ZnSelect`, `ZnRangeInput`, `ZnDateRangeInput`, `ZnTimeRangeInput`, `ZnDateTimeRangeInput`, plus `ZnFieldShell` (exported MD3 anatomy) and internal `ZnTemporalRange` |
+| `input/` | `ZnSingleLineText`, `ZnMultilineText`, `ZnEmailInput`, `ZnPhoneInput`, `ZnNumberInput`, `ZnDateInput`, `ZnTimeInput`, `ZnDateTimeInput`, `ZnSelect`, `ZnRangeInput`, `ZnDateRangeInput`, `ZnTimeRangeInput`, `ZnDateTimeRangeInput`, `ZnColorInput`, plus `ZnFieldShell` (exported MD3 anatomy) and internal `ZnTemporalRange` |
 | `dialogs/` | `ZnDialog`, `ZnDialogHost` |
 | `media/` | `ZnIcon`, `ZnImage` |
 
@@ -45,7 +45,27 @@ Key tokens (`src/assets/css/global.css`, `--md-*`, light / dark):
 | `error` | `#B3261E` | `#F2B8B5` | validation |
 | `section-gap` | `24px` | `24px` | vertical section spacing |
 
-Also available: `--md-secondary-container`, `--md-on-secondary-container` (selected chips/filters).
+Also available: `--md-secondary-container`, `--md-on-secondary-container` (selected chips/filters), `--md-success*`, `--md-warning*`, `--md-info*`, `--md-outline-variant`, `--md-surface-container-{low,high,highest}`.
+
+### Dynamic color
+
+`theme/colorScheme.js` generates a complete MD3 scheme from a seed (OKLab/OKLCH tonal palette, automatic foregrounds with WCAG AA contrast) and `theme/scheme.js` holds the variant seeds:
+
+| Variant | Seed |
+|---|---|
+| `primary` | `#6750A4` |
+| `success` | `#2E7D32` |
+| `warning` | `#C77700` |
+| `info` | `#0288D1` |
+| `error` | `#B3261E` |
+| `neutral` | `#79747E` |
+
+Exports: `createColorScheme(seed, { mode })` → role map, `colorSchemeVars(seed, { mode, decoration })` → `--md-*` custom properties, `contrastRatio(a, b)`, `ensureContrast(fg, bg, min = 4.5)`, `parseColor(value)`, `SCHEME_VARIANTS`.
+
+- `ZnApp` props `color` (custom primary seed), `scheme` (root variant) and `schemes` (`{ success, warning, info, error, primary }` overrides); it provides the seeds to descendants and writes global `--md-*` values.
+- `ZnScheme` (`scheme`, `color`, `decoration`, `surface`, `tag`) publishes scoped variables and can tint its surface; `ZnCard`, `ZnBox`, `ZnRow`, `ZnSection`, `ZnScreen`, `ZnButton`, `ZnChip` and `ZnSwitch` accept `scheme`/`color` the same way. Descendants inherit through the CSS cascade (`useSchemeStyle`).
+- `useThemeMode()` → reactive `mode` (`light`/`dark`) resolved from `<body>` classes and `prefers-color-scheme`.
+- Never hardcode a foreground/background pair in a component; use tokens, `scheme` or `color`. `ZnColorInput` is the exception only for rendering the chosen color well.
 
 ## Layout components
 
@@ -97,12 +117,13 @@ Rule: an embedding context sets those variables on its own `.zn-screen` ancestor
 ## Containers & controls
 
 - **ZnAlert** — persistent inline alert/banner (not a transient snackbar). Props `modelValue` (v-model, default `true`), `variant` (`success`|`info`|`warning`|`error`), `size` (`small`|`medium`|`large`, default `medium`; controls padding, icon, close target, action height, radius and type scale), `dismissible` (`true`), `dismissLabel`. Slots default (message), `#icon`, `#actions`. The X emits `update:modelValue` with `false` and `dismiss`; warnings/errors use `role="alert"`, success/info use `role="status"`. Colors derive from `--md-primary`, `--md-error` or the success/warning accents with `color-mix`, with dark-theme overrides.
-- **ZnBox** — neutral container, variants `filled`|`elevated`|`outlined`.
-- **ZnRow** — flexbox container. Props `padding` (`16px`), `gap` (`12px`), `align`, `justify`, `direction` (`row`|`column`), `wrap`. Use it instead of duplicating `display: flex`.
-- **ZnCard** — `title`, `variant` (`filled`|`elevated`|`outlined`), `image`, `imageVariant` (`header` scrim | `full`). Slots `#title`, default.
-- **ZnButton** — `variant` (`filled`|`tonal`|`elevated`|`outlined`|`text`), `disabled`, `iconOnly` (40×40 circular), `tag` (`button`|`a`). Slots `#icon`, default.
-- **ZnChip** — `variant` (`assist`|`filter`|`input`|`suggestion`), `size` (`small` 24px | `medium` 32px | `large` 40px), `label`, `selected`, `disabled`, `elevated`, `clickable` (keyboard accessible; `filter` → `role="checkbox"` + `aria-checked`), `removable` + `removeLabel`. Slots `#icon` (18px), default. Events `click`, `remove`. Geometry: 32dp height, 8dp radius. `ZnSelect multiple` reuses it with the field's `size` (48/24, 56/32, 64/40).
-- **ZnSwitch** — `modelValue`, `labelLeft`/`labelRight`, `textOn`/`textOff`, `disabled`; slots `#labelLeft`, `#labelRight`, `#iconOn`, `#iconOff`; events `update:modelValue`, `change`.
+- **ZnScheme** — scoped color root. Props `scheme` (`primary|success|warning|info|error|neutral`), `color` (custom seed), `decoration` (`tint` default | `plain`), `surface`, `tag`. Publishes `--md-*` on its root; every descendant inherits.
+- **ZnBox** — neutral container, variants `filled`|`elevated`|`outlined`; also `scheme`/`color`.
+- **ZnRow** — flexbox container. Props `padding` (`16px`), `gap` (`12px`), `align`, `justify`, `direction` (`row`|`column`), `wrap`, `scheme`/`color`. Use it instead of duplicating `display: flex`.
+- **ZnCard** — `title`, `variant` (`filled`|`elevated`|`outlined`), `image`, `imageVariant` (`header` scrim | `full`), `scheme`, `color`. `filled` uses `primary-container` when no scheme is set; elevated/outlined get a tinted surface. Slots `#title`, default.
+- **ZnButton** — `variant` (`filled`|`tonal`|`elevated`|`outlined`|`text`), `disabled`, `iconOnly` (40×40 circular), `tag` (`button`|`a`), `scheme`/`color`. Slots `#icon`, default.
+- **ZnChip** — `variant` (`assist`|`filter`|`input`|`suggestion`), `size` (`small` 24px | `medium` 32px | `large` 40px), `label`, `selected`, `disabled`, `elevated`, `clickable` (keyboard accessible; `filter` → `role="checkbox"` + `aria-checked`), `removable` + `removeLabel`, `scheme`/`color`. Slots `#icon` (18px), default. Events `click`, `remove`. Geometry: 32dp height, 8dp radius. `ZnSelect multiple` reuses it with the field's `size` (48/24, 56/32, 64/40).
+- **ZnSwitch** — `modelValue`, `labelLeft`/`labelRight`, `textOn`/`textOff`, `disabled`, `scheme`/`color`; slots `#labelLeft`, `#labelRight`, `#iconOn`, `#iconOff`; events `update:modelValue`, `change`.
 
 ## Inputs
 
@@ -127,6 +148,7 @@ Rule: an embedding context sets those variables on its own `.zn-screen` ancestor
 | `ZnSelect` | `options`, `multiple`, `maxVisibleItems` (6), label/hint/error/placeholder/disabled/required/variant | `update:modelValue`, `change`, `open`, `close` |
 | `ZnRangeInput` | `modelValue` (number or `[start,end]`), `min`, `max`, `step`, `showValue`, `valueFormat`, `showTicks`, `centered` | `update:modelValue`, `change` |
 | `ZnDateRangeInput`/`ZnTimeRangeInput`/`ZnDateTimeRangeInput` | `modelValue` `[start,end]`, `startLabel`, `endLabel`, `startName`, `endName`, `min`, `max`, `step`, `hint`, `error`, `invalidMessage`, `disabled`, `required` | `update:modelValue`, `change`, `focus`, `blur` |
+| `ZnColorInput` | `modelValue` (`#RRGGBB`), common field props; native color well in `#leading` and validated hex text | `update:modelValue`, `change`, `focus`, `blur` |
 
 Notes:
 - `ZnNumberInput` wraps `ZnSingleLineText` (`type="number"`, `inputmode="decimal"`), keeps internal text for intermediate states (`1.`), and validates `min`/`max` on blur.

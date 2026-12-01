@@ -1,8 +1,9 @@
 <template>
-  <details 
-    v-if="collapsible" 
-    class="zn-section zn-section--collapsible" 
+  <details
+    v-if="collapsible"
+    class="zn-section zn-section--collapsible"
     :open="isOpen"
+    :style="schemeStyle"
     @toggle="onToggle"
   >
     <summary class="zn-section__header">
@@ -24,7 +25,7 @@
     </div>
   </details>
 
-  <section v-else class="zn-section">
+  <section v-else class="zn-section" :style="schemeStyle">
     <header v-if="title || $slots.title" class="zn-section__header">
       <div class="zn-section__title-wrapper">
         <slot name="title">
@@ -45,13 +46,21 @@
 <script setup>
 import { ref } from 'vue'
 import ZnButton from '../controls/ZnButton.vue'
+import { useSchemeStyle } from '../../composables/useSchemeStyle.js'
+import { isSchemeVariant } from '../../theme/scheme.js'
 
 const props = defineProps({
   title: { type: String, default: '' },
   collapsible: { type: Boolean, default: false },
   expanded: { type: Boolean, default: true },
-  columns: { type: [Number, String], default: 0 } // <-- NUEVA PROP
+  columns: { type: [Number, String], default: 0 },
+  /** Named color scheme; children inherit its `--md-*` tokens. */
+  scheme: { type: String, default: 'default', validator: isSchemeVariant },
+  /** Custom seed color; wins over `scheme`. */
+  color: { type: String, default: '' }
 })
+
+const schemeStyle = useSchemeStyle(() => ({ scheme: props.scheme, color: props.color }))
 
 const emit = defineEmits(['toggle'])
 const isOpen = ref(props.expanded)

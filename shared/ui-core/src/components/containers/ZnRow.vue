@@ -1,11 +1,13 @@
 <template>
-  <div class="zn-row" :style="rowStyles">
+  <div class="zn-row" :style="[rowStyles, schemeStyle]">
     <slot />
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { useSchemeStyle } from '../../composables/useSchemeStyle.js'
+import { isSchemeVariant } from '../../theme/scheme.js'
 
 const props = defineProps({
   padding: {
@@ -32,8 +34,18 @@ const props = defineProps({
   wrap: {
     type: Boolean,
     default: false
-  }
+  },
+  /** Named color scheme; children inherit its `--md-*` tokens. */
+  scheme: {
+    type: String,
+    default: 'default',
+    validator: isSchemeVariant
+  },
+  /** Custom seed color; wins over `scheme`. */
+  color: { type: String, default: '' }
 })
+
+const schemeStyle = useSchemeStyle(() => ({ scheme: props.scheme, color: props.color }))
 
 const rowStyles = computed(() => ({
   padding: props.padding,

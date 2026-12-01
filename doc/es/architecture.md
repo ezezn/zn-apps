@@ -44,6 +44,7 @@ zn-apps/
 │   └── ui-data-charts/          gráficos SVG declarativos: barras, líneas, áreas, pie, donut
 ├── zound-box/                   PWA productiva (mono-pantalla)
 ├── daily-task-report/           PWA productiva (maestro-esclavo, Pinia + Dexie)
+├── finanzes/                    PWA productiva (Pinia + Dexie + Web Worker)
 └── kitchensink/                 showroom, catálogo de iconos y blueprint
 ```
 
@@ -66,11 +67,23 @@ Los iconos se sirven desde sprites SVG por proyecto generados a partir de `icon-
 ### 5. Internacionalización
 Cada app declara mensajes `en` y `es`. Locale inicial: `settings.i18n.locale` → idioma base de `navigator.language` (`es-MX` → `es`) → `en`. Namespace propio de `settings-core` por app.
 
+Las apps grandes dividen los mensajes en lugar de mantener un único `i18n.js`: `src/i18n/messages/` guarda un módulo por página/sección más un `common.js` compartido, y `src/i18n/index.js` los combina por locale. Cada módulo es dueño de su namespace de nivel superior, así ninguna sección pisa a otra y las dos traducciones de una sección viven juntas. `finanzes/` sigue este esquema (`common`, `shell`, `users`, `home`, `transactions`, `accounts`, `scheduled`, `settings`).
+
 ### 6. Contrato compartido de campos de datos
 `ui-data-form`, `ui-data-view` y `ui-data-editor` comparten un esquema y un valor JSON. Toda capacidad de un campo debe existir en los tres renderizadores en el mismo cambio; un tipo nuevo exige implementación en `ZnDataField`, `ZnDataViewField` y el diálogo del editor.
 
 ### 7. Verificación acotada
 Verifica con el comando mínimo útil para el cambio; la suite completa y `build:all` son para trabajo transversal o de release. Las tareas sólo de Markdown no ejecutan tests ni builds. CI mantiene la validación completa.
+
+### 8. Color dinámico
+Un esquema Material 3 completo se genera desde una semilla: paleta tonal → `primary`, `on-*`, superficies y contenedores de elevación, outline, más los roles semánticos `success`/`warning`/`info`/`error`. Los pares fondo/texto se fuerzan a contraste WCAG AA.
+
+- Tema raíz: `<ZnApp mode="light|dark|system" color="#00695C">` (semilla custom) o `scheme="success"`; `schemes` sobrescribe las semillas semánticas de toda la app.
+- Tema acotado: `ZnScheme`, `ZnCard`, `ZnBox`, `ZnRow`, `ZnSection`, `ZnScreen`, `ZnButton`, `ZnChip` y `ZnSwitch` aceptan `scheme` (`primary|success|warning|info|error|neutral`) o `color` (hex). Las variables se publican en la raíz del componente y las heredan todos sus descendientes por la cascada CSS, así una card, sección o página entera cambia de esquema sin pasar props hacia abajo.
+- Regla: nunca fijes un par fondo/texto literal. Usa tokens `--md-*` o un `scheme`/`color`; sólo `ZnApp` declara valores globales de `--md-*`.
+- `ZnColorInput` es el campo de color MD3 (pozo nativo + hex validado) y respalda `FieldTypes.COLOR`.
+
+Kitchensink lo muestra en `/cards` (sección 5) y `/colors` (tablas de tokens claro/oscuro, esquemas semánticos y selector de semilla custom en vivo).
 
 ## Navegación maestro-esclavo
 

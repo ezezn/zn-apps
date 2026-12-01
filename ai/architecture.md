@@ -27,6 +27,7 @@ zn-apps/
 │   └── ui-data-dashlet/         # dashboard KPI cards (composes ui-core ZnCard/ZnIcon)
 ├── zound-box/                   # product PWA (single screen, no router)
 ├── daily-task-report/           # product PWA (master-slave, Pinia + Dexie)
+├── finanzes/                    # product PWA (Pinia + Dexie + Web Worker, split i18n messages)
 └── kitchensink/                 # showroom, icon catalog, blueprint for new apps
 ```
 
@@ -56,6 +57,27 @@ Each project also holds `ai/` (agent context, English) and `doc/{en,es}/` (user 
 4. **Icon chunks are generated, never bundled whole** — each project declares `icon-profile.json` (`scanned` + `manual`); `ZnIcon` lazily fetches `<BASE_URL>icons/sprite-<family>.svg`.
 5. **i18n everywhere** — every app ships `en` and `es` messages. Initial locale: `settings.i18n.locale` → base of `navigator.language` → `en`. Each app uses its own `settings-core` namespace.
 6. **Verification is scoped** — narrowest useful test/build for the change; full suite + `build:all` for cross-project or release-level work. Markdown-only changes: no tests, no builds. CI always runs the full suite and production build.
+
+## i18n messages in large apps
+
+Small apps may keep one `src/i18n.js`. When an app grows past a few screens, split the messages into `src/i18n/messages/` with **one module per page/section plus a shared `common.js`**, and compose them from `src/i18n/index.js` with a shallow per-locale merge. Each module owns its top-level namespaces (`home`, `accounts`, `transactions`, …), so sections never overwrite each other; `common`, `errors`, `types`, `frequencies` and chart labels live in `common.js`. `finanzes/` is the reference implementation (`common`, `shell`, `users`, `home`, `transactions`, `accounts`, `scheduled`, `settings`). Keep both locales in the same module so a section is translated in one place.
+
+## Empty states and missing prerequisites
+
+An empty section never shows a bare text line: it shows an icon, a one-line message and a button that creates what is missing (or opens the section that can). `finanzes/src/components/EmptyState.vue` is the reference; `ZnDataGrid` already renders its own icon/message empty state.
+
+When a form depends on an entity that does not exist yet — the classic case is an account select before the first account — disable the control, explain what is missing in the field `description`/dialog alert, and offer the creation shortcut. Do not render an enabled empty select.
+
+## Dynamic color (MD3)
+
+`ui-core` generates a complete MD3 scheme from one seed: tonal palette → `primary`, `on-*`, surfaces and elevation containers, outline, plus the semantic `error`/`success`/`warning`/`info` roles. Foreground/background pairs are forced to WCAG AA contrast, so a scheme can be applied without picking text colors by hand.
+
+- Primitives: `createColorScheme(seed, { mode })` → role map, `colorSchemeVars(seed, { mode, decoration })` → `--md-*` custom properties, `contrastRatio(a, b)`, `ensureContrast(fg, bg, min = 4.5)`, `parseColor(value)`.
+- Root theme: `<ZnApp color="#00695C">` (custom primary) or `<ZnApp scheme="success">`; `schemes` customizes the semantic seeds for the whole app.
+- Scoped scheme: `ZnScheme`, `ZnCard`, `ZnBox`, `ZnRow`, `ZnSection`, `ZnScreen`, `ZnButton`, `ZnChip` and `ZnSwitch` accept `scheme` (`primary|success|warning|info|error|neutral`) or `color` (custom hex). The component publishes the generated variables on its root, so every descendant inherits the scheme through CSS cascade. `ZnScheme` also tints its surface.
+- Rule: no component or app hardcodes a literal background/text pair. Use `--md-*` tokens or a `scheme`/`color`; only `ZnApp` may declare global `--md-*` values.
+- `ZnColorInput` (input group) is the MD3 color field: native color well + validated hexadecimal, used by `FieldTypes.COLOR` in `ui-data-form`/`ui-data-view`.
+- Kitchensink: `/cards` section 5 shows scoped schemes and a custom seed; `/colors` shows the default light/dark token tables, the semantic schemes and a live custom-seed picker.
 
 ## ui-data field contract
 

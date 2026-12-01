@@ -155,6 +155,24 @@ describe('ZnDataForm', () => {
     expect(wrapper.emitted('update:modelValue').at(-1)[0]).toMatchObject({ qty: 5 })
   })
 
+  it('renderiza el tipo color con ZnColorInput y emite un hex válido', async () => {
+    const colorSchema = {
+      sections: [{ fields: [{ path: 'accent', type: 'color', label: 'Color de acento' }] }]
+    }
+
+    const wrapper = mount(ZnDataForm, {
+      props: { schema: colorSchema, modelValue: { accent: '#6750A4' }, live: true, showActions: false }
+    })
+
+    const picker = wrapper.find('input[type="color"]')
+    expect(picker.exists()).toBe(true)
+
+    picker.element.value = '#00ff00'
+    await picker.trigger('input')
+
+    expect(wrapper.emitted('update:modelValue').at(-1)[0]).toMatchObject({ accent: '#00FF00' })
+  })
+
   it('acepta variant y size como props del formulario', () => {
     const wrapper = mount(ZnDataForm, {
       props: { schema, modelValue: {}, variant: 'filled', size: 'large' }

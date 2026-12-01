@@ -104,12 +104,50 @@
         <p class="helper-text">El contenido del slot convive con la imagen de cabecera y su scrim.</p>
       </ZnCard>
     </ZnSection>
+
+    <ZnSection title="5. Esquemas de color dinámicos (Props: scheme / color)" collapsible :columns="3">
+      <p class="section-desc section-desc--full">
+        <code>scheme</code> (success, warning, info, error, neutral o primary)
+        y <code>color</code> (semilla hexadecimal) generan los tokens MD3 y los
+        propagan por cascada a todo el contenido de la card. Así los botones,
+        chips e iconos heredan el esquema y conservan el contraste.
+      </p>
+
+      <ZnCard
+        v-for="name in schemeNames"
+        :key="name"
+        :scheme="name"
+        :title="`Esquema ${name}`"
+        variant="filled"
+      >
+        <p>Esta card usa <code>scheme="{{ name }}"</code>. El contraste del texto se calcula automáticamente.</p>
+        <div class="card-actions">
+          <ZnButton variant="filled">Primaria</ZnButton>
+          <ZnButton variant="outlined">Secundaria</ZnButton>
+          <ZnChip variant="filter" selected>Hereda</ZnChip>
+        </div>
+      </ZnCard>
+
+      <ZnCard color="#00695C" title="Color personalizado" variant="filled">
+        <p>
+          <code>color="#00695C"</code> define la semilla sólo para esta card;
+          no afecta al resto de la pantalla.
+        </p>
+        <div class="card-actions">
+          <ZnButton variant="filled">Primaria</ZnButton>
+          <ZnButton variant="tonal">Tonal</ZnButton>
+          <ZnIcon name="palette" />
+        </div>
+      </ZnCard>
+    </ZnSection>
   </DemoView>
 </template>
 
 <script setup>
 import DemoView from '../components/DemoView.vue'
-import { ZnSection, ZnCard, ZnButton, ZnIcon } from '@zn-apps/ui-core'
+import { ZnSection, ZnCard, ZnButton, ZnChip, ZnIcon } from '@zn-apps/ui-core'
+
+const schemeNames = ['success', 'warning', 'info', 'error', 'neutral']
 
 const headerImage = 'https://picsum.photos/id/1025/600/300'
 const headerImageAlt = 'https://picsum.photos/id/1050/600/300'

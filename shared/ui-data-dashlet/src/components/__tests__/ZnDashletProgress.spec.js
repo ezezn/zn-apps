@@ -50,9 +50,9 @@ describe('ZnDashletProgress', () => {
     expect(withoutValue.find('.zn-dashlet').element.style.height).toBe('12px')
   })
 
-  it('paints the fill with the variant color only when filled', () => {
+  it('paints the fill with the inherited on-container color', () => {
     const filled = mount(ZnDashletProgress, { props: { filled: true } })
-    expect(fillStyle(filled)).toContain('background: var(--zn-dashlet-bg)')
+    expect(fillStyle(filled)).toContain('background: currentcolor')
 
     const outline = mount(ZnDashletProgress, { props: { filled: false } })
     expect(fillStyle(outline)).toContain('background: currentcolor')

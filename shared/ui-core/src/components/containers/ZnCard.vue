@@ -3,9 +3,12 @@
     :class="[
       'zn-card',
       `zn-card--${variant}`,
-      { 'zn-card--full-image': image && imageVariant === 'full' }
+      {
+        'zn-card--full-image': image && imageVariant === 'full',
+        'zn-card--dynamic': Boolean(color) || scheme !== 'default'
+      }
     ]"
-    :style="fullCardBgStyle"
+    :style="cardStyle"
   >
     <div v-if="image && imageVariant === 'full'" class="zn-card__scrim-full" />
 
@@ -34,6 +37,8 @@
 
 <script setup>
 import { computed } from 'vue'
+import { useSchemeStyle } from '../../composables/useSchemeStyle.js'
+import { isSchemeVariant } from '../../theme/scheme.js'
 
 const props = defineProps({
   title: {
@@ -53,8 +58,32 @@ const props = defineProps({
     type: String,
     default: 'header',
     validator: (value) => ['header', 'full'].includes(value)
+  },
+  /**
+   * Named color scheme (`primary`, `success`, `warning`, `info`, `error`,
+   * `neutral`). `filled` uses its container role (expressive card);
+   * `elevated` / `outlined` use a tinted surface. Every `--md-*` token is
+   * scoped to the card and keeps WCAG text contrast.
+   */
+  scheme: {
+    type: String,
+    default: 'default',
+    validator: isSchemeVariant
+  },
+  /** Custom seed color for the dynamic scheme; wins over `scheme`. */
+  color: {
+    type: String,
+    default: ''
   }
 })
+
+const schemeStyle = useSchemeStyle(() => ({
+  scheme: props.scheme,
+  color: props.color,
+  decoration: props.variant === 'filled' ? 'container' : 'surface'
+}))
+
+const cardStyle = computed(() => [fullCardBgStyle.value, schemeStyle.value])
 
 // Calcula el estilo si la imagen es el fondo total de la tarjeta
 const fullCardBgStyle = computed(() => {

@@ -5,7 +5,7 @@
 | Archetype | Example | Router | Layout | State | Icons |
 |---|---|---|---|---|---|
 | Single-screen utility PWA | `zound-box` | ❌ | `ZnScreen` directly | `ref()`/`reactive()` in `App.vue` or local composables | scanned only |
-| Multi-screen routed PWA | `daily-task-report` (Pinia + Dexie), new apps from the kitchensink blueprint | ✅ `createWebHistory(import.meta.env.BASE_URL)` | `ZnMasterSlaveLayout` (`#master` nav + default `<router-view>`) | `ref()` or app-local Pinia (never cross-app); Dexie for local user data | scanned + explicit `manual` |
+| Multi-screen routed PWA | `daily-task-report` (Pinia + Dexie), `finanzes` (Pinia + Dexie + Web Worker), new apps from the kitchensink blueprint | ✅ `createWebHistory(import.meta.env.BASE_URL)` | `ZnMasterSlaveLayout` (`#master` nav + default `<router-view>`) | `ref()` or app-local Pinia (never cross-app); Dexie for local user data | scanned + explicit `manual` |
 | Showroom / catalog | `kitchensink` | ✅ | `ZnMasterSlaveLayout` | local `ref()` | full catalog in `manual` (~2100 glyphs) |
 
 Add `ZnTabs`/`ZnSection` for in-screen grouping; dialogs (`ZnDialog`, `useDialogs()`) for one-off flows.

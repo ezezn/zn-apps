@@ -37,6 +37,7 @@ export const navGroups = [
         items: [
           { key: 'buttons', label: 'Botones (ZnButton)', to: '/buttons' },
           { key: 'cards', label: 'Tarjetas (ZnCard)', to: '/cards' },
+          { key: 'colors', label: 'Colores y esquemas dinámicos', to: '/colors' },
           { key: 'switches', label: 'Selectores (ZnSwitch)', to: '/switches' },
           { key: 'dialogs', label: 'Diálogos (ZnDialog)', to: '/dialogs' }
         ]

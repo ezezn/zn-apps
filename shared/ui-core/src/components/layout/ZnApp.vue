@@ -1,18 +1,37 @@
 <template>
-  <div :class="['zn-app-root', computedMode]">
+  <div :class="['zn-app-root', computedMode]" :style="themeStyle">
     <slot />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue' // <-- Importamos watch
+import { ref, computed, onMounted, onUnmounted, watch, provide } from 'vue'
+import { colorSchemeVars } from '../../theme/colorScheme.js'
+import {
+  resolveThemeSeeds,
+  semanticSchemeVars,
+  schemeRegistryKey
+} from '../../theme/scheme.js'
 
 const props = defineProps({
   mode: {
     type: String,
     default: 'system', // Opciones: 'light' | 'dark' | 'system'
     validator: (value) => ['light', 'dark', 'system'].includes(value)
-  }
+  },
+  /**
+   * Seed color for the whole app. The full MD3 scheme (primary, surfaces,
+   * containers, outlines and semantic roles) is generated from it.
+   */
+  color: { type: String, default: '' },
+  /** App-wide scheme variant (`primary`, `success`, `warning`, `info`, `error`, `neutral`). */
+  scheme: {
+    type: String,
+    default: 'default',
+    validator: (value) => ['default', 'primary', 'success', 'warning', 'info', 'error', 'neutral'].includes(value)
+  },
+  /** Custom seeds for the semantic schemes: `{ success, warning, info, error }`. */
+  schemes: { type: Object, default: null }
 })
 
 // Estado reactivo para la preferencia del sistema operativo
@@ -29,6 +48,24 @@ const computedMode = computed(() => {
     return systemIsDark.value ? 'zn-theme-dark' : 'zn-theme-light'
   }
   return props.mode === 'dark' ? 'zn-theme-dark' : 'zn-theme-light'
+})
+
+const themeSeeds = computed(() =>
+  resolveThemeSeeds({ color: props.color, scheme: props.scheme, schemes: props.schemes })
+)
+
+// Nested controls resolve `scheme="success"` against these seeds.
+provide(schemeRegistryKey, computed(() => themeSeeds.value.seeds))
+
+const themeStyle = computed(() => {
+  const { rootSeed, seeds } = themeSeeds.value
+  const mode = computedMode.value === 'zn-theme-dark' ? 'dark' : 'light'
+  const vars = {}
+  // Without a custom seed the default MD3 palette comes from `global.css`; a
+  // `color`, `scheme` or `schemes` prop generates the corresponding tokens.
+  if (rootSeed) Object.assign(vars, colorSchemeVars(rootSeed, { mode, decoration: 'root' }))
+  if (rootSeed || props.schemes) Object.assign(vars, semanticSchemeVars(seeds, { mode }))
+  return vars
 })
 
 // ==========================================================================
@@ -83,39 +120,9 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Variables del Tema Claro */
-.zn-theme-light {
-  --md-primary: #6750A4;
-  --md-on-primary: #FFFFFF;
-  --md-primary-container: #EADDFF;
-  --md-on-primary-container: #21005D;
-  --md-surface: #F3EDF7;
-  --md-on-surface: #1D1B20;
-  --md-surface-variant: #E7E0EC;
-  --md-on-surface-variant: #49454F;
-  --md-surface-container-low: #FFFFFF;
-  --md-surface-container-highest: #E6E0E9;
-  --md-background: #FEF7FF;
-  --md-on-background: #1D1B20;
-  --md-outline: #79747E;
-  --md-error: #B3261E;
-}
-
-/* Variables del Tema Oscuro */
-.zn-theme-dark {
-  --md-primary: #D0BCFF;
-  --md-on-primary: #381E72;
-  --md-primary-container: #4F378B;
-  --md-on-primary-container: #EADDFF;
-  --md-surface: #211F26;
-  --md-on-surface: #E6E1E5;
-  --md-surface-variant: #49454F;
-  --md-on-surface-variant: #CAC4D0;
-  --md-surface-container-low: #2A282E;
-  --md-surface-container-highest: #36343B;
-  --md-background: #141218;
-  --md-on-background: #E6E1E5;
-  --md-outline: #938F99;
-  --md-error: #F2B8B5;
-}
+/*
+ * Theme tokens live in `global.css` (`:root` for light, `.zn-theme-dark` for
+ * dark). `themeStyle` only adds generated tokens when the app sets a custom
+ * `color`, `scheme` or `schemes`; there is no second hardcoded palette here.
+ */
 </style>

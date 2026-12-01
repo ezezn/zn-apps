@@ -116,6 +116,8 @@ describe('ui-data-core · formato', () => {
 
   it('formatea richtext a texto plano y declara el tipo', () => {
     expect(FieldTypes.RICHTEXT).toBe('richtext')
+    expect(FieldTypes.COLOR).toBe('color')
+    expect(formatFieldValue({ type: FieldTypes.COLOR }, '#6750a4')).toBe('#6750A4')
     expect(FieldTypes.FILE).toBe('file')
     expect(formatFieldValue({ type: FieldTypes.FILE }, { name: 'doc.pdf' })).toBe('doc.pdf')
     expect(formatFieldValue({ type: FieldTypes.FILE }, 'doc.pdf')).toBe('doc.pdf')

@@ -57,6 +57,8 @@ Form, view and editor consume the same `schema` and the same JSON `value`, so an
 | `SWITCH` | `switch` | `ZnSwitch` | `trueText`/`falseText` |
 | `CHECKBOX` | `checkbox` | `ZnSwitch` | `trueText`/`falseText` |
 | `RANGE` | `range` | `ZnRangeInput` | `min – max` |
+| `COLOR` | `color` | `ZnColorInput` (hex `#RRGGBB`) | swatch + hex |
+| `FILE` | `file` | `ZnDataFileInput` (internal) | file name + view/download actions |
 
 Adding a value here requires implementations in `ZnDataField`, `ZnDataViewField` and the `ZnDataEditorField` dialog, plus tests in the three libraries.
 

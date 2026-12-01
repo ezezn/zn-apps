@@ -1,0 +1,230 @@
+<template>
+  <div class="transaction-grid">
+    <ZnDataGridFilters
+      :grid="grid"
+      show-view-switch
+      v-model:view="view"
+      :clear-label="t('common.clearFilters')"
+      :view-switch-label="t('common.view')"
+      :table-view-label="t('common.tableView')"
+      :card-view-label="t('common.cardView')"
+    />
+
+    <ZnDataGrid
+      :grid="grid"
+      :view="view"
+      :show-view-switch="false"
+      :empty-text="emptyText"
+      :no-results-text="t('transactions.noResults')"
+      :label="t('transactions.title')"
+      :edit-label="t('common.edit')"
+      :save-label="t('common.save')"
+      :cancel-label="t('common.cancel')"
+    />
+  </div>
+</template>
+
+<script setup>
+import { computed, h, ref, watch } from 'vue'
+import { ZnButton, ZnIcon } from '@zn-apps/ui-core'
+import { ZnDataGrid, ZnDataGridFilters, useDataGrid } from '@zn-apps/ui-data-grid'
+import { i18n } from '../i18n/index.js'
+import { accountOptions } from '../helpers/accounts.js'
+import { TRANSACTION_TYPES, transactionAccountIds } from '../helpers/transactions.js'
+import { useMoney } from '../composables/useMoney.js'
+
+const props = defineProps({
+  transactions: { type: Array, default: () => [] },
+  accounts: { type: Array, default: () => [] },
+  /** Fixed account context: hides the account filter and column. */
+  lockedAccountId: { type: Number, default: null },
+  /** Fixed type context: hides the type filter and column. */
+  lockedType: { type: String, default: null },
+  /** Visible account filter, preselected (e.g. from `?account=`). */
+  initialAccountId: { type: Number, default: null }
+})
+
+const emit = defineEmits(['edit', 'delete'])
+
+const t = (...args) => i18n.global.t(...args)
+const { money, signedMoney } = useMoney()
+
+const view = ref('table')
+
+function accountName(accountId) {
+  return props.accounts.find((account) => account.id === Number(accountId))?.name || '—'
+}
+
+function amountForRow(transaction) {
+  if (transaction.type === TRANSACTION_TYPES.CREDIT) return transaction.amount
+  if (transaction.type === TRANSACTION_TYPES.DEBIT) return -transaction.amount
+  return transaction.amount
+}
+
+function amountClass(transaction) {
+  if (transaction.type === TRANSACTION_TYPES.CREDIT) return 'fin-amount--credit'
+  if (transaction.type === TRANSACTION_TYPES.DEBIT) return 'fin-amount--debit'
+  return 'fin-amount--neutral'
+}
+
+const rows = computed(() =>
+  props.transactions.map((transaction) => {
+    const accountIds = transactionAccountIds(transaction)
+    return {
+      ...transaction,
+      accountIds,
+      account: accountIds.map(accountName).join(' → '),
+      typeLabel: t(`types.${transaction.type}`),
+      amountValue: amountForRow(transaction)
+    }
+  })
+)
+
+function renderAmount(row) {
+  const transaction = { type: row.type, amount: row.amount }
+  const text = row.type === TRANSACTION_TYPES.TRANSFER
+    ? money(transaction.amount)
+    : signedMoney(amountForRow(transaction))
+  return h('span', { class: ['fin-amount', amountClass(transaction)] }, text)
+}
+
+function renderActions(row) {
+  return h('div', { class: 'transaction-grid__actions' }, [
+    h(
+      ZnButton,
+      {
+        variant: 'text',
+        iconOnly: true,
+        'aria-label': t('common.edit'),
+        title: t('common.edit'),
+        onClick: () => emit('edit', row)
+      },
+      { default: () => h(ZnIcon, { name: 'edit', size: 20 }) }
+    ),
+    h(
+      ZnButton,
+      {
+        variant: 'text',
+        iconOnly: true,
+        'aria-label': t('common.delete'),
+        title: t('common.delete'),
+        onClick: () => emit('delete', row)
+      },
+      { default: () => h(ZnIcon, { name: 'delete', size: 20 }) }
+    )
+  ])
+}
+
+const columns = computed(() => {
+  const result = [
+    { key: 'date', label: t('transactions.date'), type: 'date', sortable: true },
+    { key: 'description', label: t('transactions.description'), type: 'text', sortable: true }
+  ]
+
+  if (!props.lockedAccountId) {
+    result.push({ key: 'account', label: t('transactions.account'), type: 'text', sortable: true })
+  }
+  if (!props.lockedType) {
+    result.push({ key: 'typeLabel', label: t('transactions.type'), type: 'text', sortable: true })
+  }
+
+  result.push({
+    key: 'amountValue',
+    label: t('transactions.amount'),
+    type: 'custom-render',
+    sortable: true,
+    render: renderAmount
+  })
+  result.push({
+    key: 'actions',
+    label: '',
+    type: 'custom-render',
+    sortable: false,
+    render: renderActions
+  })
+
+  return result
+})
+
+const filters = computed(() => {
+  const result = []
+
+  if (!props.lockedAccountId && props.accounts.length > 0) {
+    result.push({
+      key: 'account',
+      label: t('transactions.filterAccount'),
+      type: 'select',
+      options: accountOptions(props.accounts),
+      match: (value, row) => !value || row.accountIds.includes(Number(value))
+    })
+  }
+
+  if (!props.lockedType) {
+    result.push({
+      key: 'type',
+      label: t('transactions.filterType'),
+      type: 'select',
+      options: Object.values(TRANSACTION_TYPES).map((value) => ({
+        value,
+        label: t(`types.${value}`)
+      }))
+    })
+  }
+
+  result.push({
+    key: 'description',
+    label: t('transactions.description'),
+    type: 'text',
+    placeholder: t('transactions.filterSearch')
+  })
+
+  result.push({
+    key: 'date',
+    label: t('transactions.filterDate'),
+    type: 'date-range'
+  })
+
+  return result
+})
+
+const grid = useDataGrid({
+  data: rows,
+  columns,
+  filters,
+  pageSize: 10,
+  initialSort: { key: 'date', direction: 'desc' }
+})
+
+const emptyText = computed(() =>
+  props.transactions.length === 0 ? t('transactions.gridEmpty') : t('transactions.noResults')
+)
+
+watch(
+  () => props.initialAccountId,
+  (value) => {
+    if (props.lockedAccountId) return
+    grid.setFilter('account', value ? Number(value) : '')
+  },
+  { immediate: true }
+)
+</script>
+
+<style scoped>
+.transaction-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.transaction-grid :deep(.transaction-grid__actions) {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+/* The transfers are neutral: no income/expense color. */
+.transaction-grid :deep(.fin-amount) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+</style>

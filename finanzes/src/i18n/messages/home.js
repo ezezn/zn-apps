@@ -1,0 +1,62 @@
+export const messages = {
+  en: {
+    home: {
+      title: 'Home',
+      subtitle: 'Your money at a glance',
+      tabTransactions: 'Transactions',
+      tabAccounts: 'Accounts',
+      upcomingTitle: 'Upcoming payments',
+      upcomingHint: 'Pending scheduled payments, soonest first.',
+      upcomingEmpty: 'No pending scheduled payments.',
+      scheduleHint: 'Schedule recurring payments and register each one when it is due.',
+      schedulePayment: 'Schedule payment',
+      noAccountsTitle: 'No accounts yet',
+      noAccountsHint: 'Create your first account to track balances, income and expenses.',
+      createAccount: 'Create account',
+      allGood: 'Everything is up to date.',
+      overdueTitle: 'Overdue payments',
+      overdueMessage: 'There are {count} overdue scheduled payments. Review them and register the payment.',
+      dueToday: 'Due today',
+      dueDate: 'Due {date}',
+      viewScheduled: 'Open scheduled payments',
+      thisMonth: 'This month',
+      available: 'Available balance',
+      reserves: 'Reserved',
+      balance: 'Total balance',
+      incomeMonth: 'Income this month',
+      expensesMonth: 'Expenses this month',
+      accountsCount: 'Accounts',
+      onAccount: 'on {count} accounts'
+    }
+  },
+  es: {
+    home: {
+      title: 'Inicio',
+      subtitle: 'Tu dinero de un vistazo',
+      tabTransactions: 'Transacciones',
+      tabAccounts: 'Cuentas',
+      upcomingTitle: 'Próximos pagos',
+      upcomingHint: 'Pagos programados pendientes, del más cercano al más lejano.',
+      upcomingEmpty: 'No hay pagos programados pendientes.',
+      scheduleHint: 'Programa pagos recurrentes y registra cada uno cuando vence.',
+      schedulePayment: 'Programar pago',
+      noAccountsTitle: 'Todavía no hay cuentas',
+      noAccountsHint: 'Crea tu primera cuenta para seguir saldos, ingresos y egresos.',
+      createAccount: 'Crear cuenta',
+      allGood: 'Todo está al día.',
+      overdueTitle: 'Pagos vencidos',
+      overdueMessage: 'Hay {count} pagos programados vencidos. Revísalos y registra el pago.',
+      dueToday: 'Vence hoy',
+      dueDate: 'Vence el {date}',
+      viewScheduled: 'Abrir transacciones programadas',
+      thisMonth: 'Este mes',
+      available: 'Saldo disponible',
+      reserves: 'En reservas',
+      balance: 'Saldo total',
+      incomeMonth: 'Ingresos del mes',
+      expensesMonth: 'Egresos del mes',
+      accountsCount: 'Cuentas',
+      onAccount: 'en {count} cuentas'
+    }
+  }
+}

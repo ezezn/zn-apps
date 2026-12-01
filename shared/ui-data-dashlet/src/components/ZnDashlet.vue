@@ -5,8 +5,9 @@ import { ZnCard } from '@zn-apps/ui-core'
 /**
  * ZnDashlet - Tarjeta dashboard para contenido flexible.
  *
- * Reutiliza `ZnCard` de `ui-core` como contenedor MD3 y solo añade la capa de
- * variantes de color (`--zn-dashlet-bg` / `--zn-dashlet-fg`) y la altura fija.
+ * Reutiliza `ZnCard` de `ui-core` como contenedor MD3: la variante se traduce
+ * en un esquema dinámico (`scheme`) que genera fondo, texto e iconos con
+ * contraste WCAG, escalado al tema claro/oscuro activo.
  *
  * Props:
  *  - variant: 'primary' | 'warning' | 'info' | 'success' | 'error' | 'neutral'
@@ -38,14 +39,14 @@ const props = defineProps({
 
 const rootStyle = computed(() => ({
   height: `${props.height}px`,
-  background: props.filled ? 'var(--zn-dashlet-bg)' : 'transparent',
-  color: props.filled ? 'var(--zn-dashlet-fg)' : 'inherit'
+  ...(props.filled ? {} : { background: 'transparent', color: 'inherit' })
 }))
 </script>
 
 <template>
   <ZnCard
     variant="filled"
+    :scheme="props.filled ? props.variant : 'default'"
     class="zn-dashlet"
     :class="[`zn-dashlet--${props.variant}`, { 'zn-dashlet--outline': !props.filled }]"
     :style="rootStyle"
@@ -72,33 +73,7 @@ const rootStyle = computed(() => ({
   box-sizing: border-box;
 }
 
-/* Variants use MD3 color tokens via CSS custom properties */
-.zn-dashlet--primary {
-  --zn-dashlet-bg: var(--md-primary-container, #e8eaf6);
-  --zn-dashlet-fg: var(--md-on-primary-container, #1e2131);
-}
-.zn-dashlet--warning {
-  --zn-dashlet-bg: var(--md-error-container, #ffdad6);
-  --zn-dashlet-fg: var(--md-on-error-container, #410002);
-}
-.zn-dashlet--info {
-  --zn-dashlet-bg: var(--md-info, #0288d1);
-  --zn-dashlet-fg: var(--md-on-info, #ffffff);
-}
-.zn-dashlet--success {
-  --zn-dashlet-bg: var(--md-success, #2e7d32);
-  --zn-dashlet-fg: var(--md-on-success, #ffffff);
-}
-.zn-dashlet--error {
-  --zn-dashlet-bg: var(--md-error, #b00020);
-  --zn-dashlet-fg: var(--md-on-error, #ffffff);
-}
-.zn-dashlet--neutral {
-  --zn-dashlet-bg: var(--md-surface, #fafafa);
-  --zn-dashlet-fg: var(--md-on-surface, #1a1a1a);
-}
-
-/* Outline mode (filled=false) */
+/* Outline mode (filled=false): keeps the theme surface and current text. */
 .zn-dashlet.zn-dashlet--outline {
   border: 1px solid var(--md-outline-variant, #cac4d0);
 }

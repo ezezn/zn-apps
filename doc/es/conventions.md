@@ -8,6 +8,11 @@
 - El cambio de tema lo gestiona exclusivamente `<ZnApp>`; toda app se envuelve en él.
 - Revisa los componentes disponibles antes de crear una variante de layout.
 
+## Estados vacíos
+
+- Una sección vacía muestra un icono, un mensaje de una línea y un botón que crea lo que falta (o abre la sección que puede crearlo), nunca solo una línea de texto. Referencia: `finanzes/src/components/EmptyState.vue`.
+- Cuando un formulario necesita una entidad que todavía no existe (una cuenta antes de la primera cuenta, por ejemplo), deshabilita el control, explica junto a él qué falta y ofrece el atajo de creación. Nunca dejes un select vacío habilitado.
+
 ## Iconos
 
 - Referencia iconos con `<ZnIcon name="..." family="..." />` (`name` en snake_case).
@@ -35,7 +40,7 @@ Las actualizaciones usan `registerType: 'prompt'`: el worker nuevo espera, la ap
 
 - `vue-i18n` con mensajes `en` y `es` en todas las apps.
 - Locale inicial: `settings.i18n.locale` → idioma base de `navigator.language` → `en`.
-- Cada app registra su propio namespace de `settings-core`; la configuración nunca se comparte entre apps.
+- Las apps grandes dividen los mensajes en `src/i18n/messages/` (un módulo por página/sección + un `common.js` compartido) compuestos por `src/i18n/index.js`; cada módulo es dueño de su namespace de nivel superior y de los dos idiomas. Referencia: `finanzes/`.
 
 ## Campos de datos (`ui-data-*`)
 
@@ -60,6 +65,15 @@ node scripts/bump-version.mjs <directorio-proyecto> <major|minor|patch>
 ```
 
 Cada proyecto mantiene `<proyecto>/CHANGELOG.md` con entradas bilingües (ES/EN), la versión más reciente arriba.
+
+## Color y contraste
+
+Nunca combines un fondo literal con un color de texto literal. Usa tokens `--md-*` o un esquema del componente, así el sistema de diseño garantiza contraste legible en temas claro y oscuro.
+
+- Color de toda la app: `<ZnApp color="#00695C">` para una semilla primaria custom, o `scheme` / `schemes` para los roles semánticos.
+- Color acotado: `ZnCard`, `ZnBox`, `ZnRow`, `ZnSection`, `ZnScreen`, `ZnButton`, `ZnChip` y `ZnSwitch` aceptan `scheme="success|warning|info|error|neutral|primary"` o `color="#RRGGBB"`. Los hijos heredan los tokens generados por la cascada CSS.
+- El `variant` de un dashlet es un esquema de color, no una paleta elegida a mano; dentro usa `currentColor` o los tokens heredados.
+- Los roles semánticos (`success`, `warning`, `info`, `error`) conservan su significado: no uses `success` para un contenedor neutro ni `error` para decoración.
 
 ## Documentación
 

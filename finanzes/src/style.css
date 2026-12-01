@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light dark;
+}
+
+/* Shared page rhythm: ZnScreen already handles the outer padding. */
+.fin-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-section-gap, 24px);
+}
+
+.fin-page__hint {
+  margin: 0;
+  color: var(--md-on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.fin-empty {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--md-on-surface-variant);
+  text-align: center;
+}
+
+/* Dashlet grid: three columns on desktop, one on small screens. */
+.fin-dashlets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.fin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Amount colors shared by the grid, lists and payment rows. */
+.fin-amount--credit {
+  color: var(--md-success, #2e7d32);
+}
+
+.fin-amount--debit {
+  color: var(--md-error, #b3261e);
+}
+
+.fin-amount--neutral {
+  color: var(--md-on-surface-variant);
+}

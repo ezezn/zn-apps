@@ -12,6 +12,7 @@ import {
   ZnSelect,
   ZnSwitch,
   ZnRangeInput,
+  ZnColorInput,
   ZnRow
 } from '@zn-apps/ui-core'
 import { ZnRichTextEditor } from '@zn-apps/ui-data-richtext'
@@ -70,6 +71,8 @@ const componentType = computed(() => {
       return ZnSelect
     case FieldTypes.LIST:
       return ZnDataListInput
+    case FieldTypes.COLOR:
+      return ZnColorInput
     case FieldTypes.FILE:
       return ZnDataFileInput
     case FieldTypes.RICHTEXT:
@@ -116,6 +119,7 @@ const STYLED_TYPES = new Set([
   FieldTypes.SELECT,
   FieldTypes.MULTI_SELECT,
   FieldTypes.LIST,
+  FieldTypes.COLOR,
   FieldTypes.FILE,
   FieldTypes.RICHTEXT
 ])

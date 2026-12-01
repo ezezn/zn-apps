@@ -13,6 +13,7 @@
     :disabled="tag === 'button' ? disabled : undefined"
     :role="buttonRole"
     :aria-pressed="ariaPressed"
+    :style="schemeStyle"
     @click="handleClick"
   >
     <span v-if="($slots.icon || isSelected) && !iconOnly" class="zn-button__icon-slot">
@@ -29,6 +30,8 @@
 
 <script setup>
 import { computed, inject } from 'vue'
+import { useSchemeStyle } from '../../composables/useSchemeStyle.js'
+import { isSchemeVariant } from '../../theme/scheme.js'
 
 const props = defineProps({
   variant: {
@@ -62,8 +65,18 @@ const props = defineProps({
   value: {
     type: [String, Number, Boolean, Object],
     default: undefined
-  }
+  },
+  /** Named color scheme for this button (`success`, `error`…). */
+  scheme: { type: String, default: 'default', validator: isSchemeVariant },
+  /** Custom seed color; wins over `scheme`. */
+  color: { type: String, default: '' }
 })
+
+const schemeStyle = useSchemeStyle(() => ({
+  scheme: props.scheme,
+  color: props.color,
+  decoration: 'container'
+}))
 
 const emit = defineEmits(['click', 'update:selected'])
 
@@ -208,11 +221,15 @@ function handleClick(event) {
 
 /* 2. TONAL (Énfasis Medio-Alto) */
 .zn-button--tonal {
-  background-color: var(--md-surface-variant);
-  color: var(--md-on-surface-variant);
+  background-color: var(--md-secondary-container, var(--md-surface-variant));
+  color: var(--md-on-secondary-container, var(--md-on-surface-variant));
 }
 .zn-button--tonal:hover {
-  background-color: color-mix(in srgb, var(--md-on-surface-variant) 8%, var(--md-surface-variant));
+  background-color: color-mix(
+    in srgb,
+    var(--md-on-secondary-container, var(--md-on-surface-variant)) 8%,
+    var(--md-secondary-container, var(--md-surface-variant))
+  );
   box-shadow: 0px 1px 2px rgba(0,0,0,0.1);
 }
 .zn-button--tonal.zn-button--selected {

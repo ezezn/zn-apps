@@ -1,5 +1,9 @@
 <template>
-  <section class="zn-screen" :class="{ 'zn-screen--wco': isWindowTitlebar }">
+  <section
+    class="zn-screen"
+    :class="{ 'zn-screen--wco': isWindowTitlebar }"
+    :style="schemeStyle"
+  >
     <ZnScrollArea class="zn-screen__scroll-area" :label="title || 'Contenido de pantalla'">
       <div ref="sentinelRef" class="zn-screen__sentinel"></div>
 
@@ -53,8 +57,10 @@ import { computed, inject, ref, onMounted, onUnmounted } from 'vue'
 import { screenNavigationKey } from './screenNavigation.js'
 import { useWindowControlsOverlay } from '../../composables/useWindowControlsOverlay.js'
 import ZnScrollArea from './ZnScrollArea.vue'
+import { useSchemeStyle } from '../../composables/useSchemeStyle.js'
+import { isSchemeVariant } from '../../theme/scheme.js'
 
-defineProps({
+const props = defineProps({
   title: {
     type: String,
     default: ''
@@ -66,8 +72,18 @@ defineProps({
   menuLabel: {
     type: String,
     default: 'Abrir navegación'
-  }
+  },
+  /** Page-wide color scheme; every control inside inherits its tokens. */
+  scheme: {
+    type: String,
+    default: 'default',
+    validator: isSchemeVariant
+  },
+  /** Custom seed color; wins over `scheme`. */
+  color: { type: String, default: '' }
 })
+
+const schemeStyle = useSchemeStyle(() => ({ scheme: props.scheme, color: props.color }))
 
 const isScrolled = ref(false)
 const sentinelRef = ref(null)

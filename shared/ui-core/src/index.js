@@ -24,6 +24,7 @@ export { default as ZnBox } from './components/containers/ZnBox.vue'
 export { default as ZnRow } from './components/containers/ZnRow.vue'
 export { default as ZnSection } from './components/containers/ZnSection.vue'
 export { default as ZnCard } from './components/containers/ZnCard.vue'
+export { default as ZnScheme } from './components/containers/ZnScheme.vue'
 export { default as ZnAlert } from './components/feedback/ZnAlert.vue'
 
 // Controles (interacción del usuario)
@@ -50,6 +51,7 @@ export { default as ZnRangeInput } from './components/input/ZnRangeInput.vue'
 export { default as ZnDateRangeInput } from './components/input/ZnDateRangeInput.vue'
 export { default as ZnTimeRangeInput } from './components/input/ZnTimeRangeInput.vue'
 export { default as ZnDateTimeRangeInput } from './components/input/ZnDateTimeRangeInput.vue'
+export { default as ZnColorInput } from './components/input/ZnColorInput.vue'
 
 // Diálogos y overlays
 export { default as ZnDialog } from './components/dialogs/ZnDialog.vue'
@@ -73,4 +75,24 @@ export {
 export { useOnlineStatus } from './composables/useOnlineStatus.js'
 export { useWindowControlsOverlay } from './composables/useWindowControlsOverlay.js'
 export { useDialogs } from './composables/useDialogs.js'
+export { useThemeMode, refreshThemeMode } from './composables/useThemeMode.js'
+export { useSchemeStyle } from './composables/useSchemeStyle.js'
+
+// Dynamic MD3 color tokens (seed → full scheme with WCAG contrast)
+export {
+  DEFAULT_SEED_COLOR,
+  createColorScheme,
+  colorSchemeVars,
+  contrastRatio,
+  ensureContrast,
+  parseColor
+} from './theme/colorScheme.js'
+export {
+  SCHEME_VARIANTS,
+  SCHEME_VARIANT_VALUES,
+  schemeRegistryKey,
+  isSchemeVariant,
+  resolveSchemeSeed,
+  semanticSchemeVars
+} from './theme/scheme.js'
 export { formatDate } from './utils/helpers.js'

@@ -1,0 +1,80 @@
+export const messages = {
+  en: {
+    users: {
+      title: 'Users',
+      sectionTitle: 'Users',
+      hint: 'Accounts and transactions belong to the user who creates them. Choose the active user to work with their data.',
+      empty: 'No users yet.',
+      add: 'Add user',
+      newTitle: 'New user',
+      editTitle: 'Edit user',
+      name: 'Name',
+      email: 'Email',
+      avatar: 'Avatar icon',
+      avatarHint: 'Material icon name, for example person or savings.',
+      password: 'Password',
+      newPassword: 'New password',
+      passwordHint: 'Optional. It is hashed (PBKDF2-SHA256) before being stored.',
+      passwordKeep: 'Leave it blank to keep the current password.',
+      passwordConfirm: 'Confirm password',
+      passwordStored: 'This user already has a password.',
+      passwordMin: 'Use at least {min} characters.',
+      passwordMismatch: 'The passwords do not match.',
+      passwordNotice: 'Passwords are stored as a PBKDF2 hash, never in clear text. They lock this profile on the device; the financial data is not encrypted at rest.',
+      activeBadge: 'Active',
+      enter: 'Enter',
+      logout: 'Switch user',
+      firstTitle: 'Create your first user',
+      firstHint: 'Everything stays on this device. The user owns the accounts and is recorded as the author of every transaction.',
+      deleteConfirm: 'Delete {name}? Their accounts, transactions and scheduled payments will be removed too.',
+      deleteTitle: 'Delete user',
+      passwordRequired: 'This user has a password.',
+      wrongPassword: 'The password does not match.'
+    },
+    gate: {
+      title: 'Choose a user',
+      subtitle: 'Personal finances',
+      hint: 'Pick who is using Finanzes on this device.',
+      choose: 'Choose user'
+    }
+  },
+  es: {
+    users: {
+      title: 'Usuarios',
+      sectionTitle: 'Usuarios',
+      hint: 'Las cuentas y transacciones pertenecen al usuario que las crea. Elige el usuario activo para trabajar con sus datos.',
+      empty: 'Todavía no hay usuarios.',
+      add: 'Agregar usuario',
+      newTitle: 'Nuevo usuario',
+      editTitle: 'Editar usuario',
+      name: 'Nombre',
+      email: 'Correo',
+      avatar: 'Icono del avatar',
+      avatarHint: 'Nombre de un icono Material, por ejemplo person o savings.',
+      password: 'Contraseña',
+      newPassword: 'Nueva contraseña',
+      passwordHint: 'Opcional. Se cifra con PBKDF2-SHA256 antes de guardarse.',
+      passwordKeep: 'Déjala vacía para conservar la contraseña actual.',
+      passwordConfirm: 'Confirmar contraseña',
+      passwordStored: 'Este usuario ya tiene contraseña.',
+      passwordMin: 'Usa al menos {min} caracteres.',
+      passwordMismatch: 'Las contraseñas no coinciden.',
+      passwordNotice: 'Las contraseñas se guardan como un hash PBKDF2, nunca en texto claro. Bloquean este perfil en el dispositivo; los datos financieros no están cifrados en reposo.',
+      activeBadge: 'Activo',
+      enter: 'Entrar',
+      logout: 'Cambiar de usuario',
+      firstTitle: 'Crea tu primer usuario',
+      firstHint: 'Todo queda en este dispositivo. El usuario es dueño de las cuentas y queda registrado como autor de cada transacción.',
+      deleteConfirm: '¿Eliminar a {name}? También se eliminarán sus cuentas, transacciones y pagos programados.',
+      deleteTitle: 'Eliminar usuario',
+      passwordRequired: 'Este usuario tiene contraseña.',
+      wrongPassword: 'La contraseña no coincide.'
+    },
+    gate: {
+      title: 'Elige un usuario',
+      subtitle: 'Finanzas personales',
+      hint: 'Elige quién usa Finanzes en este dispositivo.',
+      choose: 'Elegir usuario'
+    }
+  }
+}

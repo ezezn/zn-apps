@@ -25,6 +25,7 @@ Compact, English-only documentation for AI agents. **Load only what the task nee
 | Charts, series/axis config, palette, click popups | [`../shared/ui-data-charts/ai/README.md`](../shared/ui-data-charts/ai/README.md) |
 | Work in Zound Box | [`../zound-box/ai/README.md`](../zound-box/ai/README.md) |
 | Work in Daily Task Report (Pinia + Dexie, entity naming) | [`../daily-task-report/ai/README.md`](../daily-task-report/ai/README.md) |
+| Work in Finanzes (Pinia + Dexie, Web Worker balances, split i18n messages) | [`../finanzes/ai/README.md`](../finanzes/ai/README.md) |
 | Work in Kitchensink, or copy it as a blueprint | [`../kitchensink/ai/README.md`](../kitchensink/ai/README.md) |
 
 ## Hard rules (apply to every task)
@@ -55,3 +56,4 @@ Compact, English-only documentation for AI agents. **Load only what the task nee
 | Zound Box (`zound-box/`) | [ai/README.md](../zound-box/ai/README.md) | [EN](../zound-box/doc/en/README.md) · [ES](../zound-box/doc/es/README.md) |
 | Kitchensink (`kitchensink/`) | [ai/README.md](../kitchensink/ai/README.md) | [EN](../kitchensink/doc/en/README.md) · [ES](../kitchensink/doc/es/README.md) |
 | Daily Task Report (`daily-task-report/`) | [ai/README.md](../daily-task-report/ai/README.md) | [EN](../daily-task-report/doc/en/README.md) · [ES](../daily-task-report/doc/es/README.md) |
+| Finanzes (`finanzes/`) | [ai/README.md](../finanzes/ai/README.md) | [EN](../finanzes/doc/en/README.md) · [ES](../finanzes/doc/es/README.md) |

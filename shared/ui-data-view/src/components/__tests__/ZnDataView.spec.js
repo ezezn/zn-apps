@@ -141,6 +141,20 @@ describe('ZnDataView', () => {
     expect(empty.text()).toContain('—')
   })
 
+  it('presenta el tipo color con su muestra y el hex en mayúsculas', () => {
+    const colorSchema = {
+      sections: [{ fields: [{ path: 'accent', type: 'color', label: 'Acento' }] }]
+    }
+
+    const wrapper = mount(ZnDataView, {
+      props: { schema: colorSchema, modelValue: { accent: '#00695c' } }
+    })
+
+    const field = fieldByLabel(wrapper, 'Acento')
+    expect(field.find('.zn-field-color__swatch').exists()).toBe(true)
+    expect(field.find('.zn-field-color__hex').text()).toBe('#00695C')
+  })
+
   it('aplica el tamaño de presentación y respeta el override del campo', () => {
     const wrapper = mount(ZnDataView, { props: { schema, modelValue, size: 'large' } })
 

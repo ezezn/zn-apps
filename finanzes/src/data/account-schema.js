@@ -1,0 +1,78 @@
+import { FieldTypes } from '@zn-apps/ui-data-core'
+import { ACCOUNT_TYPES, accountTypeLabelKey } from '../helpers/accounts.js'
+import { userLabel } from '../helpers/users.js'
+
+export function accountFormSchema({ t, errors = {}, users = [], accounts = [], account = null }) {
+  const noAccounts = accounts.length === 0
+  const parentOptions = [
+    { value: null, label: t('accounts.parentNone') },
+    ...accounts
+      .filter((entry) => !entry.parentId && entry.id !== account?.id)
+      .map((entry) => ({ value: entry.id, label: entry.name }))
+  ]
+
+  return {
+    variant: 'outlined',
+    sections: [
+      {
+        layout: 2,
+        fields: [
+          {
+            path: 'name',
+            type: FieldTypes.TEXT,
+            label: t('accounts.name'),
+            required: true,
+            maxlength: 60,
+            error: errors.name
+          },
+          {
+            path: 'type',
+            type: FieldTypes.SELECT,
+            label: t('accounts.type'),
+            required: true,
+            error: errors.type,
+            options: Object.values(ACCOUNT_TYPES).map((value) => ({
+              value,
+              label: t(accountTypeLabelKey(value))
+            }))
+          },
+          {
+            path: 'bankEntity',
+            type: FieldTypes.TEXT,
+            label: t('accounts.bankEntity'),
+            maxlength: 80
+          },
+          {
+            path: 'ownerId',
+            type: FieldTypes.SELECT,
+            label: t('accounts.owner'),
+            required: true,
+            options: users.map((user) => ({ value: user.id, label: userLabel(user) }))
+          },
+          {
+            path: 'parentId',
+            type: FieldTypes.SELECT,
+            label: t('accounts.parent'),
+            disabled: noAccounts,
+            description: noAccounts ? t('accounts.noneHint') : undefined,
+            options: parentOptions
+          },
+          {
+            path: 'isReserve',
+            type: FieldTypes.SWITCH,
+            label: t('accounts.reserve'),
+            description: t('accounts.reserveHint')
+          },
+          {
+            path: 'description',
+            type: FieldTypes.TEXTAREA,
+            label: t('accounts.description'),
+            rows: 3,
+            maxlength: 500,
+            span: 2
+          }
+        ]
+      }
+    ]
+  }
+}

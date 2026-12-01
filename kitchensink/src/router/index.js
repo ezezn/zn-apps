@@ -5,6 +5,7 @@ export const routes = [
   { path: '/', redirect: '/buttons' },
   { path: '/buttons', name: 'buttons', component: () => import('../views/ButtonsPage.vue') },
   { path: '/cards', name: 'cards', component: () => import('../views/CardsPage.vue') },
+  { path: '/colors', name: 'colors', component: () => import('../views/ColorsPage.vue') },
   { path: '/switches', name: 'switches', component: () => import('../views/SwitchesPage.vue') },
   { path: '/inputs', name: 'inputs', component: () => import('../views/InputsPage.vue') },
   { path: '/inputs/text', name: 'input-text', component: () => import('../views/inputs/TextPage.vue') },

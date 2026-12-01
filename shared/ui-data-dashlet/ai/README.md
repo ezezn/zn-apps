@@ -17,9 +17,10 @@ Composes `@zn-apps/ui-core` (`ZnCard` for the card surface, `ZnIcon` for the cou
 
 1. `ZnDashlet` is the only place that owns the card surface: new dashlet types must nest inside it, never re-create the card or its padding.
 2. Card padding lives in `ZnCard`'s `.zn-card__content`; override it with `:deep(.zn-card__content)` in the dashlet that needs it (sparkline: `padding: 0`; progress: `padding: 0 12px`).
-3. `variant` values: `primary | warning | info | success | error | neutral`; `filled=false` renders a transparent card with an outline border.
+3. `variant` values: `primary | warning | info | success | error | neutral`; `filled=false` renders a transparent card with an outline border. A variant is a **color scheme**, not a fixed palette: the dashlet passes it to the inner `ZnCard` (`scheme`), which generates the MD3 tokens and keeps text/icon contrast. Content must use `currentColor` or inherited `--md-*` tokens, never literal colors. A `ZnCard`/`ZnScheme` with `color` or a non-default `scheme` around a dashlet also tints it through the CSS cascade.
 4. Icons are Material Design names resolved by `ZnIcon` from `<BASE_URL>icons/sprite-<family>.svg`; the name must exist in the consuming app's `icon-profile.json`.
 5. In `ZnSection`, use `:columns="n"` so each dashlet takes one grid column instead of the full width.
+6. `ZnSection`, `ZnRow` and other containers may set `scheme`/`color`; the dashlets inherit that scheme unless they receive an explicit `variant`.
 
 ## Tests
 

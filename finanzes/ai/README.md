@@ -1,0 +1,160 @@
+# Finanzes — AI context
+
+Personal finance PWA: users, accounts (including secondary and reserve accounts), transactions, daily balances and scheduled payments.
+Location: `finanzes/`, base `/zn-apps/finanzes/`.
+
+## Architecture
+
+| Decision | Implementation |
+|---|---|
+| Router | `createRouter` + `createWebHistory(import.meta.env.BASE_URL)`; `/`, `/transactions`, `/accounts`, `/scheduled`, `/settings`; unknown paths and `index.html` redirect to `/` |
+| Layout | `ZnMasterSlaveLayout` (docked nav on desktop, modal drawer on mobile) + `ZnScreen` headers; Home groups its dashlets with `ZnTabs` |
+| Page state | Pinia per app (`src/stores/`): `users`, `accounts` (also holds `balances`), `transactions`, `scheduled`. Never shared across apps |
+| Persistence | Dexie database `finanzes`, five tables; settings holds only preferences, currency and `activeUserId` |
+| Data UI | `ZnDataForm` dialogs, `ZnDataGrid` + `useDataGrid`, `ZnChart`, `ZnDashletCounter`, `ZnAlert`, `ZnCard` |
+| Calculations | `src/workers/balance.worker.js` for daily balances and dashboard aggregation, with a synchronous fallback through `computeFinanceTask` |
+| i18n | `src/i18n/index.js` composes one messages module per section (`messages/common.js`, `shell.js`, `users.js`, `home.js`, `transactions.js`, `accounts.js`, `scheduled.js`, `settings.js`), each with `en` + `es`; shallow merge per locale |
+| Settings | `settings-core`, namespace `finanzes`: `i18n`, `theme`, `activeUserId`, `currency` (`USD` default) |
+| Passwords | PBKDF2-SHA256 (210k iterations, 16-byte random salt) through Web Crypto in `helpers/passwords.js`; only the hash is stored |
+| Backup | `db/backupRepository.js` exports/restores the five collections as one JSON file; restore replaces everything in one Dexie transaction |
+
+## Routes
+
+| Path | Name | View |
+|---|---|---|
+| `/` | `home` | `HomePage.vue` — dashlet tabs + upcoming/overdue payments |
+| `/transactions` | `transactions` | `TransactionsPage.vue` — dashlets, 30-day area chart, grid, create/debit/credit actions |
+| `/accounts` | `accounts` | `AccountsPage.vue` — accordion of accounts with family balance, area chart and last movements |
+| `/scheduled` | `scheduled` | `ScheduledPage.vue` — expandable cards, payment history, bar chart, Pay |
+| `/settings` | `settings` | `SettingsPage.vue` — users, locale, theme, currency, backup |
+
+## Dexie schema (`src/db/database.js`)
+
+```js
+users: '++id, name, email'
+accounts: '++id, name, type, ownerId, parentId, isReserve'
+transactions: '++id, date, type, accountId, originAccountId, destinationAccountId, registeredBy'
+balances: '++id, accountId, date, [accountId+date]'          // internal support collection
+scheduledTransactions: '++id, dueDate, status, frequency, ownerId, accountId'
+```
+
+Evolve with `db.version(n).upgrade()`. `balances` is not a navigation section: it is the daily support collection used by dashlets, charts and account cards.
+
+## DTOs
+
+```ts
+interface User {
+  id: number
+  name: string
+  email: string
+  avatar: string              // Material icon
+  passwordHash?: string       // PBKDF2-SHA256 hex; absent → no password
+  passwordSalt?: string       // 16-byte random salt, hex
+  passwordIterations?: number
+  passwordAlgorithm?: 'PBKDF2-SHA256'
+  createdAt: string
+}
+
+interface Account {
+  id: number
+  name: string
+  description: string
+  bankEntity: string
+  type: 'bank' | 'wallet' | 'virtualWallet'
+  logo: string            // Material icon, defaults from the type
+  parentId: number | null // secondary account of a main one
+  isReserve: boolean      // counted apart from the available balance
+  ownerId: number
+  createdAt: string
+}
+
+interface Transaction {
+  id: number
+  reference: string
+  description: string
+  amount: number          // always positive magnitude
+  type: 'debit' | 'credit' | 'transfer'
+  accountId?: number              // debit / credit
+  originAccountId?: number        // transfer
+  destinationAccountId?: number   // transfer
+  registeredBy: number            // active user id
+  date: string                    // 'YYYY-MM-DD'
+  createdAt: string
+}
+
+interface Balance { id: number, accountId: number, date: string, balance: number }
+
+interface ScheduledPayment {
+  id: number
+  name: string
+  approximateAmount: number
+  frequency: 'weekly' | 'biweekly' | 'monthly' | 'bimonthly'
+  dueDate: string
+  status: 'pending' | 'paid'
+  type: 'debit' | 'credit' | 'transfer'
+  accountId: number | null
+  destinationAccountId: number | null
+  ownerId: number
+  payments: { transactionId: number | null, amount: number, paidAt: string, dueDate: string }[]
+  createdAt: string
+}
+```
+
+## Domain rules
+
+1. `amount` is positive; `transactionDeltas()` is the single source of direction: debit `−`, credit `+`, transfer `−` origin / `+` destination. Income/expenses ignore transfers.
+2. Every daily balance is recomputed chronologically per account (`buildDailyBalances`) after any transaction change, so later days and newly created dates stay consistent. The heavy pass runs in the worker; `balancesRepository.replaceForAccounts` replaces the affected accounts' rows in one Dexie transaction.
+3. Old stored balances are never trusted: the transaction table is the source of truth. `accountBalanceSeries` fills the days without movements.
+4. Reserves (`isReserve`) count in `totalBalance` but are excluded from `availableTotal`. A main account's `familyBalance` adds its secondary accounts; summing every account's own balance never double counts.
+5. Ownership: new accounts/transactions/scheduled payments default to the active user and keep `registeredBy`/`ownerId`. The lists are not restricted by owner because accounts can be shared; the active user is a session choice, not a data filter.
+6. Deleting an account is refused (`account-in-use`) while it has transactions or scheduled payments; otherwise its secondary accounts become main accounts (`parentId: null`). Deleting a user cascades to their accounts, transactions, balances and scheduled payments.
+7. A scheduled payment is one row per series: paying creates the linked transaction, appends to `payments`, updates `approximateAmount`, leaves the occurrence `pending` and advances `dueDate` with `nextDueDate`. Overdue is derived (`pending && dueDate < today`), never stored.
+8. Passwords are hashed with PBKDF2-SHA256 (`helpers/passwords.js`); the clear value never reaches IndexedDB and the dialog submits it for the repository to hash. `useActiveUser` verifies asynchronously and keeps the unlocked user in module memory, so a reload asks for the password again. It is a profile gate, not at-rest encryption: the UI and docs say so.
+9. All users share the same accounts and transactions; the active user is not a data filter, only the author (`registeredBy`) and default owner.
+10. A full backup is `{ app: 'finanzes', version, exportedAt, users, accounts, transactions, balances, scheduledTransactions }`. Restore validates the file (`helpers/backup.js`) and replaces every collection with original ids inside one transaction; the active user is cleared afterwards so the gate runs with the restored passwords.
+
+## Worker protocol
+
+`src/workers/balance.worker.js` receives `{ id, type, payload }` and answers `{ id, result }` / `{ id, error }`:
+
+- `recalculate` → `{ balances: [{ accountId, date, balance }] }`
+- `summary` → `{ income, expenses, net, total, balanceByAccount, series }`
+
+`src/workers/balanceClient.js` uses a module worker (`new Worker(new URL(...), { type: 'module' })`) and falls back to `computeFinanceTask` when `Worker` is missing, the mode is `test`, or the worker fails. Both paths share `src/helpers/workerTasks.js`.
+
+## Empty states
+
+`components/EmptyState.vue` is the app convention for an empty section: icon, title, description and a filled button that creates what is missing (or navigates to the section that can). Home (accounts/upcoming), Transactions, Accounts and Scheduled use it instead of a bare text line.
+
+While there are no accounts, account selects in the transaction, scheduled and payment schemas are `disabled` with `accounts.noneHint` as `description`; the dialogs also show a warning `ZnAlert`, and `TransactionGrid` hides its account filter. The CTA then points to Accounts.
+
+## Parameter pattern (`TransactionGrid`, `TransactionDialog`)
+
+- `lockedAccountId` / `lockedType`: applies the context, hides the filter **and** the redundant column, and disables the form field.
+- `initialAccountId`: visible account filter, preselected (Accounts → "View all" sends `/transactions?account=<id>`).
+- Same component everywhere: Home, Transactions and an account's last movements.
+
+## Files
+
+| File | Role |
+|---|---|
+| `src/i18n/index.js` + `src/i18n/messages/*.js` | settings, locale resolution, per-section messages |
+| `src/db/database.js` + `*Repository.js` | Dexie schema and thin per-collection persistence; `backupRepository.js` for the full snapshot |
+| `src/helpers/{money,dates,accounts,transactions,balances,scheduled,users,passwords,workerTasks,backup,download}.js` | pure domain model, hashing, formatting, backup validation and worker tasks |
+| `src/workers/{balance.worker,balanceClient}.js` | background recalculation and aggregation |
+| `src/stores/{users,accounts,transactions,scheduled}.js` | Pinia state; transactions store refreshes balances after every mutation |
+| `src/composables/{useActiveUser,useFinanceData,useMoney,useAppLocale,useAppTheme}.js` | session, loading, formatting and preferences |
+| `src/components/{TransactionGrid,TransactionDialog,AccountDialog,ScheduledDialog,PaymentDialog,UserDialog,UserGate,EmptyState}.vue` | reusable UI |
+| `src/data/*-schema.js` | `ZnDataForm` schemas for the dialogs |
+
+## Icons
+
+Static names are scanned by `npm run scan:icons`; dynamic names (account type logos, dashlet icons, expansions) live in `icon-profile.json` `manual`. After changing icon usage run `cd finanzes && npm run scan:icons && npm run generate:icons` and commit the profile + `public/icons/`.
+
+App icon: coins plus a rising arrow (savings), purple `#6750A4` background. Sources are `public/pwa-icon.svg` and `public/favicon.svg`; regenerate the 192/512 PNGs with `rsvg-convert -w 192 -h 192 public/pwa-icon.svg -o public/pwa-icon-192.png` (same for 512) when the mark changes.
+
+## Tests
+
+`src/__tests__/`: `balances`, `transactions`, `scheduled`, `worker-tasks`, `router`, `backup`, `passwords`, `no-accounts`, `TransactionGrid`, `UserDialog` and page tests (`HomePage`, `AccountsPage`, `ScheduledPage`, `SettingsPage`) with mocked stores/composables. Run `npm run test:finanzes`. Dexie repositories need IndexedDB and are exercised through the pure helpers; add `fake-indexeddb` if a repository test becomes necessary.
+
+Verification: `npm run test:finanzes`, `npm run build:finanzes`, `node scripts/validate-pwa.mjs` over a `dist` that contains `finanzes/`.

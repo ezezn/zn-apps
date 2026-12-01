@@ -103,15 +103,9 @@ const sparklinePath = computed(() => {
   display: block;
 }
 
+/* The dashlet scheme sets a contrast-safe on-container color; the line follows it. */
 .zn-dashlet-sparkline__line {
   stroke: currentColor;
 }
 
-/* Variant colors override the stroke */
-.zn-dashlet--primary .zn-dashlet-sparkline__line { stroke: var(--md-primary, #6750A4); }
-.zn-dashlet--success .zn-dashlet-sparkline__line { stroke: var(--md-success, #2e7d32); }
-.zn-dashlet--warning .zn-dashlet-sparkline__line { stroke: var(--md-warning, #f57f17); }
-.zn-dashlet--error .zn-dashlet-sparkline__line { stroke: var(--md-error, #b00020); }
-.zn-dashlet--info .zn-dashlet-sparkline__line { stroke: var(--md-info, #0288d1); }
-.zn-dashlet--neutral .zn-dashlet-sparkline__line { stroke: var(--md-on-surface-variant, #787878); }
 </style>

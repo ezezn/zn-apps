@@ -64,7 +64,7 @@ const cardHeight = computed(() => props.height + (props.showValue ? 16 : 0))
           class="zn-dashlet-progress__fill"
           :style="{
             width: `${percentage}%`,
-            background: filled ? 'var(--zn-dashlet-bg)' : 'currentColor'
+            background: 'currentColor'
           }"
         />
       </div>
@@ -89,14 +89,14 @@ const cardHeight = computed(() => props.height + (props.showValue ? 16 : 0))
   align-self: flex-end;
   font-size: 0.75rem;
   line-height: 1;
-  color: var(--md-on-surface-variant, #787878);
+  color: var(--md-on-surface-variant);
 }
 
 .zn-dashlet-progress {
   width: 100%;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--md-surface-variant, #e7e0ec);
+  background: color-mix(in srgb, currentColor 18%, transparent);
 }
 
 .zn-dashlet-progress__fill {

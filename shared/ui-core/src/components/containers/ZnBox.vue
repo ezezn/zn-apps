@@ -1,17 +1,34 @@
 <template>
-  <div :class="['zn-box', `zn-box--${variant}`]">
+  <div :class="['zn-box', `zn-box--${variant}`]" :style="schemeStyle">
     <slot />
   </div>
 </template>
 
 <script setup>
-defineProps({
+import { useSchemeStyle } from '../../composables/useSchemeStyle.js'
+import { isSchemeVariant } from '../../theme/scheme.js'
+
+const props = defineProps({
   variant: {
     type: String,
     default: 'filled',
     validator: (value) => ['filled', 'elevated', 'outlined'].includes(value)
-  }
+  },
+  /** Named color scheme; children inherit its `--md-*` tokens. */
+  scheme: {
+    type: String,
+    default: 'default',
+    validator: isSchemeVariant
+  },
+  /** Custom seed color; wins over `scheme`. */
+  color: { type: String, default: '' }
 })
+
+const schemeStyle = useSchemeStyle(() => ({
+  scheme: props.scheme,
+  color: props.color,
+  decoration: props.variant === 'filled' ? 'container' : 'surface'
+}))
 </script>
 
 <style scoped>

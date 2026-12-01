@@ -19,6 +19,7 @@ export default defineConfig({
       'zound-box/vitest.config.js',
       'kitchensink/vitest.config.js',
       'daily-task-report/vitest.config.js',
+      'finanzes/vitest.config.js',
     ],
     coverage: {
       provider: 'v8',

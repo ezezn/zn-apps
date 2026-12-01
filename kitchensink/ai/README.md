@@ -13,13 +13,14 @@ Location: `kitchensink/`, base `/zn-apps/kitchensink/`.
 | About | `ZnAbout` on `/about` with `package.json` metadata |
 | Settings | `createSettings` demo on `/settings` |
 | Data | `/data/*` share one schema/value across form, view and editor (`src/data/data-demo.js`); `/data/grid` shows the table with integrated and separated filter/pagination pieces |
+| Colors | `/colors` (`src/views/ColorsPage.vue` + `src/components/ColorTokenTable.vue`): default scheme token tables in light/dark, semantic schemes (`success`, `warning`, `info`, `error`) and a live custom-seed picker using `ZnColorInput` |
 | Calendar | `/calendar/*` demo month, range, week and day views with shared events (`src/data/calendar-demo.js`) |
 | Charts | `/data/charts` gallery of `ui-data-charts` (live toggles + `ZnChartShape` gallery) and `/data/charts-data` printing each example's `data`/`config`; payloads live in `src/data/charts-demo.js` (`chartExamples`, `shapeExamples`) |
 | i18n | shell/nav/theme/install popup translated; static strings inside demo views are still Spanish and must be migrated (remove this note once done) |
 
 ## Routes (`src/router/index.js`)
 
-- ui-core: `/buttons`, `/cards`, `/switches`, `/inputs` (+ `/inputs/text`, `multiline`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `chip`, `range`, `date-range`, `time-range`, `datetime-range`), `/dialogs`, `/tabs`, `/layout`, `/sections`, `/screen`, `/navigation-layout`, `/icons`, `/legacy`
+- ui-core: `/buttons`, `/cards`, `/colors`, `/switches`, `/inputs` (+ `/inputs/text`, `multiline`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `chip`, `range`, `date-range`, `time-range`, `datetime-range`), `/dialogs`, `/tabs`, `/layout`, `/sections`, `/screen`, `/navigation-layout`, `/icons`, `/legacy`
 - ui-data: `/data/core`, `/data/form`, `/data/view`, `/data/editor`, `/data/grid`, `/data/richtext`, `/data/charts`, `/data/charts-data`, `/data/dashlets`, `/data/dashlets-data`
 - ui-calendar: `/calendar/month`, `/calendar/range`, `/calendar/week`, `/calendar/day`
 - ui-about: `/about`; settings-core: `/settings`; pwa-integration: `/pwa/color-scheme`, `/pwa/bar-styling`, `/pwa/install`

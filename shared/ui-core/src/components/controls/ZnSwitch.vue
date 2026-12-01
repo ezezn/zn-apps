@@ -4,6 +4,7 @@
       'zn-switch-wrapper', 
       { 'zn-switch-wrapper--disabled': disabled }
     ]"
+    :style="schemeStyle"
   >
     <span v-if="labelLeft || $slots.labelLeft" class="zn-switch__label zn-switch__label--left">
       <slot name="labelLeft">{{ labelLeft }}</slot>
@@ -45,6 +46,8 @@
 
 <script setup>
 import { computed, useSlots } from 'vue'
+import { useSchemeStyle } from '../../composables/useSchemeStyle.js'
+import { isSchemeVariant } from '../../theme/scheme.js'
 
 const props = defineProps({
   modelValue: {
@@ -70,8 +73,18 @@ const props = defineProps({
   disabled: {
     type: Boolean,
     default: false
-  }
+  },
+  /** Named color scheme for the switch (`success`, `error`…). */
+  scheme: { type: String, default: 'default', validator: isSchemeVariant },
+  /** Custom seed color; wins over `scheme`. */
+  color: { type: String, default: '' }
 })
+
+const schemeStyle = useSchemeStyle(() => ({
+  scheme: props.scheme,
+  color: props.color,
+  decoration: 'container'
+}))
 
 const emit = defineEmits(['update:modelValue', 'change'])
 const slots = useSlots()

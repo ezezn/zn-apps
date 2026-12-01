@@ -8,6 +8,11 @@
 - Theme switching is handled exclusively by `<ZnApp>`; every app is wrapped in it.
 - Verify a component/list before building a layout variant.
 
+## Empty states
+
+- An empty section shows an icon, a one-line message and a button that creates the missing entity (or opens the section that can create it) — never a bare text line. Reference: `finanzes/src/components/EmptyState.vue`.
+- When a form needs an entity that does not exist yet (an account before the first account, for example), disable the control, explain what is missing next to it and offer the creation shortcut. Never leave an enabled empty select.
+
 ## Icons
 
 - Reference icons with `<ZnIcon name="..." family="..." />` (`name` in snake_case).
@@ -36,6 +41,7 @@ Updates use `registerType: 'prompt'`: the new worker waits, the app polls every 
 - `vue-i18n` with `en` and `es` messages in every app.
 - Initial locale: `settings.i18n.locale` → base of `navigator.language` → `en`.
 - Each app registers its own `settings-core` namespace; settings are never shared across apps.
+- Large apps split messages into `src/i18n/messages/` (one module per page/section + a shared `common.js`) composed by `src/i18n/index.js`; each module owns its top-level namespace and both locales. Reference: `finanzes/`.
 
 ## Data fields (`ui-data-*`)
 
@@ -60,6 +66,15 @@ node scripts/bump-version.mjs <project-dir> <major|minor|patch>
 ```
 
 Each project keeps `<project>/CHANGELOG.md` with bilingual (ES/EN) entries, newest first.
+
+## Color and contrast
+
+Never pair a literal background with a literal text color. Use `--md-*` tokens or a component scheme, so the design system can guarantee readable contrast in light and dark themes.
+
+- App-wide color: `<ZnApp color="#00695C">` for a custom primary seed, or `scheme` / `schemes` for the semantic roles.
+- Scoped color: `ZnCard`, `ZnBox`, `ZnRow`, `ZnSection`, `ZnScreen`, `ZnButton`, `ZnChip` and `ZnSwitch` accept `scheme="success|warning|info|error|neutral|primary"` or `color="#RRGGBB"`. Children inherit the generated tokens through the CSS cascade.
+- A dashlet's `variant` is a color scheme, not a hand-picked palette; inside it, use `currentColor` or the inherited tokens.
+- Semantic roles (`success`, `warning`, `info`, `error`) must keep their meaning: do not use `success` for a neutral container or `error` for decoration.
 
 ## Documentation
 

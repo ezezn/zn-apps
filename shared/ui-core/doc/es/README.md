@@ -28,6 +28,25 @@ Importa siempre desde el barrel del paquete, nunca por ruta de archivo. Toda app
 
 Todos los colores y espaciados provienen de tokens `--md-*` (definidos en `src/assets/css/global.css`): `primary`, `on-primary`, `primary-container`, `background`, `on-background`, `surface`, `surface-container-low`, `surface-container-highest` (fondo de inputs), `surface-variant`, `on-surface-variant`, `outline`, `error`, `secondary-container`, `section-gap`… Cada uno tiene valor claro y oscuro; úsalos en lugar de colores literales.
 
+### Color dinámico
+
+`ui-core` genera un esquema MD3 completo desde una semilla: paleta tonal, `primary`/`on-*`, superficies y contenedores de elevación, outline y los roles semánticos `success`, `warning`, `info` y `error`. Los pares texto/fondo mantienen contraste WCAG AA en ambos temas, así nunca eliges el color del texto a mano.
+
+- **Tema de la app**: `<ZnApp mode="system" color="#00695C">` usa tu semilla como color primario. `scheme="success"` aplica un esquema predefinido a toda la app, y `schemes="{ success: '#1B5E20' }"` personaliza las semillas semánticas.
+- **Tema acotado**: `ZnScheme`, `ZnCard`, `ZnBox`, `ZnRow`, `ZnSection`, `ZnScreen`, `ZnButton`, `ZnChip` y `ZnSwitch` aceptan `scheme="primary|success|warning|info|error|neutral"` o `color="#RRGGBB"`. Las variables generadas se aplican en ese componente y las hereda todo su contenido, así una card, una sección o una página entera pueden usar otro esquema sin pasar props a los hijos.
+
+```vue
+<ZnCard scheme="success" variant="filled" title="Balance">
+  <ZnButton scheme="success" variant="outlined">Ver detalle</ZnButton>
+</ZnCard>
+
+<ZnScheme color="#00695C" surface>
+  <ZnSection title="Custom">…</ZnSection>
+</ZnScheme>
+```
+
+Nunca combines un fondo literal con un color de texto literal: usa tokens o un esquema y deja que el sistema sostenga el contraste. Kitchensink `/colors` tabula todos los tokens en claro y oscuro y permite probar una semilla custom.
+
 ## Componentes
 
 **Layout** — `ZnApp`, `ZnScreen` (`title`, `subtitle`, `menuLabel`; slots `#icon`, `#title`, `#actions`), `ZnScrollArea`, `ZnMasterSlaveLayout` (`viewKey`, `breakpoint`; slots `#master`, default), `ZnSection` (`title`, `collapsible`, `expanded`, `columns` 0–10, hijos `.zn-span-N`), `ZnTabs` (`tabs`, `modelValue`, `variant` primary/secondary; slot `#panel`), `ZnDrawer` (`modelValue`, `variant` modal/standard, `side` start/end, `width`, `label`, `closeButton`, `closeLabel`, `closeOnEscape`, `closeOnScrim`; slots `#header`, default).
@@ -42,7 +61,7 @@ El header de pantalla usa una única geometría en todos los paneles, así los t
 
 Su escala `size` ajusta padding, icono, área de cierre, alto del botón de acción y tipografía (small para banners contextuales dentro de una sección, medium por defecto, large para avisos destacados). `ZnAlert` es un mensaje persistente dentro del contenido, no un snackbar: permanece en el layout, se anuncia (`status` para success/info, `alert` para warning/error), puede mostrar un botón de acción mediante `#actions` y se puede ocultar con la X de la derecha cuando `dismissible` es verdadero. Úsalo para avisos contextuales de una sección de la página; para acciones que deban interrumpir, usa un diálogo o una capa transitoria.
 
-**Entradas** — `ZnSingleLineText`, `ZnMultilineText`, `ZnEmailInput`, `ZnPhoneInput`, `ZnNumberInput`, `ZnDateInput`, `ZnTimeInput`, `ZnDateTimeInput`, `ZnSelect`, `ZnRangeInput`, `ZnDateRangeInput`, `ZnTimeRangeInput`, `ZnDateTimeRangeInput`. Todas comparten la anatomía MD3 (etiqueta flotante, muesca, hint, error) con:
+**Entradas** — `ZnSingleLineText`, `ZnMultilineText`, `ZnEmailInput`, `ZnPhoneInput`, `ZnNumberInput`, `ZnDateInput`, `ZnTimeInput`, `ZnDateTimeInput`, `ZnSelect`, `ZnRangeInput`, `ZnDateRangeInput`, `ZnTimeRangeInput`, `ZnDateTimeRangeInput`, `ZnColorInput` (pozo de color nativo más texto `#RRGGBB` validado). Todas comparten la anatomía MD3 (etiqueta flotante, muesca, hint, error) con:
 
 | Prop | Valores |
 |---|---|

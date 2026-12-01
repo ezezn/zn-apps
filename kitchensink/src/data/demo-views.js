@@ -8,6 +8,14 @@ export const demoViews = [
     sections: [{ title: 'Tarjetas', content: 'Compara variantes, imágenes y contenido personalizado.' }]
   },
   {
+    key: 'colors', title: 'Colores y esquemas dinámicos', subtitle: 'Tokens MD3 generados desde una semilla y heredados por componente',
+    sections: [
+      { title: 'Esquema por defecto', content: 'Tokens generados para las semillas por defecto en modo claro y oscuro.' },
+      { title: 'Esquemas semánticos', content: 'Variantes success, warning, info, error, neutral y primary aplicadas a cards y controles.' },
+      { title: 'Color personalizado', content: 'Genera un esquema propio con el selector de color y previsualiza los tokens y su contraste.' }
+    ]
+  },
+  {
     key: 'switches', title: 'Selectores (ZnSwitch)', subtitle: 'Controles para activar o desactivar opciones',
     sections: [{ title: 'Selectores', content: 'Prueba etiquetas, estados y opciones visuales del interruptor.' }]
   },

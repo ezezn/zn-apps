@@ -29,7 +29,7 @@ El contrato compartido de la familia `ui-data-*`: forma del esquema, utilidades 
 
 ## Tipos de campo
 
-`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (array libre de escalares), `richtext` (Markdown), `switch`, `checkbox`, `range`.
+`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (array libre de escalares), `richtext` (Markdown), `switch`, `checkbox`, `range`, `color` (`#RRGGBB`, editado con `ZnColorInput` y mostrado como muestra más su valor hex).
 
 Cada uno tiene implementación en formulario (`ZnDataField`), vista (`ZnDataViewField`) y diálogo del editor. Agregar un tipo significa implementar los tres.
 

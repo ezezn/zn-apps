@@ -78,6 +78,8 @@ export const FieldTypes = Object.freeze({
   SWITCH: 'switch',
   CHECKBOX: 'checkbox',
   RANGE: 'range',
+  /** Color hexadecimal (`#RRGGBB`). */
+  COLOR: 'color',
   /** Archivo seleccionado / subido. */
   FILE: 'file'
 })
@@ -249,6 +251,10 @@ export function formatFieldValue(field = {}, value, options = {}) {
 
   if (type === FieldTypes.RANGE && Array.isArray(value)) {
     return value.join(' – ')
+  }
+
+  if (type === FieldTypes.COLOR) {
+    return String(value).toUpperCase()
   }
 
   if (type === FieldTypes.FILE) {

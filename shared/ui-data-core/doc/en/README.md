@@ -29,7 +29,7 @@ The shared contract behind the `ui-data-*` family: schema shape, nested JSON hel
 
 ## Field types
 
-`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (free scalar array), `richtext` (Markdown), `switch`, `checkbox`, `range`.
+`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (free scalar array), `richtext` (Markdown), `switch`, `checkbox`, `range`, `color` (`#RRGGBB`, edited with `ZnColorInput` and shown as a swatch plus its hex value).
 
 Each one has an implementation in the form (`ZnDataField`), the view (`ZnDataViewField`) and the editor dialog. Adding a type means implementing all three.
 

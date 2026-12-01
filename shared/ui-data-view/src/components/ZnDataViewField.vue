@@ -61,6 +61,9 @@ const isRichText = computed(
 const isFile = computed(
   () => props.field.type === FieldTypes.FILE && props.modelValue != null && props.modelValue !== ''
 )
+const isColor = computed(
+  () => props.field.type === FieldTypes.COLOR && props.modelValue != null && props.modelValue !== ''
+)
 
 const fileData = computed(() => {
   if (!isFile.value) return null
@@ -148,6 +151,20 @@ const formattedValue = computed(() =>
         <ZnIcon name="download" :size="18" />
       </ZnButton>
     </ZnRow>
+    <ZnRow
+      v-else-if="isColor"
+      padding="0"
+      gap="8px"
+      align="center"
+      class="zn-field-color"
+    >
+      <span
+        class="zn-field-color__swatch"
+        :style="{ backgroundColor: String(modelValue) }"
+        aria-hidden="true"
+      />
+      <span class="zn-field-value zn-field-color__hex">{{ formattedValue }}</span>
+    </ZnRow>
     <span v-else-if="!hasChips" class="zn-field-value">{{ formattedValue }}</span>
     <ZnRow v-else padding="0" gap="4px" wrap class="zn-field-chips">
       <ZnChip
@@ -192,6 +209,19 @@ const formattedValue = computed(() =>
 
 .zn-field-chips {
   min-width: 0;
+}
+
+.zn-field-color__swatch {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid var(--md-outline-variant);
+}
+
+.zn-field-color__hex {
+  font-family: monospace;
+  letter-spacing: 0.03em;
 }
 
 .zn-field-description {
