@@ -41,6 +41,7 @@
     "validate:pwa": "node scripts/validate-pwa.mjs",
     "build:changed": "node scripts/build-changed.mjs",
     "check:docs": "node scripts/check-docs-links.mjs",
+    "check:aliases": "node scripts/check-shared-aliases.mjs",
     "build:production": "rm -rf dist && mkdir dist && cp index.html dist/index.html && cp sw.js dist/sw.js && npm run build:shared && npm run build:zound-box && npm run build:kitchensink && npm run build:daily-task-report && npm run build:finanzes && cp -r zound-box/dist dist/zound-box && cp -r kitchensink/dist dist/kitchensink && cp -r daily-task-report/dist dist/daily-task-report && cp -r finanzes/dist dist/finanzes && npm run validate:pwa",
     "build:all": "npm run build:production"
   },

@@ -29,6 +29,7 @@ See [`testing.md`](./testing.md).
 | `npm run build:all` / `build:production` | Clean `dist/`, copy landing + `sw.js`, build shared + apps, move to `dist/<app>/`, run `validate:pwa` |
 | `npm run build:changed` | Selective build: only workspaces touched by `BASE_SHA..HEAD_SHA`; requires `RESTORE_OK=1` (previous site already in `dist/`). Env: `DRY_RUN=1`, `FULL_BUILD=1` |
 | `npm run validate:pwa` | Checks generated manifests and 192/512 PNGs |
+| `npm run check:aliases` | Verifies every `vitest.config.js` and app `vite.config.js` aliases each reachable `@zn-apps/*` package to `src/index.js` (runs in CI before tests) |
 | `npm run build:icons` | `scan:icons` + `generate:icons` (run before committing new icon usage) |
 
 Production order: shared → zound-box → kitchensink → daily-task-report → finanzes. Production consumes the **versioned** sprites and never regenerates icons.
@@ -82,7 +83,7 @@ Updates (`registerType: 'prompt'`): `utils/pwaUpdate.js` reports an already-wait
 
 `.github/workflows/deploy.yml`, on `push: main` (or `workflow_dispatch`), two jobs:
 
-- `build` → checkout `fetch-depth: 0` → Node 24 + npm cache → `npm install` → `npm run test:run` → restore the previous `github-pages` artifact into `dist/` → `node scripts/build-changed.mjs` (selective) → `validate:pwa` → guard that `dist/` is non-empty and symlink-free → inject `404.html` per app present + root → `actions/upload-pages-artifact@v4` (`path: ./dist`, artifact `github-pages`).
+- `build` → checkout `fetch-depth: 0` → Node 24 + npm cache → `npm install` → `npm run check:aliases` → `npm run test:run` → restore the previous `github-pages` artifact into `dist/` → `node scripts/build-changed.mjs` (selective) → `validate:pwa` → guard that `dist/` is non-empty and symlink-free → inject `404.html` per app present + root → `actions/upload-pages-artifact@v4` (`path: ./dist`, artifact `github-pages`).
 - `deploy` → `needs: build`, `environment: github-pages` → `actions/deploy-pages@v4`.
 
 Keep upload and deploy in the same workflow run and never change the artifact name: `deploy-pages` only looks for `github-pages` in its own run, so an empty/skipped upload shows up as `No artifacts named "github-pages" were found`. Concurrency group `pages`, `cancel-in-progress: false`.

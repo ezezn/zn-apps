@@ -39,11 +39,17 @@ jobs:
       - name: Instalar Dependencias del Monorrepo
         run: npm install
 
-      # Paso 4: Ejecutar Tests Unitarios en el Monorrepo
+      # Paso 4: Comprobar que cada config resuelve los paquetes compartidos a
+      # fuente. Sin esto, un alias faltante sólo se ve como un fallo críptico
+      # de Vite al importar un dist/ que aún no existe.
+      - name: Validar Aliases de Paquetes Compartidos
+        run: npm run check:aliases
+
+      # Paso 5: Ejecutar Tests Unitarios en el Monorrepo
       - name: Ejecutar Tests Unitarios
         run: npm run test:run
 
-      # Paso 5: Recuperar el sitio publicado para conservar las apps que no
+      # Paso 6: Recuperar el sitio publicado para conservar las apps que no
       # se recompilan. Si no hay artefacto previo, el build selectivo cae a
       # `build:production` automáticamente.
       - name: Restaurar Despliegue Anterior
@@ -67,7 +73,7 @@ jobs:
           fi
           test -f dist/index.html
 
-      # Solo compilan las apps y librerías tocadas por el push. Los sprites se
+      # Paso 7: Solo compilan las apps y librerías tocadas por el push. Los sprites se
       # generan localmente con `npm run build:icons` y se versionan; el build
       # de producción nunca los regenera.
       - name: Compilar Apps y Librerías Modificadas
@@ -80,7 +86,7 @@ jobs:
       - name: Validar PWA
         run: npm run validate:pwa
 
-      # Paso 6: Comprobar que dist/ tiene contenido. Si el build "pasa" pero no
+      # Paso 8: Comprobar que dist/ tiene contenido. Si el build "pasa" pero no
       # deja archivos, el fallo se veía recién en deploy-pages como
       # "No artifacts named github-pages were found", que no dice nada del build.
       - name: Verificar Salida del Build
@@ -98,7 +104,7 @@ jobs:
             exit 1
           fi
 
-      # Paso 7: Copiar los enrutamientos de error 404 de cada PWA presente
+      # Paso 9: Copiar los enrutamientos de error 404 de cada PWA presente
       - name: Inyectar Enrutamientos Fallback 404
         run: |
           for app_dir in dist/*/; do
@@ -108,7 +114,7 @@ jobs:
           done
           cp dist/index.html dist/404.html
 
-      # Paso 8: Empaquetar dist/ como el artefacto "github-pages"
+      # Paso 10: Empaquetar dist/ como el artefacto "github-pages"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

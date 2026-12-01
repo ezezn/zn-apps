@@ -23,6 +23,7 @@ export default defineConfig({
       '@zn-apps/ui-data-core': resolve(__dirname, '../shared/ui-data-core/src/index.js'),
       '@zn-apps/ui-data-form': resolve(__dirname, '../shared/ui-data-form/src/index.js'),
       '@zn-apps/ui-data-view': resolve(__dirname, '../shared/ui-data-view/src/index.js'),
+      '@zn-apps/ui-data-richtext': resolve(__dirname, '../shared/ui-data-richtext/src/index.js'),
       '@zn-apps/ui-data-grid': resolve(__dirname, '../shared/ui-data-grid/src/index.js'),
       '@zn-apps/ui-data-charts': resolve(__dirname, '../shared/ui-data-charts/src/index.js'),
       '@zn-apps/ui-data-dashlet': resolve(__dirname, '../shared/ui-data-dashlet/src/index.js')

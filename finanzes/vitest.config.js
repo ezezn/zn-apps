@@ -13,6 +13,7 @@ export default defineConfig({
       { find: '@zn-apps/ui-data-core', replacement: resolve(__dirname, '../shared/ui-data-core/src/index.js') },
       { find: '@zn-apps/ui-data-form', replacement: resolve(__dirname, '../shared/ui-data-form/src/index.js') },
       { find: '@zn-apps/ui-data-view', replacement: resolve(__dirname, '../shared/ui-data-view/src/index.js') },
+      { find: '@zn-apps/ui-data-richtext', replacement: resolve(__dirname, '../shared/ui-data-richtext/src/index.js') },
       { find: '@zn-apps/ui-data-grid', replacement: resolve(__dirname, '../shared/ui-data-grid/src/index.js') },
       { find: '@zn-apps/ui-data-charts', replacement: resolve(__dirname, '../shared/ui-data-charts/src/index.js') },
       { find: '@zn-apps/ui-data-dashlet', replacement: resolve(__dirname, '../shared/ui-data-dashlet/src/index.js') }

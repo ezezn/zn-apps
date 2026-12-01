@@ -6,7 +6,7 @@ Vitest 5 + `@vue/test-utils` 2 + happy-dom, orchestrated from the root with Vite
 vitest.config.js        # root: project list + coverage
 vitest.setup.js         # global mocks
 shared/<lib>/vitest.config.js   # one project per library
-zound-box|kitchensink|daily-task-report/vitest.config.js
+zound-box|kitchensink|daily-task-report|finanzes/vitest.config.js
 ```
 
 Tests live in `src/**/__tests__/*.spec.js` of each project.
@@ -22,6 +22,7 @@ Tests live in `src/**/__tests__/*.spec.js` of each project.
 | `npm run test:zound-box` / `test:kitchensink` / `test:daily-task-report` | one app |
 | `npx vitest run --project <name>` | one project (`ui-core`, `ui-data-form`, …) |
 | `npx vitest run path/to/file.spec.js` | one file |
+| `npm run check:aliases` | verifies every test/app config aliases reachable `@zn-apps/*` packages to source (CI, before tests) |
 
 ## Policy
 
@@ -41,3 +42,5 @@ Tests live in `src/**/__tests__/*.spec.js` of each project.
 ## Aliases
 
 App and library test configs resolve `@zn-apps/ui-core` to `../shared/ui-core/src/index.js` and `@zn-apps/ui-core/dist/ui-core.css` to `../shared/ui-core/src/assets/css/global.css`, so no prior build is required. `ui-data-editor` specs resolve form/view sources the same way.
+
+Every `@zn-apps/*` package reachable from a project's imports (including transitive ones, e.g. `ui-data-form` → `ui-data-richtext`) must be aliased to its `src/index.js` in that project's `vitest.config.js`. CI runs `test:run` before any build, and the package `main` points at an unbuilt `dist/`, so a missing alias fails the suite. The app `vite.config.js` alias lists must cover the same set: CI's selective `build-changed.mjs` can build one app without building its libraries first. `npm run check:aliases` (`scripts/check-shared-aliases.mjs`) enforces both lists from each workspace's dependency graph and reports the transitive chain when an alias is missing.
