@@ -26,7 +26,16 @@ export const messages = {
       incomeMonth: 'Income this month',
       expensesMonth: 'Expenses this month',
       accountsCount: 'Accounts',
-      onAccount: 'on {count} accounts'
+      onAccount: 'on {count} accounts',
+      accountBalancesTitle: 'Account balances',
+      latestTitle: 'Latest transactions',
+      scheduledTitle: 'Scheduled payments',
+      noTransactions: 'No transactions yet.',
+      noTransactionsHint: 'Record your first transaction to see them here.',
+      addFirstTransaction: 'Add transaction',
+      noAccounts: 'No accounts yet.',
+      reserveOf: 'Reserve of {name}',
+      secondaryOf: 'Secondary of {name}'
     }
   },
   es: {
@@ -56,7 +65,16 @@ export const messages = {
       incomeMonth: 'Ingresos del mes',
       expensesMonth: 'Egresos del mes',
       accountsCount: 'Cuentas',
-      onAccount: 'en {count} cuentas'
+      onAccount: 'en {count} cuentas',
+      accountBalancesTitle: 'Saldos por cuenta',
+      latestTitle: 'Últimas transacciones',
+      scheduledTitle: 'Pagos programados',
+      noTransactions: 'Todavía no hay transacciones.',
+      noTransactionsHint: 'Registra tu primera transacción para verla aquí.',
+      addFirstTransaction: 'Agregar transacción',
+      noAccounts: 'Todavía no hay cuentas.',
+      reserveOf: 'Reserva de {name}',
+      secondaryOf: 'Secundaria de {name}'
     }
   }
 }

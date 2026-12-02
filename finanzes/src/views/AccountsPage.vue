@@ -1,5 +1,5 @@
 <template>
-  <ZnScreen :title="t('accounts.title')">
+  <ZnScreen :title="t('accounts.title')" :subtitle="totalBalanceLabel">
     <template #actions>
       <ZnButton variant="filled" @click="openCreate">
         <template #icon>
@@ -10,29 +10,43 @@
     </template>
 
     <div class="fin-page">
-      <div class="fin-dashlets">
+      <div
+        v-for="group in currencyTotals"
+        :key="group.currency"
+        class="fin-dashlets"
+      >
         <ZnDashletCounter
-          :value="money(accountsStore.availableTotal)"
-          :label="t('accounts.available')"
+          :value="money(group.available, group.currency)"
+          :label="groupLabel('accounts.available', group)"
           icon="savings"
           variant="primary"
           filled
         />
         <ZnDashletCounter
-          :value="money(accountsStore.reserveTotal)"
-          :label="t('accounts.reserves')"
+          :value="money(group.reserve, group.currency)"
+          :label="groupLabel('accounts.reserves', group)"
           icon="account_balance"
           variant="warning"
           filled
         />
+      </div>
+
+      <ZnSection
+        v-if="!accountsStore.isEmpty"
+        :title="t('accounts.summaryTitle')"
+        :columns="summaryDashlets.length > 0 ? 2 : 1"
+      >
         <ZnDashletCounter
-          :value="money(accountsStore.totalBalance)"
-          :label="t('accounts.total')"
-          icon="account_balance_wallet"
-          variant="info"
+          v-for="entry in summaryDashlets"
+          :key="entry.id"
+          :value="money(entry.balance, entry.currency)"
+          :label="entry.name"
+          :subtitle="entry.subtitle"
+          :icon="accountTypeIcon(entry.type)"
+          :variant="entry.isReserve ? 'warning' : 'primary'"
           filled
         />
-      </div>
+      </ZnSection>
 
       <EmptyState
         v-if="accountsStore.isEmpty"
@@ -66,7 +80,7 @@
             <ZnChip v-if="account.isReserve" :label="t('accounts.reserve')" size="small" />
 
             <span class="account-card__amounts">
-              <strong>{{ money(displayBalance(account)) }}</strong>
+              <strong>{{ money(displayBalance(account), currencyFor(account)) }}</strong>
               <span>
                 {{ account.parentId ? t('accounts.ownBalance') : t('accounts.familyBalance') }}
               </span>
@@ -78,7 +92,7 @@
           <div v-if="expandedId === account.id" class="account-card__body">
             <div class="fin-dashlets">
               <ZnDashletCounter
-                :value="money(accountsStore.ownBalance(account.id))"
+                :value="money(accountsStore.ownBalance(account.id), currencyFor(account))"
                 :label="t('accounts.ownBalance')"
                 icon="account_balance_wallet"
                 variant="primary"
@@ -86,13 +100,41 @@
               />
               <ZnDashletCounter
                 v-if="!account.parentId"
-                :value="money(accountsStore.familyBalance(account))"
+                :value="money(accountsStore.familyBalance(account), currencyFor(account))"
                 :label="t('accounts.familyBalance')"
                 icon="savings"
                 variant="neutral"
                 filled
               />
             </div>
+
+            <!-- Reserve/sub accounts as dashlets: click opens their transactions. -->
+            <section v-if="!account.parentId && subAccountsOf(account).length" class="account-card__section">
+              <h3 class="account-card__section-title">{{ t('accounts.subAccounts') }}</h3>
+              <div class="account-card__subdashlets">
+                <div
+                  v-for="subAccount in subAccountsOf(account)"
+                  :key="subAccount.id"
+                  class="account-subdashlet"
+                  role="button"
+                  tabindex="0"
+                  :aria-label="t('accounts.viewTransactions', { name: subAccount.name })"
+                  :title="t('accounts.viewTransactions', { name: subAccount.name })"
+                  @click="viewAll(subAccount)"
+                  @keydown.enter="viewAll(subAccount)"
+                  @keydown.space.prevent="viewAll(subAccount)"
+                >
+                  <ZnDashletCounter
+                    :value="money(accountsStore.ownBalance(subAccount.id), currencyFor(subAccount))"
+                    :label="subAccount.name"
+                    :subtitle="subAccountSubtitle(subAccount)"
+                    :icon="subAccount.logo || accountTypeIcon(subAccount.type)"
+                    :variant="subAccount.isReserve ? 'warning' : 'primary'"
+                    filled
+                  />
+                </div>
+              </div>
+            </section>
 
             <section class="account-card__section">
               <h3 class="account-card__section-title">{{ t('accounts.last30Days') }}</h3>
@@ -165,6 +207,7 @@ import {
   ZnChip,
   ZnIcon,
   ZnScreen,
+  ZnSection,
   useDialogs
 } from '@zn-apps/ui-core'
 import { ZnChart } from '@zn-apps/ui-data-charts'
@@ -172,45 +215,74 @@ import { ZnDashletCounter } from '@zn-apps/ui-data-dashlet'
 import { i18n } from '../i18n/index.js'
 import { useFinanceData } from '../composables/useFinanceData.js'
 import { useMoney } from '../composables/useMoney.js'
+import { useTotalBalanceLabel } from '../composables/useTotalBalanceLabel.js'
 import { useActiveUser } from '../composables/useActiveUser.js'
 import {
+  accountSummaryEntries,
   accountTypeIcon,
   accountTypeLabelKey,
   childAccounts,
   primaryAccounts
 } from '../helpers/accounts.js'
-import { accountBalanceSeries } from '../helpers/balances.js'
+import { accountBalanceSeries, balanceTotalsByCurrency } from '../helpers/balances.js'
 import { formatDate, formatShortDate } from '../helpers/dates.js'
 import {
   TRANSACTION_TYPES,
   filterTransactions,
-  isTransfer
+  isTransfer,
+  transferDestinationAmount
 } from '../helpers/transactions.js'
 import AccountDialog from '../components/AccountDialog.vue'
 import EmptyState from '../components/EmptyState.vue'
 
 const t = (...args) => i18n.global.t(...args)
 const router = useRouter()
-const { money, signedMoney } = useMoney()
+const { money, signedMoney, currencyFor, defaultCurrency } = useMoney()
 const { confirm, alert } = useDialogs()
 const { activeUser } = useActiveUser()
 const { accountsStore, transactionsStore, usersStore, loadAll } = useFinanceData()
+const totalBalanceLabel = useTotalBalanceLabel()
 
 const expandedId = ref(null)
 
-const orderedAccounts = computed(() => {
-  const primaries = [...primaryAccounts(accountsStore.accounts)].sort((a, b) =>
-    a.name.localeCompare(b.name)
+const currencyTotals = computed(() =>
+  balanceTotalsByCurrency(
+    accountsStore.accounts,
+    (accountId) => accountsStore.ownBalance(accountId),
+    defaultCurrency.value
   )
-  const result = []
-  for (const account of primaries) {
-    result.push(account)
-    result.push(
-      ...childAccounts(accountsStore.accounts, account.id).sort((a, b) => a.name.localeCompare(b.name))
-    )
-  }
-  return result
+)
+
+function groupLabel(key, group) {
+  const label = t(key)
+  return group.currency === defaultCurrency.value ? label : `${label} (${group.currency})`
+}
+
+/** Home-style summary: one dashlet per account, own balance (no double counting). */
+const summaryDashlets = computed(() =>
+  accountSummaryEntries(accountsStore.accounts).map(({ account, parent }) => ({
+    id: account.id,
+    name: account.name,
+    type: account.type,
+    balance: accountsStore.ownBalance(account.id),
+    currency: account.currency,
+    isReserve: account.isReserve,
+    subtitle: account.isReserve
+      ? t('accounts.reserveOf', { name: (parent || account).name })
+      : parent
+        ? t('accounts.childOf', { name: parent.name })
+        : t(accountTypeLabelKey(account.type))
+  }))
+)
+
+const orderedAccounts = computed(() => {
+  return [...primaryAccounts(accountsStore.accounts)].sort((a, b) => a.name.localeCompare(b.name))
 })
+
+function subAccountsOf(account) {
+  if (!account) return []
+  return childAccounts(accountsStore.accounts, account.id).sort((a, b) => a.name.localeCompare(b.name))
+}
 
 const expandedAccount = computed(
   () => accountsStore.accounts.find((account) => account.id === expandedId.value) || null
@@ -222,6 +294,8 @@ const movements = computed(() => {
     accountId: expandedAccount.value.id
   }).slice(0, 5)
 })
+
+const accountCurrency = computed(() => currencyFor(expandedAccount.value))
 
 const chartData = computed(() => {
   if (!expandedAccount.value) return []
@@ -238,8 +312,8 @@ const chartConfig = computed(() => ({
   curve: 'smooth',
   legend: false,
   xAxis: { format: (label) => formatShortDate(label, i18n.global.locale.value) },
-  yAxis: { format: (value) => money(value) },
-  valueFormat: (value) => money(value),
+  yAxis: { format: (value) => money(value, accountCurrency.value) },
+  valueFormat: (value) => money(value, accountCurrency.value),
   valueLabel: t('accounts.balance')
 }))
 
@@ -264,12 +338,17 @@ function amountClass(transaction) {
 
 /** A transfer shows the direction relative to the account on screen. */
 function movementText(transaction) {
+  const currency = accountCurrency.value
   if (isTransfer(transaction)) {
+    // The account's own side of a transfer: destination gets the converted amount.
     return Number(transaction.destinationAccountId) === expandedAccount.value?.id
-      ? signedMoney(transaction.amount)
-      : signedMoney(-transaction.amount)
+      ? signedMoney(transferDestinationAmount(transaction), currency)
+      : signedMoney(-transaction.amount, currency)
   }
-  return signedMoney(transaction.type === TRANSACTION_TYPES.CREDIT ? transaction.amount : -transaction.amount)
+  return signedMoney(
+    transaction.type === TRANSACTION_TYPES.CREDIT ? transaction.amount : -transaction.amount,
+    currency
+  )
 }
 
 function toggle(id) {
@@ -310,6 +389,13 @@ async function removeAccount(account) {
     return
   }
   if (removed && expandedId.value === account.id) expandedId.value = null
+}
+
+function subAccountSubtitle(subAccount) {
+  const kind = subAccount.isReserve
+    ? t('accounts.reserve')
+    : t(accountTypeLabelKey(subAccount.type))
+  return subAccount.bankEntity ? `${kind} · ${subAccount.bankEntity}` : kind
 }
 
 function viewAll(account) {
@@ -382,6 +468,22 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.account-card__subdashlets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.account-subdashlet {
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.account-subdashlet:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
 }
 
 .account-card__section-title {

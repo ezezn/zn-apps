@@ -72,7 +72,7 @@ Su escala `size` ajusta padding, icono, área de cierre, alto del botón de acci
 
 - `label` es opcional (aporta `aria-label`); `floatLabel` la mantiene flotando aunque el campo esté vacío.
 - `ZnEmailInput` valida al perder el foco y emite `update:valid`/`validation`; `ZnPhoneInput` sanea la entrada y valida la cantidad de dígitos (`minDigits` 6, `maxDigits` 15); `ZnNumberInput` emite `Number | null` y valida `min`/`max` al perder el foco.
-- `ZnSelect` soporta `multiple` (chips MD3), `maxVisibleItems`, teleporta su menú (también dentro de diálogos) y es navegable por teclado.
+- `ZnSelect` soporta `multiple` (chips MD3), `maxVisibleItems`, teleporta su menú (también dentro de diálogos) y es navegable por teclado. La etiqueta flota siempre que la opción seleccionada tenga texto, incluidas las opciones con valor `null` (por ejemplo "Ninguna").
 - `ZnRangeInput` ofrece variantes continua, discreta (`showTicks`), centrada y de doble actuador.
 - Los rangos temporales validan que el fin no sea anterior al inicio.
 

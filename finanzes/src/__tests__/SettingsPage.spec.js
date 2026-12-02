@@ -55,8 +55,14 @@ vi.mock('../composables/useAppTheme.js', () => ({
 }))
 
 vi.mock('../composables/useMoney.js', () => ({
-  useMoney: () => ({ currency: 'USD' }),
-  setCurrencyPreference: vi.fn()
+  useMoney: () => ({
+    currency: 'USD',
+    defaultCurrency: 'USD',
+    currencyDisplay: 'code',
+    money: (value) => `${Number(value || 0).toFixed(2)} USD`
+  }),
+  setCurrencyPreference: vi.fn(),
+  setCurrencyDisplayPreference: vi.fn()
 }))
 
 vi.mock('../db/backupRepository.js', () => ({

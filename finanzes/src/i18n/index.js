@@ -48,7 +48,9 @@ settings.define({
     preference: 'system'
   },
   activeUserId: null,
-  currency: 'USD'
+  currency: 'USD',
+  currencyDisplay: 'code',
+  exchangeRates: {}
 })
 
 export function resolveInitialLocale() {

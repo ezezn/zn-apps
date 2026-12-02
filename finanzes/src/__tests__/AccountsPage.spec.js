@@ -107,18 +107,48 @@ describe('AccountsPage', () => {
     mocks.familyBalance.mockClear()
   })
 
-  it('lists main accounts with their secondary accounts and balances', async () => {
+  it('shows secondary accounts as dashlets inside the parent card', async () => {
     mocks.accounts.push(primary, child)
     const wrapper = mountPage()
     await flushPromises()
 
     const cards = wrapper.findAll('.account-card, .accounts-list .zn-card')
-    expect(cards).toHaveLength(2)
+    expect(cards).toHaveLength(1)
     expect(wrapper.text()).toContain('Checking')
-    expect(wrapper.text()).toContain('Savings')
-    expect(wrapper.text()).toContain('Secondary of Checking')
     expect(wrapper.text()).toContain('Balance with secondary accounts')
+
+    // Expand to see the secondary account as a summary dashlet.
+    await wrapper.find('.account-card__header').trigger('click')
+    await flushPromises()
+    const subDashlet = wrapper.find('.account-card__subdashlets .account-subdashlet')
+    expect(subDashlet.exists()).toBe(true)
+    expect(subDashlet.text()).toContain('Savings')
+    expect(subDashlet.text()).toContain('400.00 USD')
+    expect(subDashlet.text()).toContain('Wallet')
+    expect(subDashlet.find('.zn-dashlet').exists()).toBe(true)
     expect(wrapper.find('.empty-state').exists()).toBe(false)
+  })
+
+  it('opens the transactions filtered by a secondary account dashlet', async () => {
+    mocks.accounts.push(primary, child)
+    const wrapper = mountPage()
+    await flushPromises()
+
+    await wrapper.find('.account-card__header').trigger('click')
+    const subDashlet = wrapper.find('.account-card__subdashlets .account-subdashlet')
+    await subDashlet.trigger('click')
+
+    expect(mocks.push).toHaveBeenCalledWith({
+      path: '/transactions',
+      query: { account: '2' }
+    })
+
+    mocks.push.mockReset()
+    await subDashlet.trigger('keydown', { key: 'Enter' })
+    expect(mocks.push).toHaveBeenCalledWith({
+      path: '/transactions',
+      query: { account: '2' }
+    })
   })
 
   it('expands one account at a time and shows its movements', async () => {
@@ -153,11 +183,7 @@ describe('AccountsPage', () => {
     expect(body.text()).toContain('Salary')
     expect(body.text()).toContain('Coffee')
 
-    await headers[1].trigger('click')
-    expect(wrapper.findAll('.account-card__body')).toHaveLength(1)
-    expect(wrapper.find('.account-card__body').text()).not.toContain('Salary')
-
-    await headers[1].trigger('click')
+    await headers[0].trigger('click')
     expect(wrapper.find('.account-card__body').exists()).toBe(false)
   })
 

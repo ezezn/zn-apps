@@ -209,6 +209,9 @@ const selectedLabel = computed(() => {
 
 const hasValue = computed(() => {
   if (props.multiple) return selectedValues.value.length > 0
+  // Una opción seleccionada con `value: null` (p. ej. "Ninguna") muestra texto,
+  // así que la etiqueta debe flotar igual que con cualquier otro valor.
+  if (selectedLabel.value !== '') return true
   return props.modelValue !== null && props.modelValue !== undefined && props.modelValue !== ''
 })
 

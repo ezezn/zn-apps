@@ -22,6 +22,10 @@ Composes `@zn-apps/ui-core` (`ZnCard` for the card surface, `ZnIcon` for the cou
 5. In `ZnSection`, use `:columns="n"` so each dashlet takes one grid column instead of the full width.
 6. `ZnSection`, `ZnRow` and other containers may set `scheme`/`color`; the dashlets inherit that scheme unless they receive an explicit `variant`.
 
+## Text fitting
+
+`composables/useFitText.js` (exported from the barrel as `useFitText` / `fitFontSize`) adapts a single-line value to its container: it starts at `max`, steps down 1px until `scrollWidth <= clientWidth`, and never goes below `min`. It re-fits on mount, on width changes (`ResizeObserver`) and when the consumer calls `fit()` after changing the text. `ZnDashletCounter.value` (40→14px) and `ZnDashletSummary` values (40→14px, 16→10px) use it, so large amounts shrink instead of overflowing under the icon or being clipped by the card. Values keep `white-space: nowrap`, `max-width: 100%` and ellipsis as a last resort.
+
 ## Tests
 
-`src/components/__tests__/*.spec.js` → `npx vitest run --project ui-data-dashlet` (registered in the root `vitest.config.js`).
+`src/components/__tests__/*.spec.js` and `src/composables/__tests__/*.spec.js` → `npx vitest run --project ui-data-dashlet` (registered in the root `vitest.config.js`).

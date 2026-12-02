@@ -72,7 +72,7 @@ Its `size` scale adjusts the padding, icon, close target, action button height a
 
 - `label` is optional (add `aria-label`); `floatLabel` keeps it floating when empty.
 - `ZnEmailInput` validates on blur and emits `update:valid`/`validation`; `ZnPhoneInput` sanitizes input and validates digit count (`minDigits` 6, `maxDigits` 15); `ZnNumberInput` emits `Number | null` and validates `min`/`max` on blur.
-- `ZnSelect` supports `multiple` (MD3 chips), `maxVisibleItems`, teleports its menu (also inside dialogs) and is fully keyboard navigable.
+- `ZnSelect` supports `multiple` (MD3 chips), `maxVisibleItems`, teleports its menu (also inside dialogs) and is fully keyboard navigable. The label floats whenever the selected option has text, including options whose value is `null` (for example "None").
 - `ZnRangeInput` offers continuous, discrete (`showTicks`), centered and double-handle variants.
 - Temporal ranges validate that the end is not before the start.
 

@@ -1,5 +1,5 @@
 <template>
-  <ZnScreen :title="t('settings.title')">
+  <ZnScreen :title="t('settings.title')" :subtitle="totalBalanceLabel">
     <div class="fin-page">
       <ZnSection :title="t('settings.usersSection')" :columns="1">
         <p class="fin-page__hint">{{ t('settings.usersHint') }}</p>
@@ -93,6 +93,13 @@
           :options="currencyOptions"
           @update:model-value="setCurrencyPreference"
         />
+        <p class="fin-page__hint">{{ t('settings.currencyDisplayHint') }}</p>
+        <ZnSelect
+          :model-value="currencyDisplay"
+          :label="t('settings.currencyDisplay')"
+          :options="currencyDisplayOptions"
+          @update:model-value="setCurrencyDisplayPreference"
+        />
       </ZnSection>
 
       <ZnSection :title="t('settings.backupSection')" :columns="1">
@@ -153,7 +160,12 @@ import { useFinanceData } from '../composables/useFinanceData.js'
 import { useActiveUser } from '../composables/useActiveUser.js'
 import { useAppLocale } from '../composables/useAppLocale.js'
 import { useAppTheme } from '../composables/useAppTheme.js'
-import { useMoney, setCurrencyPreference } from '../composables/useMoney.js'
+import {
+  useMoney,
+  setCurrencyPreference,
+  setCurrencyDisplayPreference
+} from '../composables/useMoney.js'
+import { useTotalBalanceLabel } from '../composables/useTotalBalanceLabel.js'
 import { backupRepository } from '../db/backupRepository.js'
 import { backupCounts, backupFileName, parseBackup } from '../helpers/backup.js'
 import { downloadJson, readFileText } from '../helpers/download.js'
@@ -162,10 +174,11 @@ import UserDialog from '../components/UserDialog.vue'
 const t = (...args) => i18n.global.t(...args)
 const { confirm } = useDialogs()
 const { usersStore, loadAll } = useFinanceData()
+const totalBalanceLabel = useTotalBalanceLabel()
 const { activeUser, clearActiveUser } = useActiveUser()
 const { useSystem, locale, setUseSystem, setLocale } = useAppLocale()
 const { preference, setPreference } = useAppTheme()
-const { currency } = useMoney()
+const { currency, currencyDisplay } = useMoney()
 
 const dialogOpen = ref(false)
 const editing = ref(null)
@@ -188,6 +201,11 @@ const themeOptions = computed(() => [
   { value: 'system', label: t('settings.themeSystem') },
   { value: 'light', label: t('settings.themeLight') },
   { value: 'dark', label: t('settings.themeDark') }
+])
+
+const currencyDisplayOptions = computed(() => [
+  { value: 'code', label: t('settings.currencyDisplayCode') },
+  { value: 'symbol', label: t('settings.currencyDisplaySymbol') }
 ])
 
 const currencyOptions = [

@@ -1,8 +1,16 @@
 import { FieldTypes } from '@zn-apps/ui-data-core'
 import { ACCOUNT_TYPES, accountTypeLabelKey } from '../helpers/accounts.js'
+import { CURRENCY_CODES } from '../helpers/currencies.js'
 import { userLabel } from '../helpers/users.js'
 
-export function accountFormSchema({ t, errors = {}, users = [], accounts = [], account = null }) {
+export function accountFormSchema({
+  t,
+  errors = {},
+  users = [],
+  accounts = [],
+  account = null,
+  defaultCurrency = 'USD'
+}) {
   const noAccounts = accounts.length === 0
   const parentOptions = [
     { value: null, label: t('accounts.parentNone') },
@@ -43,6 +51,16 @@ export function accountFormSchema({ t, errors = {}, users = [], accounts = [], a
             maxlength: 80
           },
           {
+            path: 'currency',
+            type: FieldTypes.SELECT,
+            label: t('accounts.currency'),
+            description: t('accounts.currencyHint', { currency: defaultCurrency }),
+            options: [
+              { value: null, label: t('accounts.currencyDefault', { currency: defaultCurrency }) },
+              ...CURRENCY_CODES.map((value) => ({ value, label: value }))
+            ]
+          },
+          {
             path: 'ownerId',
             type: FieldTypes.SELECT,
             label: t('accounts.owner'),
@@ -53,8 +71,10 @@ export function accountFormSchema({ t, errors = {}, users = [], accounts = [], a
             path: 'parentId',
             type: FieldTypes.SELECT,
             label: t('accounts.parent'),
+            required: true,
             disabled: noAccounts,
             description: noAccounts ? t('accounts.noneHint') : undefined,
+            error: errors.parentId,
             options: parentOptions
           },
           {

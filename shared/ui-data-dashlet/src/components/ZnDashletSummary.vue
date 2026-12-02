@@ -1,5 +1,7 @@
 <script setup>
+import { nextTick, watch } from 'vue'
 import ZnDashlet from './ZnDashlet.vue'
+import { useFitText } from '../composables/useFitText.js'
 
 /**
  * ZnDashletSummary - Card de resumen tipo resumen para dashboards.
@@ -15,7 +17,7 @@ import ZnDashlet from './ZnDashlet.vue'
  *  - layout: 'double-row' | 'side-by-side' - disposición de las filas
  *  - height: number - altura en px (default 120)
  */
-defineProps({
+const props = defineProps({
   value: {
     type: [Number, String],
     default: 0
@@ -54,16 +56,48 @@ defineProps({
     default: 120
   }
 })
+
+// Cada cifra se encoge para caber en su columna sin invadir la otra ni el borde.
+const {
+  el: valueEl,
+  fontSize: valueFontSize,
+  fit: fitValue
+} = useFitText({ max: 40, min: 14 })
+const {
+  el: secondaryEl,
+  fontSize: secondaryFontSize,
+  fit: fitSecondary
+} = useFitText({ max: 16, min: 10 })
+
+watch(
+  () => [props.value, props.secondaryValue],
+  () => nextTick(() => {
+    fitValue()
+    fitSecondary()
+  })
+)
 </script>
 
 <template>
   <ZnDashlet :variant="variant" :filled="filled" :height="height">
     <div class="zn-dashlet-summary">
       <div v-if="layout === 'double-row'" class="zn-dashlet-summary__row">
-        <div class="zn-dashlet-summary__value-large">{{ value }}</div>
+        <div
+          ref="valueEl"
+          class="zn-dashlet-summary__value-large"
+          :style="{ fontSize: `${valueFontSize}px` }"
+        >
+          {{ value }}
+        </div>
         <span class="zn-dashlet-summary__label-large">{{ subtitle }}</span>
         <div class="zn-dashlet-summary__row--bottom">
-          <div class="zn-dashlet-summary__value-small">{{ secondaryValue }}</div>
+          <div
+            ref="secondaryEl"
+            class="zn-dashlet-summary__value-small"
+            :style="{ fontSize: `${secondaryFontSize}px` }"
+          >
+            {{ secondaryValue }}
+          </div>
           <span class="zn-dashlet-summary__label-small">
             {{ secondarySubtitle || secondaryLabel }}
           </span>
@@ -72,11 +106,23 @@ defineProps({
 
       <div v-else class="zn-dashlet-summary__row side-by-side">
         <div class="zn-dashlet-summary__item-left">
-          <div class="zn-dashlet-summary__value-large">{{ value }}</div>
+          <div
+            ref="valueEl"
+            class="zn-dashlet-summary__value-large"
+            :style="{ fontSize: `${valueFontSize}px` }"
+          >
+            {{ value }}
+          </div>
           <span class="zn-dashlet-summary__label-large">{{ subtitle }}</span>
         </div>
         <div class="zn-dashlet-summary__item-right">
-          <div class="zn-dashlet-summary__value-small">{{ secondaryValue }}</div>
+          <div
+            ref="secondaryEl"
+            class="zn-dashlet-summary__value-small"
+            :style="{ fontSize: `${secondaryFontSize}px` }"
+          >
+            {{ secondaryValue }}
+          </div>
           <span class="zn-dashlet-summary__label-small">
             {{ secondarySubtitle || secondaryLabel }}
           </span>
@@ -116,6 +162,11 @@ defineProps({
   font-size: 2.5rem;
   font-weight: 500;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: inherit;
 }
 
@@ -124,11 +175,21 @@ defineProps({
   color: var(--md-on-surface-variant, #787878);
   text-transform: uppercase;
   letter-spacing: 0.4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .zn-dashlet-summary__row--bottom .zn-dashlet-summary__value-small {
   font-size: 1rem;
   color: inherit;
+}
+
+.zn-dashlet-summary__value-small {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .zn-dashlet-summary__label-small {

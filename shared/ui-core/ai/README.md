@@ -153,6 +153,7 @@ Rule: an embedding context sets those variables on its own `.zn-screen` ancestor
 Notes:
 - `ZnNumberInput` wraps `ZnSingleLineText` (`type="number"`, `inputmode="decimal"`), keeps internal text for intermediate states (`1.`), and validates `min`/`max` on blur.
 - `ZnSelect` renders the menu in a `Teleport` with fixed positioning; inside a `<dialog>` it teleports into the dialog (a modal would cover a `<body>` menu) and closes with it. Keyboard: arrows, Home/End, Enter/Space, Escape.
+- `ZnSelect` floats its label when the selected option has a text label, including options with `value: null` (e.g. "None"); testing only `modelValue` would leave the label over the text.
 - `ZnRangeInput` variants: continuous, discrete (`showTicks`, max 50 marks), centered, range; double values never cross.
 - Temporal ranges share `ZnTemporalRange`: cross limits (`max` start = end, `min` end = start) and an error when end < start.
 

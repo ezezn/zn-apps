@@ -1,3 +1,5 @@
+import { CURRENCY_CODES, DEFAULT_CURRENCY, normalizeCurrency } from './currencies.js'
+
 export const ACCOUNT_TYPES = {
   BANK: 'bank',
   WALLET: 'wallet',
@@ -34,6 +36,9 @@ function toId(value) {
 }
 
 export function normalizeAccount(input = {}) {
+  const parentId = toId(input.parentId)
+  // A reserve account can only exist under a parent account.
+  const isReserve = Boolean(input.isReserve) && parentId !== null
   const type = ACCOUNT_TYPE_VALUES.includes(input.type) ? input.type : ACCOUNT_TYPES.BANK
   return {
     name: String(input.name ?? '').trim(),
@@ -41,8 +46,9 @@ export function normalizeAccount(input = {}) {
     bankEntity: String(input.bankEntity ?? '').trim(),
     type,
     logo: String(input.logo ?? '').trim() || accountTypeIcon(type),
-    parentId: toId(input.parentId),
-    isReserve: Boolean(input.isReserve),
+    parentId,
+    isReserve,
+    currency: normalizeCurrency(input.currency),
     ownerId: toId(input.ownerId),
     createdAt: input.createdAt || new Date().toISOString()
   }
@@ -57,8 +63,14 @@ export function createAccountDraft({ ownerId = null } = {}) {
     logo: '',
     parentId: null,
     isReserve: false,
+    currency: null,
     ownerId: toId(ownerId)
   }
+}
+
+/** Account currency, falling back to the app default when it has none. */
+export function accountCurrency(account, fallback = DEFAULT_CURRENCY) {
+  return CURRENCY_CODES.includes(account?.currency) ? account.currency : fallback
 }
 
 /** Returns an object of invalid fields; an empty object means valid. */
@@ -66,6 +78,8 @@ export function validateAccount(account = {}) {
   const errors = {}
   if (!String(account.name ?? '').trim()) errors.name = true
   if (!ACCOUNT_TYPE_VALUES.includes(account.type)) errors.type = true
+  // A reserve account must reference an existing parent account.
+  if (account.isReserve && toId(account.parentId) === null) errors.parentId = true
   return errors
 }
 
@@ -92,6 +106,18 @@ export function childAccounts(accounts = [], parentId) {
 export function accountFamily(accounts = [], account) {
   if (!account) return []
   return [account, ...childAccounts(accounts, account.id)]
+}
+
+/** Main accounts and their secondary accounts as summary rows. */
+export function accountSummaryEntries(accounts = []) {
+  const entries = []
+  for (const primary of primaryAccounts(accounts)) {
+    entries.push({ account: primary, parent: null })
+    for (const secondary of childAccounts(accounts, primary.id)) {
+      entries.push({ account: secondary, parent: primary })
+    }
+  }
+  return entries
 }
 
 export function isSecondary(account) {

@@ -13,7 +13,10 @@ export function transactionFormSchema({
   accounts = [],
   type = TRANSACTION_TYPES.DEBIT,
   lockedType = null,
-  lockedAccountId = null
+  lockedAccountId = null,
+  showExchangeRate = false,
+  originCurrency = null,
+  destinationCurrency = null
 }) {
   const transfer = type === TRANSACTION_TYPES.TRANSFER
   const options = accountOptions(accounts)
@@ -92,6 +95,20 @@ export function transactionFormSchema({
             description: accountHint,
             error: errors.destinationAccountId,
             options
+          },
+          {
+            path: 'exchangeRate',
+            type: FieldTypes.NUMBER,
+            label: t('transactions.exchangeRate'),
+            required: true,
+            min: 0.000001,
+            step: 0.000001,
+            hidden: !showExchangeRate,
+            description: t('transactions.exchangeRateHint', {
+              origin: originCurrency || '',
+              destination: destinationCurrency || ''
+            }),
+            error: errors.exchangeRate
           },
           {
             path: 'description',

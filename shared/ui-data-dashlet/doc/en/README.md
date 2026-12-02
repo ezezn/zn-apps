@@ -199,6 +199,7 @@ import { ZnDashletProgress } from '@zn-apps/ui-data-dashlet'
 
 - **Colors**: All components use MD3 color tokens (`--md-primary`, `--md-success`, `--md-warning`, `--md-error`, `--md-info`) via CSS custom properties. The first color entry defaults to `var(--md-primary, #6750A4)`, so series inherit the app theme automatically.
 - **Outline mode**: Set `filled=false` to render cards/bars with borders only and `currentColor` stroke/fill.
+- **Long values**: `ZnDashletCounter` and `ZnDashletSummary` shrink their numbers to fit the available width (40px down to 14px; the summary's secondary value 16px down to 10px), so large amounts never slide under the icon or get clipped. Use the exported `useFitText({ max, min })` composable for your own single-line metrics: bind its `el` ref to the element and call `fit()` after the text changes. Values are rendered with `white-space: nowrap` and ellipsis as a last resort.
 - **Responsive**: Components are width-fluid by height-constrained. Place inside `ZnCard` or `ZnSection` for MD3 surface styling. To keep each dashlet in a single grid column, use `<ZnSection :columns="2">` (or more) instead of letting it span the full width; the inner content spreads to both edges (`space-between`), and `side-by-side` summaries split the available width between their two columns with a 16px gap.
 - **Icons**: `ZnDashletCounter` draws its 40px icon from the consuming app's icon sprite (`#zn-icon-filled-<name>`).
 

@@ -21,23 +21,43 @@ export function signedAmount(transaction) {
   return 0
 }
 
-export function formatMoney(value, locale = 'en', currency = 'USD') {
+export const CURRENCY_DISPLAY = {
+  CODE: 'code',
+  SYMBOL: 'symbol'
+}
+
+/** Symbols shown before the amount; Intl falls back to the code for some. */
+export const CURRENCY_SYMBOLS = {
+  USD: 'U$S',
+  ARS: '$',
+  EUR: '€',
+  MXN: 'MX$'
+}
+
+/**
+ * `code` shows the code after the amount (`1,200.00 USD`); `symbol` uses the
+ * locale currency symbol before it (`$1,200.00`).
+ */
+export function formatMoney(value, locale = 'en', currency = 'USD', display = CURRENCY_DISPLAY.CODE) {
+  const amount = Number(value) || 0
   try {
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency,
+    const number = new Intl.NumberFormat(locale, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
-    }).format(Number(value) || 0)
+    }).format(amount)
+    if (display === CURRENCY_DISPLAY.SYMBOL) {
+      return `${CURRENCY_SYMBOLS[currency] || currency}${number}`
+    }
+    return `${number} ${currency}`
   } catch {
-    return `${currency} ${(Math.round((Number(value) || 0) * 100) / 100).toFixed(2)}`
+    return `${(Math.round(amount * 100) / 100).toFixed(2)} ${currency}`
   }
 }
 
-/** Explicit sign for movements: `+$ 1.200,00` / `−$ 450,00`. */
-export function formatSignedMoney(value, locale = 'en', currency = 'USD') {
+/** Explicit sign for movements: `+1,200.00 USD` / `−450.00 USD`. */
+export function formatSignedMoney(value, locale = 'en', currency = 'USD', display = CURRENCY_DISPLAY.CODE) {
   const amount = Number(value) || 0
-  const text = formatMoney(Math.abs(amount), locale, currency)
+  const text = formatMoney(Math.abs(amount), locale, currency, display)
   if (amount > 0) return `+${text}`
   if (amount < 0) return `−${text}`
   return text

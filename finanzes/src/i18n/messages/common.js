@@ -10,6 +10,7 @@ export const messages = {
       dismiss: 'Dismiss',
       loading: 'Loading…',
       viewAll: 'View all',
+      totalBalance: 'Total balance',
       today: 'Today',
       noData: 'No data',
       confirm: 'Confirm',
@@ -25,6 +26,7 @@ export const messages = {
       account: 'Pick an account.',
       destination: 'Pick a destination account.',
       sameAccount: 'Origin and destination must be different.',
+      exchangeRate: 'Enter an exchange rate greater than zero.',
       name: 'Enter a name.',
       email: 'Enter a valid email.',
       password: 'Enter a password.'
@@ -55,6 +57,7 @@ export const messages = {
       dismiss: 'Descartar',
       loading: 'Cargando…',
       viewAll: 'Ver todo',
+      totalBalance: 'Saldo total',
       today: 'Hoy',
       noData: 'Sin datos',
       confirm: 'Confirmar',
@@ -70,6 +73,7 @@ export const messages = {
       account: 'Elige una cuenta.',
       destination: 'Elige una cuenta de destino.',
       sameAccount: 'El origen y el destino deben ser distintos.',
+      exchangeRate: 'Ingresa un coeficiente de cambio mayor que cero.',
       name: 'Ingresa un nombre.',
       email: 'Ingresa un correo válido.',
       password: 'Ingresa una contraseña.'

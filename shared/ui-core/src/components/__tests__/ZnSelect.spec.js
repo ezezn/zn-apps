@@ -32,6 +32,20 @@ describe('ZnSelect', () => {
     expect(wrapper.find('.zn-select__menu').exists()).toBe(false)
   })
 
+  it('flota la etiqueta cuando la opción seleccionada tiene valor null', () => {
+    const wrapper = mount(ZnSelect, {
+      props: {
+        modelValue: null,
+        label: 'Cuenta principal',
+        options: [{ value: null, label: 'Ninguna' }, { value: 1, label: 'Banco' }]
+      },
+      ...teleportStub
+    })
+
+    expect(wrapper.find('.zn-select__value').text()).toBe('Ninguna')
+    expect(wrapper.find('.zn-field').classes()).toContain('zn-field--floating')
+  })
+
   it('oculta el placeholder mientras la etiqueta no flota', () => {
     const wrapper = mount(ZnSelect, {
       props: { modelValue: null, options, label: 'Elegir', placeholder: 'Selecciona' },

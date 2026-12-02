@@ -19,7 +19,7 @@
                 <strong>{{ user.name }}</strong>
                 <span>{{ user.email }}</span>
               </div>
-              <ZnIcon v-if="hasPassword(user)" name="lock" :size="18" />
+              <ZnIcon v-if="requiresPassword(user)" name="lock" :size="18" />
               <ZnButton variant="tonal" :disabled="verifying" @click="choose(user)">
                 {{ t('users.enter') }}
               </ZnButton>
@@ -86,7 +86,7 @@ import {
 import { i18n } from '../i18n/index.js'
 import { useUsersStore } from '../stores/users.js'
 import { useActiveUser } from '../composables/useActiveUser.js'
-import { hasPassword } from '../helpers/passwords.js'
+import { requiresPassword } from '../helpers/passwords.js'
 import UserDialog from './UserDialog.vue'
 
 const t = (...args) => i18n.global.t(...args)
@@ -113,7 +113,7 @@ async function createUser(payload) {
 }
 
 async function choose(user) {
-  if (!hasPassword(user)) {
+  if (!requiresPassword(user)) {
     await selectUser(user)
     return
   }

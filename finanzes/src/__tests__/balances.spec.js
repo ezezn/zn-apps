@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   accountBalanceSeries,
   balanceFor,
+  balanceTotalsByCurrency,
   buildDailyBalances,
-  summarizeTransactions
+  summarizeTransactions,
+  transactionBalances
 } from '../helpers/balances.js'
 import { transactionDeltas } from '../helpers/transactions.js'
 
@@ -65,9 +67,61 @@ describe('daily balances', () => {
     expect(rows[0].accountId).toBe(2)
   })
 
+  it('credits the destination with the converted amount of a cross-currency transfer', () => {
+    const rows = buildDailyBalances([
+      credit({ amount: 100, accountId: 1 }),
+      transfer({ amount: 30, exchangeRate: 1000, date: '2026-01-02' })
+    ])
+
+    expect(balanceFor(rows, 1)).toBe(70)
+    expect(balanceFor(rows, 2)).toBe(30000)
+  })
+
   it('sums several movements on the same day into one row', () => {
     const rows = buildDailyBalances([credit({ amount: 10 }), credit({ id: 9, amount: 15 })])
     expect(rows).toEqual([{ accountId: 1, date: '2026-01-01', balance: 25 }])
+  })
+})
+
+describe('running balance per transaction', () => {
+  it('leaves the account balance after each movement in chronological order', () => {
+    const balances = transactionBalances(
+      [debit({ date: '2026-01-05' }), credit(), transfer({ date: '2026-01-03' })],
+      1
+    )
+
+    expect([...balances]).toEqual([
+      [1, 100],
+      [3, 70],
+      [2, 30]
+    ])
+  })
+
+  it('ignores movements of other accounts and returns nothing without an account', () => {
+    expect(transactionBalances([credit({ accountId: 2 })], 1).size).toBe(0)
+    expect(transactionBalances([credit()], null).size).toBe(0)
+  })
+})
+
+describe('general totals by currency', () => {
+  const accounts = [
+    { id: 1, currency: null, isReserve: false },
+    { id: 2, currency: 'USD', isReserve: true },
+    { id: 3, currency: 'EUR', isReserve: false }
+  ]
+  const balances = { 1: 100, 2: 20, 3: 50 }
+
+  it('groups balances in the account currency with the default first', () => {
+    expect(balanceTotalsByCurrency(accounts, (id) => balances[id], 'USD')).toEqual([
+      { currency: 'USD', total: 120, reserve: 20, available: 100, count: 2 },
+      { currency: 'EUR', total: 50, reserve: 0, available: 50, count: 1 }
+    ])
+  })
+
+  it('returns an empty group in the default currency without accounts', () => {
+    expect(balanceTotalsByCurrency([], () => 0, 'USD')).toEqual([
+      { currency: 'USD', total: 0, reserve: 0, available: 0, count: 0 }
+    ])
   })
 })
 

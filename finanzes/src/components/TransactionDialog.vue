@@ -40,11 +40,13 @@ import { computed, ref, watch } from 'vue'
 import { ZnAlert, ZnButton, ZnDialog } from '@zn-apps/ui-core'
 import { ZnDataForm } from '@zn-apps/ui-data-form'
 import { clone } from '@zn-apps/ui-data-core'
-import { i18n } from '../i18n/index.js'
+import { i18n, settings } from '../i18n/index.js'
+import { useMoney } from '../composables/useMoney.js'
 import { transactionFormSchema } from '../data/transaction-schema.js'
 import {
   TRANSACTION_TYPES,
   createTransactionDraft,
+  exchangeRateOf,
   normalizeTransaction,
   validateTransaction
 } from '../helpers/transactions.js'
@@ -65,6 +67,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'submit'])
 
 const t = (...args) => i18n.global.t(...args)
+const { currencyFor } = useMoney()
 
 const formRef = ref(null)
 const draft = ref(createTransactionDraft())
@@ -74,6 +77,26 @@ const currentType = ref(TRANSACTION_TYPES.DEBIT)
 
 const transferHint = computed(() => currentType.value === TRANSACTION_TYPES.TRANSFER)
 
+function accountFor(id) {
+  return props.accounts.find((account) => Number(account.id) === Number(id)) || null
+}
+
+const originCurrency = computed(() => (draft.value.originAccountId
+  ? currencyFor(accountFor(draft.value.originAccountId))
+  : null))
+const destinationCurrency = computed(() => (draft.value.destinationAccountId
+  ? currencyFor(accountFor(draft.value.destinationAccountId))
+  : null))
+
+/** Only a cross-currency transfer needs a conversion coefficient. */
+const needsExchangeRate = computed(
+  () =>
+    transferHint.value
+    && Boolean(originCurrency.value)
+    && Boolean(destinationCurrency.value)
+    && originCurrency.value !== destinationCurrency.value
+)
+
 const schema = computed(() =>
   transactionFormSchema({
     t,
@@ -81,9 +104,28 @@ const schema = computed(() =>
     accounts: props.accounts,
     type: currentType.value,
     lockedType: props.type,
-    lockedAccountId: props.accountId
+    lockedAccountId: props.accountId,
+    showExchangeRate: needsExchangeRate.value,
+    originCurrency: originCurrency.value,
+    destinationCurrency: destinationCurrency.value
   })
 )
+
+function exchangeRateKey(origin, destination) {
+  return `${origin}:${destination}`
+}
+
+/** Preloads the last rate used for this currency pair and direction. */
+function syncExchangeRate(value = draft.value) {
+  const origin = value.originAccountId ? currencyFor(accountFor(value.originAccountId)) : null
+  const destination = value.destinationAccountId
+    ? currencyFor(accountFor(value.destinationAccountId))
+    : null
+  if (!origin || !destination || origin === destination) return
+
+  const remembered = settings.exchangeRates?.[exchangeRateKey(origin, destination)]
+  draft.value = { ...value, exchangeRate: remembered || 1 }
+}
 
 watch(
   () => [props.modelValue, props.transaction, props.type, props.accountId],
@@ -98,6 +140,10 @@ watch(
         })
     currentType.value = draft.value.type
     errors.value = {}
+    draft.value = {
+      ...draft.value,
+      exchangeRate: exchangeRateOf(props.transaction || draft.value)
+    }
   },
   { immediate: true }
 )
@@ -105,25 +151,41 @@ watch(
 /** The form keeps its own draft; only the visible field set and errors react. */
 function onChange(value, path) {
   if (path === 'type') currentType.value = value.type
+  if (path === 'originAccountId' || path === 'destinationAccountId' || path === 'type') {
+    syncExchangeRate(value)
+  }
   if (errors.value[path]) errors.value = { ...errors.value, [path]: '' }
 }
 
 function handleSave(value) {
   const transaction = normalizeTransaction(value)
   const invalid = validateTransaction(transaction)
+  const rateInvalid = needsExchangeRate.value && !(Number(transaction.exchangeRate) > 0)
   errors.value = {
     amount: invalid.amount ? t('errors.amount') : '',
     date: invalid.date ? t('errors.date') : '',
     description: invalid.description ? t('errors.required') : '',
     accountId: invalid.accountId ? t('errors.account') : '',
     originAccountId: invalid.originAccountId ? t('errors.account') : '',
+    exchangeRate: rateInvalid ? t('errors.exchangeRate') : '',
     destinationAccountId: invalid.destinationAccountId
       ? transaction.originAccountId === transaction.destinationAccountId
         ? t('errors.sameAccount')
         : t('errors.destination')
       : ''
   }
-  if (Object.values(invalid).some(Boolean)) return
+  if (Object.values(invalid).some(Boolean) || rateInvalid) return
+
+  if (needsExchangeRate.value) {
+    const key = exchangeRateKey(originCurrency.value, destinationCurrency.value)
+    settings.exchangeRates = {
+      ...(settings.exchangeRates || {}),
+      [key]: transaction.exchangeRate
+    }
+  } else if (transferHint.value) {
+    transaction.exchangeRate = 1
+  }
+
   emit('submit', transaction)
 }
 

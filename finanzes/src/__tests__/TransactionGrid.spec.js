@@ -43,6 +43,26 @@ describe('TransactionGrid', () => {
     expect(wrapper.find('.zn-data-grid').text()).not.toContain('Account')
   })
 
+  it('shows the balance each movement leaves when viewing a single account', () => {
+    const wrapper = mountGrid({ lockedAccountId: 1 })
+    const text = wrapper.find('.zn-data-grid').text()
+    expect(text).toContain('Balance')
+    // credit 100 → transfer out 30 → debit 20
+    expect(text).toContain('100.00 USD')
+    expect(text).toContain('70.00 USD')
+    expect(text).toContain('50.00 USD')
+  })
+
+  it('adds the balance column when the account filter selects one account', () => {
+    const wrapper = mountGrid({ initialAccountId: 1 })
+    expect(wrapper.find('.zn-data-grid').text()).toContain('Balance')
+  })
+
+  it('does not show the balance column for all accounts', () => {
+    const wrapper = mountGrid()
+    expect(wrapper.find('.zn-data-grid').text()).not.toContain('Balance')
+  })
+
   it('preselects the visible account filter', () => {
     const wrapper = mountGrid({ initialAccountId: 2 })
     const text = wrapper.text()

@@ -1,6 +1,8 @@
 import { roundMoney } from './money.js'
+import { accountCurrency } from './accounts.js'
+import { DEFAULT_CURRENCY } from './currencies.js'
 import { lastNDates, todayISO } from './dates.js'
-import { TRANSACTION_TYPES, transactionDeltas } from './transactions.js'
+import { TRANSACTION_TYPES, transactionAccountIds, transactionDeltas } from './transactions.js'
 
 /**
  * Chronological propagation of daily balances per account. One row per date
@@ -31,6 +33,68 @@ export function buildDailyBalances(transactions = [], accountIds = null) {
   }
 
   return rows.sort((a, b) => a.accountId - b.accountId || a.date.localeCompare(b.date))
+}
+
+/**
+ * Running balance of one account after each of its movements, keyed by
+ * transaction id. Chronological by date and id, so a grid can show the balance
+ * a transaction leaves behind.
+ */
+export function transactionBalances(transactions = [], accountId) {
+  const id = Number(accountId)
+  const balances = new Map()
+  if (!Number.isFinite(id) || id <= 0) return balances
+
+  const ordered = transactions
+    .filter((transaction) => transactionAccountIds(transaction).includes(id))
+    .sort(
+      (a, b) =>
+        String(a.date || '').localeCompare(String(b.date || ''))
+        || Number(a.id || 0) - Number(b.id || 0)
+    )
+
+  let balance = 0
+  for (const transaction of ordered) {
+    const delta = transactionDeltas(transaction).find((entry) => entry.accountId === id)?.delta || 0
+    balance = roundMoney(balance + delta)
+    balances.set(transaction.id, balance)
+  }
+
+  return balances
+}
+
+/**
+ * General balances grouped by the currency the accounts use. There is no
+ * conversion: each group adds the balances of accounts in that currency, and
+ * the default currency always comes first.
+ */
+export function balanceTotalsByCurrency(
+  accounts = [],
+  ownBalance = () => 0,
+  defaultCurrency = DEFAULT_CURRENCY
+) {
+  const groups = new Map()
+  const emptyGroup = (currency) => ({ currency, total: 0, reserve: 0, available: 0, count: 0 })
+
+  for (const account of accounts) {
+    const currency = accountCurrency(account, defaultCurrency)
+    if (!groups.has(currency)) groups.set(currency, emptyGroup(currency))
+    const group = groups.get(currency)
+    const balance = Number(ownBalance(account.id)) || 0
+    group.total = roundMoney(group.total + balance)
+    group.count += 1
+    if (account.isReserve) group.reserve = roundMoney(group.reserve + balance)
+  }
+
+  if (groups.size === 0) groups.set(defaultCurrency, emptyGroup(defaultCurrency))
+
+  const list = [...groups.values()]
+  for (const group of list) group.available = roundMoney(group.total - group.reserve)
+  return list.sort((a, b) => {
+    if (a.currency === defaultCurrency) return -1
+    if (b.currency === defaultCurrency) return 1
+    return a.currency.localeCompare(b.currency)
+  })
 }
 
 /** Latest row per account, keyed by numeric account id. */

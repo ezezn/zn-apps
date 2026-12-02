@@ -1,5 +1,5 @@
 <template>
-  <ZnScreen :title="t('scheduled.title')">
+  <ZnScreen :title="t('scheduled.title')" :subtitle="totalBalanceLabel">
     <template #actions>
       <ZnButton variant="filled" @click="openCreate">
         <template #icon>
@@ -75,7 +75,7 @@
               size="small"
             />
 
-            <span class="scheduled-card__amount">{{ money(entry.approximateAmount) }}</span>
+            <span class="scheduled-card__amount">{{ money(entry.approximateAmount, currencyForAccount(entry.accountId)) }}</span>
 
             <ZnIcon :name="expandedId === entry.id ? 'expand_less' : 'expand_more'" :size="22" />
           </button>
@@ -114,7 +114,7 @@
               <ul v-else class="scheduled-payments">
                 <li v-for="payment in lastPayments(entry)" :key="`${entry.id}-${payment.paidAt}-${payment.transactionId}`">
                   <span>{{ formatDate(payment.paidAt, i18n.global.locale.value) }}</span>
-                  <span>{{ money(payment.amount) }}</span>
+                  <span>{{ money(payment.amount, currencyForAccount(entry.accountId)) }}</span>
                 </li>
               </ul>
             </section>
@@ -189,6 +189,7 @@ import { ZnDashletCounter } from '@zn-apps/ui-data-dashlet'
 import { i18n } from '../i18n/index.js'
 import { useFinanceData } from '../composables/useFinanceData.js'
 import { useMoney } from '../composables/useMoney.js'
+import { useTotalBalanceLabel } from '../composables/useTotalBalanceLabel.js'
 import { useActiveUser } from '../composables/useActiveUser.js'
 import { formatDate, formatShortDate } from '../helpers/dates.js'
 import { roundMoney } from '../helpers/money.js'
@@ -206,10 +207,11 @@ import EmptyState from '../components/EmptyState.vue'
 
 const t = (...args) => i18n.global.t(...args)
 const router = useRouter()
-const { money } = useMoney()
+const { money, currencyFor } = useMoney()
 const { confirm } = useDialogs()
 const { activeUser } = useActiveUser()
 const { accountsStore, scheduledStore, loadAll } = useFinanceData()
+const totalBalanceLabel = useTotalBalanceLabel()
 
 const expandedId = ref(null)
 const dialogOpen = ref(false)
@@ -231,10 +233,21 @@ const chartConfig = computed(() => ({
   height: 180,
   legend: false,
   xAxis: { format: (label) => formatShortDate(label, i18n.global.locale.value) },
-  yAxis: { format: (value) => money(value) },
-  valueFormat: (value) => money(value),
+  yAxis: { format: (value) => money(value, expandedCurrency.value) },
+  valueFormat: (value) => money(value, expandedCurrency.value),
   valueLabel: t('scheduled.paymentAmount')
 }))
+
+const expandedCurrency = computed(() => {
+  const entry = scheduledStore.scheduled.find((item) => item.id === expandedId.value)
+  return currencyForAccount(entry?.accountId)
+})
+
+function currencyForAccount(accountId) {
+  return currencyFor(
+    accountsStore.accounts.find((account) => Number(account.id) === Number(accountId))
+  )
+}
 
 function accountName(accountId) {
   return accountsStore.accounts.find((account) => account.id === accountId)?.name || '—'

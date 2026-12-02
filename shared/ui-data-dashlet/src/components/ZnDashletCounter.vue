@@ -1,6 +1,8 @@
 <script setup>
+import { nextTick, watch } from 'vue'
 import { ZnIcon } from '@zn-apps/ui-core'
 import ZnDashlet from './ZnDashlet.vue'
+import { useFitText } from '../composables/useFitText.js'
 
 /**
  * ZnDashletCounter - Card de resumen tipo contador para dashboards.
@@ -46,6 +48,14 @@ const props = defineProps({
     default: 120
   }
 })
+
+// El importe se encoge para caber junto al icono en lugar de desbordar la card.
+const { el: valueEl, fontSize: valueFontSize, fit: fitValue } = useFitText({ max: 40, min: 14 })
+
+watch(
+  () => props.value,
+  () => nextTick(fitValue)
+)
 </script>
 
 <template>
@@ -53,7 +63,13 @@ const props = defineProps({
     <div class="zn-dashlet-counter">
       <ZnIcon :name="props.icon" :size="40" class="zn-dashlet-counter__icon" />
       <div class="zn-dashlet-counter__details">
-        <div class="zn-dashlet-counter__value">{{ value }}</div>
+        <div
+          ref="valueEl"
+          class="zn-dashlet-counter__value"
+          :style="{ fontSize: `${valueFontSize}px` }"
+        >
+          {{ value }}
+        </div>
         <span class="zn-dashlet-counter__label">{{ label }}</span>
         <span v-if="subtitle" class="zn-dashlet-counter__subtitle">{{ subtitle }}</span>
       </div>
@@ -65,11 +81,13 @@ const props = defineProps({
 .zn-dashlet-counter {
   display: flex;
   align-items: center;
-  /* Reparte icono y datos a los extremos cuando la card se ensancha. */
+  /* Mantener icono y datos en una sola fila; el texto se ajusta al espacio disponible. */
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: 16px;
   width: 100%;
   min-width: 0;
+  overflow: hidden;
 }
 
 .zn-dashlet-counter__icon {
@@ -87,13 +105,25 @@ const props = defineProps({
   align-items: flex-end;
   gap: 2px;
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   text-align: right;
 }
 
+/* El ancho lo fija el contenedor (no el texto): el tamaño de fuente se adapta
+   en JS comparando `scrollWidth` con el ancho completo de la columna. */
 .zn-dashlet-counter__value {
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
   font-size: 2.5rem;
   font-weight: 500;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
   color: inherit;
 }
 
@@ -102,11 +132,15 @@ const props = defineProps({
   color: var(--md-on-surface-variant);
   text-transform: uppercase;
   letter-spacing: 0.4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .zn-dashlet-counter__subtitle {
   font-size: 0.625rem;
   color: var(--md-on-surface-variant);
   margin-top: 4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 </style>

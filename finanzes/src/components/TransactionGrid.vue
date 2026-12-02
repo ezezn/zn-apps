@@ -31,6 +31,7 @@ import { ZnDataGrid, ZnDataGridFilters, useDataGrid } from '@zn-apps/ui-data-gri
 import { i18n } from '../i18n/index.js'
 import { accountOptions } from '../helpers/accounts.js'
 import { TRANSACTION_TYPES, transactionAccountIds } from '../helpers/transactions.js'
+import { transactionBalances } from '../helpers/balances.js'
 import { useMoney } from '../composables/useMoney.js'
 
 const props = defineProps({
@@ -41,18 +42,43 @@ const props = defineProps({
   /** Fixed type context: hides the type filter and column. */
   lockedType: { type: String, default: null },
   /** Visible account filter, preselected (e.g. from `?account=`). */
-  initialAccountId: { type: Number, default: null }
+  initialAccountId: { type: Number, default: null },
+  /** Users available for the registeredBy filter. */
+  users: { type: Array, default: () => [] }
 })
 
 const emit = defineEmits(['edit', 'delete'])
 
 const t = (...args) => i18n.global.t(...args)
-const { money, signedMoney } = useMoney()
+const { money, signedMoney, currencyFor } = useMoney()
 
 const view = ref('table')
 
+/** Account selected in the grid filter; empty means "all accounts". */
+const accountFilterId = ref(null)
+
+/** True when the grid shows the movements of a single account. */
+const singleAccountId = computed(() => {
+  if (props.lockedAccountId) return Number(props.lockedAccountId)
+  return accountFilterId.value
+})
+
+function accountFor(accountId) {
+  return props.accounts.find((account) => account.id === Number(accountId)) || null
+}
+
 function accountName(accountId) {
-  return props.accounts.find((account) => account.id === Number(accountId))?.name || '—'
+  return accountFor(accountId)?.name || '—'
+}
+
+/** A transaction is stated in the currency of the account it moves from. */
+function transactionCurrency(transaction) {
+  const [accountId] = transactionAccountIds(transaction)
+  return currencyFor(accountFor(accountId))
+}
+
+function userName(userId) {
+  return props.users.find((user) => user.id === Number(userId))?.name || '—'
 }
 
 function amountForRow(transaction) {
@@ -60,6 +86,13 @@ function amountForRow(transaction) {
   if (transaction.type === TRANSACTION_TYPES.DEBIT) return -transaction.amount
   return transaction.amount
 }
+
+/** Running balance of the single account after each movement. */
+const balancesByTransaction = computed(() =>
+  singleAccountId.value ? transactionBalances(props.transactions, singleAccountId.value) : null
+)
+
+const singleAccountCurrency = computed(() => currencyFor(accountFor(singleAccountId.value)))
 
 function amountClass(transaction) {
   if (transaction.type === TRANSACTION_TYPES.CREDIT) return 'fin-amount--credit'
@@ -74,8 +107,11 @@ const rows = computed(() =>
       ...transaction,
       accountIds,
       account: accountIds.map(accountName).join(' → '),
+      registeredBy: userName(transaction.registeredBy),
       typeLabel: t(`types.${transaction.type}`),
-      amountValue: amountForRow(transaction)
+      currency: transactionCurrency(transaction),
+      amountValue: amountForRow(transaction),
+      balanceAfter: balancesByTransaction.value?.get(transaction.id) ?? null
     }
   })
 )
@@ -83,9 +119,16 @@ const rows = computed(() =>
 function renderAmount(row) {
   const transaction = { type: row.type, amount: row.amount }
   const text = row.type === TRANSACTION_TYPES.TRANSFER
-    ? money(transaction.amount)
-    : signedMoney(amountForRow(transaction))
+    ? money(transaction.amount, row.currency)
+    : signedMoney(amountForRow(transaction), row.currency)
   return h('span', { class: ['fin-amount', amountClass(transaction)] }, text)
+}
+
+function renderBalance(row) {
+  if (row.balanceAfter === null || row.balanceAfter === undefined) {
+    return h('span', { class: 'fin-amount' }, '—')
+  }
+  return h('span', { class: 'fin-amount' }, money(row.balanceAfter, singleAccountCurrency.value))
 }
 
 function renderActions(row) {
@@ -129,12 +172,29 @@ const columns = computed(() => {
   }
 
   result.push({
+    key: 'registeredBy',
+    label: t('transactions.registeredBy'),
+    type: 'text',
+    sortable: true
+  })
+
+  result.push({
     key: 'amountValue',
     label: t('transactions.amount'),
     type: 'custom-render',
     sortable: true,
     render: renderAmount
   })
+  if (singleAccountId.value) {
+    result.push({
+      key: 'balanceAfter',
+      label: t('transactions.balanceAfter'),
+      type: 'custom-render',
+      sortable: true,
+      render: renderBalance
+    })
+  }
+
   result.push({
     key: 'actions',
     label: '',
@@ -172,6 +232,14 @@ const filters = computed(() => {
   }
 
   result.push({
+    key: 'registeredBy',
+    label: t('transactions.filterRegisteredBy'),
+    type: 'select',
+    options: props.users.map((user) => ({ value: user.id, label: userName(user.id) })),
+    match: (value, row) => !value || row.registeredBy === Number(value)
+  })
+
+  result.push({
     key: 'description',
     label: t('transactions.description'),
     type: 'text',
@@ -194,6 +262,15 @@ const grid = useDataGrid({
   pageSize: 10,
   initialSort: { key: 'date', direction: 'desc' }
 })
+
+watch(
+  () => grid.filterValues.account,
+  (value) => {
+    const id = Number(value)
+    accountFilterId.value = Number.isFinite(id) && id > 0 ? id : null
+  },
+  { flush: 'sync' }
+)
 
 const emptyText = computed(() =>
   props.transactions.length === 0 ? t('transactions.gridEmpty') : t('transactions.noResults')

@@ -8,7 +8,8 @@ const mocks = vi.hoisted(() => ({
   accounts: [],
   transactions: [],
   scheduled: [],
-  summary: { income: 250, expenses: 40, net: 210, total: 210, balanceByAccount: {}, series: [] }
+  summary: { income: 250, expenses: 40, net: 210, total: 210, balanceByAccount: {}, series: [] },
+  ownBalance: (id) => 0
 }))
 
 vi.mock('../composables/useFinanceData.js', () => ({
@@ -19,10 +20,14 @@ vi.mock('../composables/useFinanceData.js', () => ({
       },
       availableTotal: 1500,
       reserveTotal: 200,
-      isEmpty: mocks.accounts.length === 0
+      isEmpty: mocks.accounts.length === 0,
+      ownBalance: mocks.ownBalance
     },
     transactionsStore: {
       get transactions() {
+        return mocks.transactions
+      },
+      get sorted() {
         return mocks.transactions
       }
     },
@@ -80,8 +85,10 @@ describe('HomePage', () => {
     const wrapper = mountHome()
     await flushPromises()
 
-    const empty = wrapper.find('.empty-state')
-    expect(empty.text()).toContain('No pending scheduled payments')
+    const empty = wrapper
+      .findAll('.empty-state')
+      .find((state) => state.text().includes('No pending scheduled payments'))
+    expect(empty).toBeDefined()
     expect(empty.text()).toContain('Schedule payment')
 
     await empty.find('button').trigger('click')
@@ -120,7 +127,11 @@ describe('HomePage', () => {
     expect(cards).toHaveLength(2)
     expect(cards[0].text()).toContain('Rent')
     expect(cards[0].text()).toContain('Overdue')
-    expect(wrapper.find('.empty-state').exists()).toBe(false)
+    expect(
+      wrapper.findAll('.empty-state').some((state) =>
+        state.text().includes('No pending scheduled payments')
+      )
+    ).toBe(false)
 
     await cards[0].trigger('click')
     expect(mocks.push).toHaveBeenCalledWith('/scheduled')

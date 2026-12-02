@@ -9,6 +9,13 @@ const ITERATIONS = 210000
 const KEY_BITS = 256
 const SALT_BYTES = 16
 
+/**
+ * A dev server never asks for the profile password: backups imported from the
+ * installed app keep their production hashes, and the developer only needs the
+ * data. Any `vite build` (installed PWA, GitHub Pages) keeps the gate.
+ */
+export const PASSWORD_GATE_ENABLED = !import.meta.env?.DEV
+
 function webCrypto() {
   const crypto = globalThis.crypto
   if (!crypto?.subtle || !crypto?.getRandomValues) {
@@ -76,6 +83,11 @@ export async function createPasswordRecord(password) {
 
 export function hasPassword(user) {
   return Boolean(user?.passwordHash && user?.passwordSalt)
+}
+
+/** True when this build asks for the password of a protected user. */
+export function requiresPassword(user) {
+  return PASSWORD_GATE_ENABLED && hasPassword(user)
 }
 
 /** Verifies a clear password against the stored hash. A user without one passes. */

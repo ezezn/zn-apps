@@ -1,4 +1,4 @@
-import { toAmount } from './money.js'
+import { roundMoney, toAmount } from './money.js'
 import { todayISO } from './dates.js'
 
 export const TRANSACTION_TYPES = {
@@ -17,6 +17,17 @@ function toId(value) {
 
 export function isTransfer(transaction) {
   return transaction?.type === TRANSACTION_TYPES.TRANSFER
+}
+
+/** Positive conversion rate; missing or invalid means 1:1. */
+export function exchangeRateOf(transaction) {
+  const rate = toAmount(transaction?.exchangeRate)
+  return rate > 0 ? rate : 1
+}
+
+/** Amount the destination account receives from a transfer. */
+export function transferDestinationAmount(transaction) {
+  return roundMoney(Math.abs(Number(transaction?.amount) || 0) * exchangeRateOf(transaction))
 }
 
 /**
@@ -39,6 +50,8 @@ export function normalizeTransaction(input = {}) {
   if (type === TRANSACTION_TYPES.TRANSFER) {
     transaction.originAccountId = toId(input.originAccountId)
     transaction.destinationAccountId = toId(input.destinationAccountId)
+    // Rate from the origin currency to the destination currency.
+    transaction.exchangeRate = exchangeRateOf(input)
   } else {
     transaction.accountId = toId(input.accountId)
   }
@@ -61,6 +74,7 @@ export function createTransactionDraft({
     accountId: toId(accountId),
     originAccountId: null,
     destinationAccountId: null,
+    exchangeRate: 1,
     registeredBy: toId(registeredBy)
   }
 }
@@ -98,7 +112,10 @@ export function transactionDeltas(transaction) {
     const deltas = []
     if (transaction.originAccountId) deltas.push({ accountId: Number(transaction.originAccountId), delta: -amount })
     if (transaction.destinationAccountId) {
-      deltas.push({ accountId: Number(transaction.destinationAccountId), delta: amount })
+      deltas.push({
+        accountId: Number(transaction.destinationAccountId),
+        delta: roundMoney(amount * exchangeRateOf(transaction))
+      })
     }
     return deltas
   }

@@ -4,6 +4,8 @@ import {
   filterTransactions,
   normalizeTransaction,
   sortTransactionsDesc,
+  transactionDeltas,
+  transferDestinationAmount,
   validateTransaction
 } from '../helpers/transactions.js'
 
@@ -36,6 +38,38 @@ describe('transaction normalization', () => {
     expect(transaction.accountId).toBeUndefined()
     expect(transaction.originAccountId).toBe(1)
     expect(transaction.destinationAccountId).toBe(2)
+  })
+
+  it('keeps the exchange rate of cross-currency transfers', () => {
+    const transaction = normalizeTransaction({
+      type: 'transfer',
+      amount: 10,
+      originAccountId: 1,
+      destinationAccountId: 2,
+      exchangeRate: '1250,5'
+    })
+
+    expect(transaction.exchangeRate).toBe(1250.5)
+    expect(transferDestinationAmount(transaction)).toBe(12505)
+    expect(transactionDeltas(transaction)).toEqual([
+      { accountId: 1, delta: -10 },
+      { accountId: 2, delta: 12505 }
+    ])
+  })
+
+  it('defaults the exchange rate to 1:1 when it is missing', () => {
+    const transaction = normalizeTransaction({
+      type: 'transfer',
+      amount: 40,
+      originAccountId: 1,
+      destinationAccountId: 2
+    })
+
+    expect(transaction.exchangeRate).toBe(1)
+    expect(transactionDeltas(transaction)).toEqual([
+      { accountId: 1, delta: -40 },
+      { accountId: 2, delta: 40 }
+    ])
   })
 
   it('builds a draft with today as the default date', () => {

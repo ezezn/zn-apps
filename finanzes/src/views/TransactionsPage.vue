@@ -1,5 +1,5 @@
 <template>
-  <ZnScreen :title="t('transactions.title')">
+  <ZnScreen :title="t('transactions.title')" :subtitle="totalBalanceLabel">
     <template #actions>
       <div class="fin-actions">
         <ZnButton variant="filled" @click="openCreate()">
@@ -57,6 +57,7 @@
           v-if="!transactionsStore.isEmpty"
           :transactions="transactionsStore.sorted"
           :accounts="accountsStore.accounts"
+          :users="usersStore.users"
           :initial-account-id="initialAccountId"
           @edit="openEdit"
           @delete="removeTransaction"
@@ -94,6 +95,7 @@ import { ZnChart } from '@zn-apps/ui-data-charts'
 import { i18n } from '../i18n/index.js'
 import { useFinanceData } from '../composables/useFinanceData.js'
 import { useMoney } from '../composables/useMoney.js'
+import { useTotalBalanceLabel } from '../composables/useTotalBalanceLabel.js'
 import { useActiveUser } from '../composables/useActiveUser.js'
 import { emptySummary } from '../helpers/balances.js'
 import { formatShortDate, lastNDates, todayISO } from '../helpers/dates.js'
@@ -108,7 +110,8 @@ const router = useRouter()
 const { money } = useMoney()
 const { confirm } = useDialogs()
 const { activeUser } = useActiveUser()
-const { accountsStore, transactionsStore, loadAll } = useFinanceData()
+const { accountsStore, transactionsStore, usersStore, loadAll } = useFinanceData()
+const totalBalanceLabel = useTotalBalanceLabel()
 
 const summary = ref(emptySummary())
 let summaryToken = 0

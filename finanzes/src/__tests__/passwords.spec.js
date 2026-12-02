@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  PASSWORD_GATE_ENABLED,
   PASSWORD_MIN_LENGTH,
   createPasswordRecord,
   hasPassword,
   hashPassword,
+  requiresPassword,
   verifyPassword
 } from '../helpers/passwords.js'
 import { normalizeUser, validateUser } from '../helpers/users.js'
@@ -40,6 +42,12 @@ describe('passwords', () => {
   it('lets users without a password through', async () => {
     expect(hasPassword({})).toBe(false)
     await expect(verifyPassword('anything', {})).resolves.toBe(true)
+  })
+
+  it('does not gate the profile in a dev build', () => {
+    // Vitest runs in dev mode, so the gate is off and imported profiles open.
+    expect(PASSWORD_GATE_ENABLED).toBe(false)
+    expect(requiresPassword({ passwordHash: 'a'.repeat(64), passwordSalt: 'b'.repeat(32) })).toBe(false)
   })
 
   it('hashes with an explicit salt and iteration count', async () => {
