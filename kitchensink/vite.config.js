@@ -38,6 +38,7 @@ export default defineConfig({
       '@zn-apps/ui-calendar': resolve(__dirname, '../shared/ui-calendar/src/index.js'),
       '@zn-apps/ui-data-charts': resolve(__dirname, '../shared/ui-data-charts/src/index.js'),
       '@zn-apps/ui-data-dashlet': resolve(__dirname, '../shared/ui-data-dashlet/src/index.js'),
+      '@zn-apps/ui-swiper': resolve(__dirname, '../shared/ui-swiper/src/index.js'),
     }
   },
   plugins: [

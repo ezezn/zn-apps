@@ -36,6 +36,7 @@ export const routes = [
   { path: '/calendar/range', name: 'calendar-range', component: () => import('../views/calendar/RangePage.vue') },
   { path: '/calendar/week', name: 'calendar-week', component: () => import('../views/calendar/WeekPage.vue') },
   { path: '/calendar/day', name: 'calendar-day', component: () => import('../views/calendar/DayPage.vue') },
+  { path: '/swiper', name: 'swiper', component: () => import('../views/SwiperPage.vue') },
   { path: '/dialogs', name: 'dialogs', component: () => import('../views/DialogsPage.vue') },
   { path: '/icons', name: 'icons', component: () => import('../views/IconsPage.vue') },
   { path: '/layout', name: 'layout', component: () => import('../views/LayoutPage.vue') },

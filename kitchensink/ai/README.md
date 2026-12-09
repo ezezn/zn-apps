@@ -16,6 +16,7 @@ Location: `kitchensink/`, base `/zn-apps/kitchensink/`.
 | Colors | `/colors` (`src/views/ColorsPage.vue` + `src/components/ColorTokenTable.vue`): default scheme token tables in light/dark, semantic schemes (`success`, `warning`, `info`, `error`) and a live custom-seed picker using `ZnColorInput` |
 | Calendar | `/calendar/*` demo month, range, week and day views with shared events (`src/data/calendar-demo.js`) |
 | Charts | `/data/charts` gallery of `ui-data-charts` (live toggles + `ZnChartShape` gallery) and `/data/charts-data` printing each example's `data`/`config`; payloads live in `src/data/charts-demo.js` (`chartExamples`, `shapeExamples`) |
+| Swiper | `/swiper` gallery of `ui-swiper`: slides are the direct children of the default slot; sections cover autoplay, `perView` carousel with line indicators, arrows off, manual `next/prev/goTo`, and `arrow-placement="outside"` with a live `arrowVariant` picker |
 | i18n | shell/nav/theme/install popup translated; static strings inside demo views are still Spanish and must be migrated (remove this note once done) |
 
 ## Routes (`src/router/index.js`)
@@ -23,6 +24,7 @@ Location: `kitchensink/`, base `/zn-apps/kitchensink/`.
 - ui-core: `/buttons`, `/cards`, `/colors`, `/switches`, `/inputs` (+ `/inputs/text`, `multiline`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `chip`, `range`, `date-range`, `time-range`, `datetime-range`), `/dialogs`, `/tabs`, `/layout`, `/sections`, `/screen`, `/navigation-layout`, `/icons`, `/legacy`
 - ui-data: `/data/core`, `/data/form`, `/data/view`, `/data/editor`, `/data/grid`, `/data/richtext`, `/data/charts`, `/data/charts-data`, `/data/dashlets`, `/data/dashlets-data`
 - ui-calendar: `/calendar/month`, `/calendar/range`, `/calendar/week`, `/calendar/day`
+- ui-swiper: `/swiper` (autoplay card swiper, `perView` dashlet carousel with line indicators, manual controls via exposed methods, outside arrows with switchable variant)
 - ui-about: `/about`; settings-core: `/settings`; pwa-integration: `/pwa/color-scheme`, `/pwa/bar-styling`, `/pwa/install`
 - `/` redirects to `/buttons`
 

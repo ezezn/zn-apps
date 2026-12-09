@@ -11,7 +11,7 @@ Location: `finanzes/`, base `/zn-apps/finanzes/`.
 | Layout | `ZnMasterSlaveLayout` (docked nav on desktop, modal drawer on mobile) + `ZnScreen` headers; every `ZnScreen` subtitle carries the total balance |
 | Page state | Pinia per app (`src/stores/`): `users`, `accounts` (also holds `balances`), `transactions`, `scheduled`. Never shared across apps |
 | Persistence | Dexie database `finanzes`, five tables; settings holds only preferences, currency and `activeUserId` |
-| Data UI | `ZnDataForm` dialogs, `ZnDataGrid` + `useDataGrid`, `ZnChart`, `ZnDashletCounter`, `ZnAlert`, `ZnCard` |
+| Data UI | `ZnDataForm` dialogs, `ZnDataGrid` + `useDataGrid`, `ZnChart`, `ZnDashletCounter`, `ZnAlert`, `ZnCard`, `ZnSwiper` (summary carousels) |
 | Page header | Every page sets `ZnScreen`'s `subtitle` to `useTotalBalanceLabel()` (`Total balance: …`) as the global state reference |
 | Calculations | `src/workers/balance.worker.js` for daily balances and dashboard aggregation, with a synchronous fallback through `computeFinanceTask` |
 | i18n | `src/i18n/index.js` composes one messages module per section (`messages/common.js`, `shell.js`, `users.js`, `home.js`, `transactions.js`, `accounts.js`, `scheduled.js`, `settings.js`), each with `en` + `es`; shallow merge per locale |
@@ -24,10 +24,10 @@ Location: `finanzes/`, base `/zn-apps/finanzes/`.
 
 | Path | Name | View |
 |---|---|---|
-| `/` | `home` | `HomePage.vue` — dashlets, account balances, latest movements, upcoming/overdue payments |
+| `/` | `home` | `HomePage.vue` — dashlets, account balances, latest movements, this month's pending/paid payments |
 | `/transactions` | `transactions` | `TransactionsPage.vue` — dashlets, 30-day area chart, grid, create/debit/credit actions |
 | `/accounts` | `accounts` | `AccountsPage.vue` — available/reserved totals, Home-style account summary, accordion of accounts with family balance, area chart and last movements |
-| `/scheduled` | `scheduled` | `ScheduledPage.vue` — expandable cards, payment history, bar chart, Pay |
+| `/scheduled` | `scheduled` | `ScheduledPage.vue` — this month section plus upcoming series, expandable cards, payment history, bar chart, Pay |
 | `/settings` | `settings` | `SettingsPage.vue` — users, locale, theme, currency, backup |
 
 ## Dexie schema (`src/db/database.js`)
@@ -112,10 +112,11 @@ interface ScheduledPayment {
 4. Reserves (`isReserve`) count in `totalBalance` but are excluded from `availableTotal`. A main account's `familyBalance` adds its secondary accounts; summing every account's own balance never double counts. A reserve account must have a parent account (`parentId`); when created as a reserve it inherits its `type` and `bankEntity` from the parent. Reserve/secondary accounts are shown as clickable `ZnDashletCounter` cards inside the parent's card (`accounts.viewTransactions` is the accessible label); clicking one pushes `/transactions?account=<id>`.
 5. Ownership: new accounts/transactions/scheduled payments default to the active user and keep `registeredBy`/`ownerId`. The lists are not restricted by owner because accounts can be shared; the active user is a session choice, not a data filter.
 6. Deleting an account is refused (`account-in-use`) while it has transactions or scheduled payments; otherwise its secondary accounts become main accounts (`parentId: null`). Deleting a user cascades to their accounts, transactions, balances and scheduled payments.
-7. A scheduled payment is one row per series: paying creates the linked transaction, appends to `payments`, updates `approximateAmount`, leaves the occurrence `pending` and advances `dueDate` with `nextDueDate`. Overdue is derived (`pending && dueDate < today`), never stored.
+7. A scheduled payment is one row per series: paying creates the linked transaction, appends to `payments`, updates `approximateAmount`, leaves the occurrence `pending` and advances `dueDate` with `nextDueDate`. Overdue is derived (`pending && dueDate < today`), never stored. The month view is derived too (`monthScheduled`): `pending` = occurrences due in the current month, `paid` = entries with a `payments[].paidAt` in the month (or a stored `paid` status and a due date in it), `later` = everything else. Paid entries render with the `success` scheme; the stored `status` is not the source of truth for "paid this month".
 8. Passwords are hashed with PBKDF2-SHA256 (`helpers/passwords.js`); the clear value never reaches IndexedDB and the dialog submits it for the repository to hash. `useActiveUser` verifies asynchronously and keeps the unlocked user in module memory, so a reload asks for the password again. The gate runs only in production builds; in dev (`PASSWORD_GATE_ENABLED === false`) imported profiles open without a password. It is a profile gate, not at-rest encryption: the UI and docs say so.
 9. All users share the same accounts and transactions; the active user is not a data filter, only the author (`registeredBy`) and default owner.
 10. A full backup is `{ app: 'finanzes', version, exportedAt, users, accounts, transactions, balances, scheduledTransactions }`. Restore validates the file (`helpers/backup.js`) and replaces every collection with original ids inside one transaction; the active user is cleared afterwards so the gate runs with the restored passwords.
+11. Summary dashlets are grouped in `ZnSwiper` (`per-view: 2`, no arrows, line indicators): Home has one common summary and Accounts one common summary plus one per account card. **The first slide is always the balance** (total on the common summary, own balance on an account), then available, reserves, income, expenses and account count, one set per currency in use. `swiperLabels` translates the built-in `previous`/`next`/`slide` labels.
 
 ## Worker protocol
 

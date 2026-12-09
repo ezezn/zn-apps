@@ -114,6 +114,20 @@ export const navGroups = [
     ]
   },
   {
+    key: 'ui-swiper',
+    label: '@zn-apps/ui-swiper',
+    icon: 'view_carousel',
+    sections: [
+      {
+        key: 'swiper',
+        label: 'Swiper',
+        items: [
+          { key: 'swiper', label: 'Swiper de contenido (ZnSwiper)', to: '/swiper' }
+        ]
+      }
+    ]
+  },
+  {
     key: 'ui-about',
     label: '@zn-apps/ui-about',
     icon: 'info',

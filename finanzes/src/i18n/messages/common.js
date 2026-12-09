@@ -17,7 +17,10 @@ export const messages = {
       clearFilters: 'Clear filters',
       view: 'View',
       tableView: 'Table view',
-      cardView: 'Card view'
+      cardView: 'Card view',
+      previousSlide: 'Previous dashlets',
+      nextSlide: 'Next dashlets',
+      goToSlide: 'Go to page'
     },
     errors: {
       required: 'This field is required.',
@@ -64,7 +67,10 @@ export const messages = {
       clearFilters: 'Limpiar filtros',
       view: 'Vista',
       tableView: 'Vista de tabla',
-      cardView: 'Vista de tarjetas'
+      cardView: 'Vista de tarjetas',
+      previousSlide: 'Dashlets anteriores',
+      nextSlide: 'Dashlets siguientes',
+      goToSlide: 'Ir a la página'
     },
     errors: {
       required: 'Este campo es obligatorio.',

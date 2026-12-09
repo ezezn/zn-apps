@@ -3,6 +3,9 @@ import {
   addFrequency,
   isDueToday,
   isOverdue,
+  isPaidInMonth,
+  lastPaidAt,
+  monthScheduled,
   normalizeScheduled,
   overdueScheduled,
   paymentChartRows,
@@ -95,6 +98,34 @@ describe('scheduled payments', () => {
 
     expect(upcomingScheduled(list, '2026-01-10').map((entry) => entry.id)).toEqual([3, 2, 1])
     expect(overdueScheduled(list, '2026-01-10').map((entry) => entry.id)).toEqual([3, 2])
+  })
+
+  it('derives the month view from due dates and registered payments', () => {
+    const list = [
+      pending({ id: 1, dueDate: '2026-06-05' }),
+      pending({
+        id: 2,
+        dueDate: '2026-07-05',
+        payments: [{ paidAt: '2026-06-04', amount: 500 }]
+      }),
+      pending({ id: 3, dueDate: '2026-08-01' }),
+      pending({
+        id: 4,
+        dueDate: '2026-06-20',
+        payments: [{ paidAt: '2026-05-20', amount: 480 }]
+      })
+    ]
+
+    const month = monthScheduled(list, '2026-06-15')
+    expect(month.pending.map((entry) => entry.id)).toEqual([1, 4])
+    expect(month.paid.map((entry) => entry.id)).toEqual([2])
+    expect(month.later.map((entry) => entry.id)).toEqual([3])
+
+    expect(isPaidInMonth(list[1], '2026-06-15')).toBe(true)
+    expect(isPaidInMonth(list[2], '2026-06-15')).toBe(false)
+    expect(isPaidInMonth(pending({ status: 'paid', dueDate: '2026-06-30' }), '2026-06-15')).toBe(true)
+    expect(lastPaidAt(list[1])).toBe('2026-06-04')
+    expect(lastPaidAt(list[3])).toBe('2026-05-20')
   })
 
   it('turns the last payments into chart rows', () => {

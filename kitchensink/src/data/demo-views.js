@@ -120,6 +120,10 @@ export const demoViews = [
     sections: [{ title: 'Objetos de ejemplo', content: 'Cada tarjeta muestra el arreglo data y el objeto config exactos que usa la galería; puedes copiarlos como punto de partida.' }]
   },
   {
+    key: 'swiper', title: 'Swiper de contenido (ZnSwiper)', subtitle: 'Mostrador de contenido con indicadores, flechas y avance automático',
+    sections: [{ title: 'ZnSwiper', content: 'Los hijos directos del slot son las slides: probá una card por slide con autoplay, un carrusel de dashlets con perView e indicadores de línea, y el control manual con los métodos expuestos.' }]
+  },
+  {
     key: 'dialogs', title: 'Diálogos (ZnDialog)', subtitle: 'Diálogos modales nativos con estilo Material Design 3',
     sections: [{ title: 'Diálogos', content: 'Abre diálogos base y prueba alertas, confirmaciones y preguntas.' }]
   },

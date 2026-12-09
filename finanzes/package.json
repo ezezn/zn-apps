@@ -1,7 +1,7 @@
 {
   "name": "finanzes",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Personal finance PWA: accounts, transactions, daily balances and scheduled payments.",
   "author": "ZN Apps",
   "type": "module",
@@ -24,6 +24,7 @@
     "@zn-apps/ui-data-form": "*",
     "@zn-apps/ui-data-grid": "*",
     "@zn-apps/ui-data-view": "*",
+    "@zn-apps/ui-swiper": "*",
     "dexie": "^4.2.1",
     "pinia": "^3.0.4",
     "vue": "^3.5.34",

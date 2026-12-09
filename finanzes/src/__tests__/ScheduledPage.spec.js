@@ -95,6 +95,7 @@ function mountPage() {
 
 describe('ScheduledPage', () => {
   beforeEach(() => {
+    vi.setSystemTime(new Date(2026, 5, 15))
     i18n.global.locale.value = 'en'
     mocks.accounts.length = 0
     mocks.scheduled.length = 0
@@ -120,6 +121,43 @@ describe('ScheduledPage', () => {
     expect(body.text()).toContain('820')
     expect(body.text()).toContain('Payment variation')
     expect(body.findComponent({ name: 'ZnChart' }).exists()).toBe(true)
+  })
+
+  it('groups this month separately and marks paid entries in success', async () => {
+    mocks.accounts.push(account)
+    mocks.scheduled.push(
+      { ...rent, id: 1, name: 'Electricity', dueDate: '2026-06-20', payments: [] },
+      {
+        ...rent,
+        id: 2,
+        name: 'Water',
+        dueDate: '2026-07-05',
+        payments: [{ transactionId: 5, amount: 40, paidAt: '2026-06-04', dueDate: '2026-06-04' }]
+      },
+      { ...rent, id: 3, name: 'Gym', dueDate: '2026-08-01', payments: [] }
+    )
+
+    const wrapper = mountPage()
+    await flushPromises()
+
+    const titles = wrapper.findAll('.zn-section__title').map((node) => node.text())
+    expect(titles).toEqual(['Scheduled · this month', 'Upcoming'])
+
+    const cards = wrapper.findAll('.scheduled-list > .zn-card')
+    expect(cards).toHaveLength(3)
+    expect(cards[0].text()).toContain('Electricity')
+    expect(cards[0].classes()).not.toContain('zn-card--dynamic')
+    expect(cards[1].text()).toContain('Water')
+    expect(cards[1].classes()).toContain('zn-card--dynamic')
+    expect(cards[1].text()).toContain('Paid')
+    expect(cards[2].text()).toContain('Gym')
+
+    await cards[1].find('.scheduled-card__header').trigger('click')
+    const body = cards[1].find('.scheduled-card__body')
+    expect(body.text()).toContain('Paid')
+    expect(
+      body.findAll('button').some((button) => button.text().includes('Pay'))
+    ).toBe(false)
   })
 
   it('opens the payment dialog from a card', async () => {

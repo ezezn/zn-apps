@@ -135,6 +135,57 @@ export function overdueScheduled(scheduled = [], today = todayISO()) {
   return upcomingScheduled(scheduled, today).filter((entry) => isOverdue(entry, today))
 }
 
+/** True when `iso` falls in the same calendar month as `reference`. */
+export function isSameMonth(iso, reference = todayISO()) {
+  if (!iso) return false
+  return String(iso).slice(0, 7) === String(reference).slice(0, 7)
+}
+
+/** Date of the latest registered payment, or an empty string. */
+export function lastPaidAt(scheduled) {
+  const payments = Array.isArray(scheduled?.payments) ? scheduled.payments : []
+  return payments.reduce(
+    (latest, payment) => (payment.paidAt > latest ? payment.paidAt : latest),
+    ''
+  )
+}
+
+/**
+ * An entry counts as paid in the month when it registered a payment then; a
+ * stored `paid` status with a due date in the month also counts.
+ */
+export function isPaidInMonth(scheduled, reference = todayISO()) {
+  if (!scheduled) return false
+  const payments = Array.isArray(scheduled.payments) ? scheduled.payments : []
+  if (payments.some((payment) => isSameMonth(payment.paidAt, reference))) return true
+  return scheduled.status === 'paid' && isSameMonth(scheduled.dueDate, reference)
+}
+
+/**
+ * Splits a series list into the month view: pending occurrences due this
+ * month, entries already paid this month, and everything else.
+ */
+export function monthScheduled(scheduled = [], reference = todayISO()) {
+  const byDue = (a, b) =>
+    String(a.dueDate).localeCompare(String(b.dueDate)) || Number(a.id || 0) - Number(b.id || 0)
+  const pending = []
+  const paid = []
+  const later = []
+
+  for (const entry of scheduled) {
+    if (!entry) continue
+    if (entry.status !== 'paid' && isSameMonth(entry.dueDate, reference)) pending.push(entry)
+    else if (isPaidInMonth(entry, reference)) paid.push(entry)
+    else later.push(entry)
+  }
+
+  pending.sort(byDue)
+  paid.sort((a, b) => lastPaidAt(b).localeCompare(lastPaidAt(a)) || byDue(a, b))
+  later.sort(byDue)
+
+  return { pending, paid, later }
+}
+
 /** Last payments as chart rows for the expanded card. */
 export function paymentChartRows(scheduled, limit = 6) {
   const payments = Array.isArray(scheduled?.payments) ? scheduled.payments : []

@@ -31,6 +31,7 @@ import CalendarMonthPage from '../views/calendar/MonthPage.vue'
 import CalendarRangePage from '../views/calendar/RangePage.vue'
 import CalendarWeekPage from '../views/calendar/WeekPage.vue'
 import CalendarDayPage from '../views/calendar/DayPage.vue'
+import SwiperPage from '../views/SwiperPage.vue'
 
 function createTestRouter() {
   return createRouter({
@@ -209,6 +210,17 @@ describe('Kitchensink App & Router', () => {
     expect(wrapper.find('.zn-calendar').exists()).toBe(true)
   })
 
+  it('monta la demo del swiper de contenido', async () => {
+    const { wrapper } = await mountAt('/swiper')
+
+    expect(wrapper.findComponent(SwiperPage).exists()).toBe(true)
+    expect(wrapper.text()).toContain('Swiper básico con autoplay')
+    expect(wrapper.text()).toContain('@zn-apps/ui-swiper')
+    expect(wrapper.text()).toContain('Flechas con margen y variantes')
+    expect(wrapper.findAll('.zn-swiper')).toHaveLength(5)
+    expect(wrapper.findAll('.zn-swiper--arrows-outside')).toHaveLength(1)
+  })
+
   it('navega a la vista de Chips al cambiar de ruta', async () => {
     const { wrapper } = await mountAt('/inputs/chip')
 
@@ -305,5 +317,13 @@ describe('Kitchensink App & Router', () => {
     expect(wrapper.findComponent(PwaInstallPage).exists()).toBe(true)
     expect(wrapper.text()).toContain('¿Instalada como PWA?')
     expect(wrapper.text()).toContain('Instalar ahora')
+  })
+
+  it('navega a la vista de ui-swiper', async () => {
+    const { wrapper } = await mountAt('/swiper')
+
+    expect(wrapper.findComponent(SwiperPage).exists()).toBe(true)
+    expect(wrapper.text()).toContain('Swiper de contenido (ZnSwiper)')
+    expect(wrapper.findAll('.zn-swiper').length).toBeGreaterThan(0)
   })
 })

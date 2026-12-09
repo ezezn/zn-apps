@@ -16,6 +16,7 @@ export default defineConfig({
       'shared/ui-calendar/vitest.config.js',
       'shared/ui-data-charts/vitest.config.js',
       'shared/ui-data-dashlet/vitest.config.js',
+      'shared/ui-swiper/vitest.config.js',
       'zound-box/vitest.config.js',
       'kitchensink/vitest.config.js',
       'daily-task-report/vitest.config.js',

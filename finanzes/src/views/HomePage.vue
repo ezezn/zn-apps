@@ -1,76 +1,47 @@
 <template>
   <ZnScreen :title="t('home.title')" :subtitle="headerSubtitle">
     <div class="fin-page">
-      <!-- General balance dashlets -->
-      <div class="fin-dashlets">
-        <ZnDashletCounter
-          :value="money(summary.income)"
-          :label="t('home.incomeMonth')"
-          icon="trending_up"
-          variant="success"
-          filled
-        />
-        <ZnDashletCounter
-          :value="money(summary.expenses)"
-          :label="t('home.expensesMonth')"
-          icon="trending_down"
-          variant="error"
-          filled
-        />
-      </div>
-
-      <!-- One set of balance dashlets per currency in use, default first -->
-      <div
-        v-for="group in currencyTotals"
-        :key="group.currency"
-        class="fin-dashlets"
+      <!-- Summary dashlets in a swiper: the balance is always the first slide. -->
+      <ZnSwiper
+        :per-view="2"
+        :arrows="false"
+        indicator-variant="lines"
+        :aria-label="t('home.summaryTitle')"
+        :labels="swiperLabels"
       >
         <ZnDashletCounter
-          :value="money(group.total, group.currency)"
-          :label="groupLabel('home.balance', group)"
-          icon="account_balance_wallet"
-          variant="primary"
+          v-for="dashlet in summaryDashlets"
+          :key="dashlet.key"
+          :value="dashlet.value"
+          :label="dashlet.label"
+          :subtitle="dashlet.subtitle"
+          :icon="dashlet.icon"
+          :variant="dashlet.variant"
           filled
         />
-        <ZnDashletCounter
-          :value="money(group.available, group.currency)"
-          :label="groupLabel('home.available', group)"
-          icon="savings"
-          variant="primary"
-          filled
-        />
-        <ZnDashletCounter
-          :value="money(group.reserve, group.currency)"
-          :label="groupLabel('home.reserves', group)"
-          icon="account_balance"
-          variant="warning"
-          filled
-        />
-        <ZnDashletCounter
-          :value="String(group.count)"
-          :label="groupLabel('home.accountsCount', group)"
-          icon="account_balance_wallet"
-          variant="info"
-          filled
-        />
-      </div>
+      </ZnSwiper>
 
       <!-- Section: account balances -->
-      <ZnSection
-        :title="t('home.accountBalancesTitle')"
-        :columns="accountDashletEntries.length > 0 ? 2 : 1"
-      >
+      <ZnSection :title="t('home.accountBalancesTitle')" :columns="1">
         <template v-if="accountDashletEntries.length > 0">
-          <ZnDashletCounter
-            v-for="account in accountDashletEntries"
-            :key="account.id"
-            :value="money(account.balance, account.currency)"
-            :label="account.name"
-            :subtitle="account.subtitle"
-            :icon="accountTypeIcon(account.type)"
-            :variant="account.isReserve ? 'warning' : 'primary'"
-            filled
-          />
+          <ZnSwiper
+            :per-view="2"
+            :arrows="false"
+            indicator-variant="lines"
+            :aria-label="t('home.accountBalancesTitle')"
+            :labels="swiperLabels"
+          >
+            <ZnDashletCounter
+              v-for="account in accountDashletEntries"
+              :key="account.id"
+              :value="money(account.balance, account.currency)"
+              :label="account.name"
+              :subtitle="account.subtitle"
+              :icon="accountTypeIcon(account.type)"
+              :variant="account.isReserve ? 'warning' : 'primary'"
+              filled
+            />
+          </ZnSwiper>
         </template>
         <EmptyState
           v-else
@@ -105,8 +76,8 @@
         />
       </ZnSection>
 
-      <!-- Section: scheduled transactions -->
-      <ZnSection :title="t('home.scheduledTitle')" :columns="1">
+      <!-- Section: scheduled payments of the current month -->
+      <ZnSection :title="t('home.scheduledThisMonthTitle')" :columns="1">
         <ZnAlert
           v-if="overdue.length > 0"
           variant="warning"
@@ -116,31 +87,38 @@
           {{ t('home.overdueMessage', { count: overdue.length }) }}
         </ZnAlert>
 
-        <div v-if="scheduledStore.scheduled.length > 0" class="fin-scheduled-list">
+        <div v-if="monthRows.length > 0" class="fin-scheduled-list">
           <button
-            v-for="entry in upcomingPreview"
-            :key="entry.id"
+            v-for="row in monthRows"
+            :key="row.entry.id"
             type="button"
             class="home-upcoming"
+            :class="{ 'home-upcoming--paid': row.paid }"
             @click="goScheduled"
           >
             <span class="home-upcoming__icon">
               <ZnIcon name="payments" :size="22" />
             </span>
             <span class="home-upcoming__text">
-              <strong>{{ entry.name }}</strong>
-              <span>{{ dueLabel(entry) }}</span>
+              <strong>{{ row.entry.name }}</strong>
+              <span>{{ row.paid ? paidLabel(row.entry) : dueLabel(row.entry) }}</span>
             </span>
-            <span class="home-upcoming__amount">{{ money(entry.approximateAmount, accountCurrencyOf(entry.accountId)) }}</span>
+            <span class="home-upcoming__amount">{{ money(row.entry.approximateAmount, accountCurrencyOf(row.entry.accountId)) }}</span>
             <ZnChip
-              v-if="isOverdue(entry)"
+              v-if="row.paid"
+              :label="t('home.paid')"
+              scheme="success"
+              size="small"
+            />
+            <ZnChip
+              v-else-if="isOverdue(row.entry)"
               :label="t('scheduled.overdue')"
               variant="filter"
               selected
               size="small"
             />
             <ZnChip
-              v-else-if="isDueToday(entry)"
+              v-else-if="isDueToday(row.entry)"
               :label="t('scheduled.dueToday')"
               variant="filter"
               size="small"
@@ -150,8 +128,8 @@
         <EmptyState
           v-else
           icon="event_repeat"
-          :title="t('home.upcomingEmpty')"
-          :description="t('home.scheduleHint')"
+          :title="hasScheduled ? t('home.upcomingEmptyMonth') : t('home.upcomingEmpty')"
+          :description="hasScheduled ? t('home.upcomingEmptyMonthHint') : t('home.scheduleHint')"
           :action-label="t('home.schedulePayment')"
           @action="goScheduled"
         />
@@ -165,6 +143,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ZnAlert, ZnButton, ZnChip, ZnIcon, ZnScreen, ZnSection } from '@zn-apps/ui-core'
 import { ZnDashletCounter } from '@zn-apps/ui-data-dashlet'
+import { ZnSwiper } from '@zn-apps/ui-swiper'
 import { i18n } from '../i18n/index.js'
 import { useFinanceData } from '../composables/useFinanceData.js'
 import { useMoney } from '../composables/useMoney.js'
@@ -173,7 +152,7 @@ import { useTotalBalanceLabel } from '../composables/useTotalBalanceLabel.js'
 import { balanceTotalsByCurrency, emptySummary } from '../helpers/balances.js'
 import { accountSummaryEntries, accountTypeIcon, accountTypeLabelKey } from '../helpers/accounts.js'
 import { startOfMonthISO, todayISO, formatDate } from '../helpers/dates.js'
-import { isDueToday, isOverdue, overdueScheduled, upcomingScheduled } from '../helpers/scheduled.js'
+import { isDueToday, isOverdue, lastPaidAt, monthScheduled, overdueScheduled } from '../helpers/scheduled.js'
 import { runBalanceTask } from '../workers/balanceClient.js'
 import EmptyState from '../components/EmptyState.vue'
 
@@ -209,6 +188,74 @@ const currencyTotals = computed(() =>
   )
 )
 
+const swiperLabels = computed(() => ({
+  previous: t('common.previousSlide'),
+  next: t('common.nextSlide'),
+  slide: t('common.goToSlide')
+}))
+
+/**
+ * One flat list of summary dashlets for the swiper. Each currency starts with
+ * its total balance, the most important datum of the screen; the monthly
+ * income and expenses follow the default currency balances.
+ */
+const summaryDashlets = computed(() =>
+  currencyTotals.value.flatMap((group, index) => {
+    const items = [
+      {
+        key: `${group.currency}-balance`,
+        value: money(group.total, group.currency),
+        label: groupLabel('home.balance', group),
+        icon: 'account_balance_wallet',
+        variant: 'primary'
+      },
+      {
+        key: `${group.currency}-available`,
+        value: money(group.available, group.currency),
+        label: groupLabel('home.available', group),
+        icon: 'savings',
+        variant: 'primary'
+      },
+      {
+        key: `${group.currency}-reserve`,
+        value: money(group.reserve, group.currency),
+        label: groupLabel('home.reserves', group),
+        icon: 'account_balance',
+        variant: 'warning'
+      }
+    ]
+
+    if (index === 0) {
+      items.push(
+        {
+          key: 'income',
+          value: money(summary.value.income),
+          label: t('home.incomeMonth'),
+          icon: 'trending_up',
+          variant: 'success'
+        },
+        {
+          key: 'expenses',
+          value: money(summary.value.expenses),
+          label: t('home.expensesMonth'),
+          icon: 'trending_down',
+          variant: 'error'
+        }
+      )
+    }
+
+    items.push({
+      key: `${group.currency}-count`,
+      value: String(group.count),
+      label: groupLabel('home.accountsCount', group),
+      icon: 'account_balance_wallet',
+      variant: 'info'
+    })
+
+    return items
+  })
+)
+
 /** Extra currencies are named in the label so the rows are distinguishable. */
 function groupLabel(key, group) {
   const label = t(key)
@@ -231,8 +278,15 @@ const accountDashletEntries = computed(() =>
   }))
 )
 
-const upcoming = computed(() => upcomingScheduled(scheduledStore.scheduled))
-const upcomingPreview = computed(() => upcoming.value.slice(0, 5))
+/** Home lists only the current month: pending occurrences then paid ones. */
+const monthEntries = computed(() => monthScheduled(scheduledStore.scheduled))
+const hasScheduled = computed(() => scheduledStore.scheduled.length > 0)
+const monthRows = computed(() =>
+  [
+    ...monthEntries.value.pending.map((entry) => ({ entry, paid: false })),
+    ...monthEntries.value.paid.map((entry) => ({ entry, paid: true }))
+  ].slice(0, 5)
+)
 const overdue = computed(() => overdueScheduled(scheduledStore.scheduled))
 
 function accountCurrencyOf(accountId) {
@@ -253,6 +307,12 @@ function dueLabel(entry) {
     : t('home.dueDate', { date: formatDate(entry.dueDate, i18n.global.locale.value) })
 }
 
+/** A paid entry states when it was paid, not its next due date. */
+function paidLabel(entry) {
+  const paidAt = lastPaidAt(entry) || entry.dueDate
+  return t('home.paidOn', { date: formatDate(paidAt, i18n.global.locale.value) })
+}
+
 function goScheduled() {
   router.push('/scheduled')
 }
@@ -271,12 +331,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.fin-dashlets {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-}
-
 .fin-recent-list,
 .fin-scheduled-list {
   display: flex;
@@ -334,6 +388,26 @@ onMounted(() => {
 
 .home-upcoming:hover {
   background: var(--md-surface-container-highest);
+}
+
+/* Already paid this month: the card carries the success role. */
+.home-upcoming--paid {
+  border-color: transparent;
+  background: var(--md-success-container);
+  color: var(--md-on-success-container);
+}
+
+.home-upcoming--paid:hover {
+  background: color-mix(in srgb, var(--md-on-success-container) 8%, var(--md-success-container));
+}
+
+.home-upcoming--paid .home-upcoming__icon {
+  color: inherit;
+}
+
+.home-upcoming--paid .home-upcoming__text span {
+  color: inherit;
+  opacity: 0.85;
 }
 
 .home-upcoming__icon {

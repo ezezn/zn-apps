@@ -13,9 +13,16 @@
       <div class="fin-dashlets">
         <ZnDashletCounter
           :value="String(pending.length)"
-          :label="t('scheduled.statusPending')"
+          :label="t('scheduled.pendingThisMonth')"
           icon="event_repeat"
           variant="info"
+          filled
+        />
+        <ZnDashletCounter
+          :value="String(paid.length)"
+          :label="t('scheduled.paidThisMonth')"
+          icon="payments"
+          variant="success"
           filled
         />
         <ZnDashletCounter
@@ -43,115 +50,139 @@
         @action="requiresAccount ? goAccounts() : openCreate()"
       />
 
-      <div v-else class="scheduled-list">
-        <ZnCard v-for="entry in scheduledStore.sorted" :key="entry.id" variant="filled">
-          <button
-            type="button"
-            class="scheduled-card__header"
-            :aria-expanded="expandedId === entry.id"
-            @click="toggle(entry.id)"
-          >
-            <ZnIcon name="event_repeat" :size="28" />
+      <template v-else>
+        <ZnSection
+          v-for="group in groups"
+          :key="group.key"
+          :title="group.title"
+          :columns="1"
+        >
+          <p v-if="group.rows.length === 0" class="fin-empty">
+            {{ t('scheduled.thisMonthEmpty') }}
+          </p>
 
-            <span class="scheduled-card__titles">
-              <strong>{{ entry.name }}</strong>
-              <span>
-                {{ t(frequencyLabelKey(entry.frequency)) }} ·
-                {{ t('home.dueDate', { date: formatDate(entry.dueDate, i18n.global.locale.value) }) }}
-              </span>
-            </span>
+          <div v-else class="scheduled-list">
+            <ZnCard
+              v-for="row in group.rows"
+              :key="row.entry.id"
+              variant="filled"
+              :scheme="row.paid ? 'success' : 'default'"
+            >
+              <button
+                type="button"
+                class="scheduled-card__header"
+                :aria-expanded="expandedId === row.entry.id"
+                @click="toggle(row.entry.id)"
+              >
+                <ZnIcon name="event_repeat" :size="28" />
 
-            <ZnChip
-              v-if="isOverdue(entry)"
-              :label="t('scheduled.overdue')"
-              variant="filter"
-              selected
-              size="small"
-            />
-            <ZnChip
-              v-else-if="isDueToday(entry)"
-              :label="t('scheduled.dueToday')"
-              variant="filter"
-              size="small"
-            />
+                <span class="scheduled-card__titles">
+                  <strong>{{ row.entry.name }}</strong>
+                  <span>
+                    {{ t(frequencyLabelKey(row.entry.frequency)) }} ·
+                    {{ row.paid ? paidOnLabel(row.entry) : t('home.dueDate', { date: formatDate(row.entry.dueDate, i18n.global.locale.value) }) }}
+                  </span>
+                </span>
 
-            <span class="scheduled-card__amount">{{ money(entry.approximateAmount, currencyForAccount(entry.accountId)) }}</span>
+                <ZnChip
+                  v-if="row.paid"
+                  :label="t('scheduled.statusPaid')"
+                  scheme="success"
+                  size="small"
+                />
+                <ZnChip
+                  v-else-if="isOverdue(row.entry)"
+                  :label="t('scheduled.overdue')"
+                  variant="filter"
+                  selected
+                  size="small"
+                />
+                <ZnChip
+                  v-else-if="isDueToday(row.entry)"
+                  :label="t('scheduled.dueToday')"
+                  variant="filter"
+                  size="small"
+                />
 
-            <ZnIcon :name="expandedId === entry.id ? 'expand_less' : 'expand_more'" :size="22" />
-          </button>
+                <span class="scheduled-card__amount">{{ money(row.entry.approximateAmount, currencyForAccount(row.entry.accountId)) }}</span>
 
-          <div v-if="expandedId === entry.id" class="scheduled-card__body">
-            <dl class="scheduled-details">
-              <div>
-                <dt>{{ t('scheduled.frequency') }}</dt>
-                <dd>{{ t(frequencyLabelKey(entry.frequency)) }}</dd>
+                <ZnIcon :name="expandedId === row.entry.id ? 'expand_less' : 'expand_more'" :size="22" />
+              </button>
+
+              <div v-if="expandedId === row.entry.id" class="scheduled-card__body">
+                <dl class="scheduled-details">
+                  <div>
+                    <dt>{{ t('scheduled.frequency') }}</dt>
+                    <dd>{{ t(frequencyLabelKey(row.entry.frequency)) }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('scheduled.nextDue') }}</dt>
+                    <dd>{{ formatDate(row.entry.dueDate, i18n.global.locale.value) }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('scheduled.account') }}</dt>
+                    <dd>{{ accountName(row.entry.accountId) }}</dd>
+                  </div>
+                  <div v-if="row.entry.type === 'transfer'">
+                    <dt>{{ t('scheduled.destinationAccount') }}</dt>
+                    <dd>{{ accountName(row.entry.destinationAccountId) }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('scheduled.status') }}</dt>
+                    <dd>
+                      {{ row.paid ? t('scheduled.statusPaid') : t('scheduled.statusPending') }}
+                    </dd>
+                  </div>
+                </dl>
+
+                <section class="scheduled-card__section">
+                  <h3 class="scheduled-card__section-title">{{ t('scheduled.paymentsTitle') }}</h3>
+                  <p v-if="!row.entry.payments?.length" class="fin-empty">
+                    {{ t('scheduled.paymentsEmpty') }}
+                  </p>
+                  <ul v-else class="scheduled-payments">
+                    <li v-for="payment in lastPayments(row.entry)" :key="`${row.entry.id}-${payment.paidAt}-${payment.transactionId}`">
+                      <span>{{ formatDate(payment.paidAt, i18n.global.locale.value) }}</span>
+                      <span>{{ money(payment.amount, currencyForAccount(row.entry.accountId)) }}</span>
+                    </li>
+                  </ul>
+                </section>
+
+                <section v-if="row.entry.payments?.length" class="scheduled-card__section">
+                  <h3 class="scheduled-card__section-title">{{ t('scheduled.chartTitle') }}</h3>
+                  <ZnChart
+                    :data="paymentRows(row.entry)"
+                    :config="chartConfig"
+                    :empty-text="t('charts.empty')"
+                    :aria-label="t('scheduled.chartTitle')"
+                  />
+                </section>
+
+                <div class="fin-actions">
+                  <ZnButton v-if="!row.paid" variant="filled" @click="openPayment(row.entry)">
+                    <template #icon>
+                      <ZnIcon name="payments" :size="18" />
+                    </template>
+                    {{ t('scheduled.pay') }}
+                  </ZnButton>
+                  <ZnButton variant="text" @click="openEdit(row.entry)">
+                    <template #icon>
+                      <ZnIcon name="edit" :size="18" />
+                    </template>
+                    {{ t('common.edit') }}
+                  </ZnButton>
+                  <ZnButton variant="text" @click="removeScheduled(row.entry)">
+                    <template #icon>
+                      <ZnIcon name="delete" :size="18" />
+                    </template>
+                    {{ t('common.delete') }}
+                  </ZnButton>
+                </div>
               </div>
-              <div>
-                <dt>{{ t('scheduled.nextDue') }}</dt>
-                <dd>{{ formatDate(entry.dueDate, i18n.global.locale.value) }}</dd>
-              </div>
-              <div>
-                <dt>{{ t('scheduled.account') }}</dt>
-                <dd>{{ accountName(entry.accountId) }}</dd>
-              </div>
-              <div v-if="entry.type === 'transfer'">
-                <dt>{{ t('scheduled.destinationAccount') }}</dt>
-                <dd>{{ accountName(entry.destinationAccountId) }}</dd>
-              </div>
-              <div>
-                <dt>{{ t('scheduled.status') }}</dt>
-                <dd>
-                  {{ entry.status === 'paid' ? t('scheduled.statusPaid') : t('scheduled.statusPending') }}
-                </dd>
-              </div>
-            </dl>
-
-            <section class="scheduled-card__section">
-              <h3 class="scheduled-card__section-title">{{ t('scheduled.paymentsTitle') }}</h3>
-              <p v-if="!entry.payments?.length" class="fin-empty">
-                {{ t('scheduled.paymentsEmpty') }}
-              </p>
-              <ul v-else class="scheduled-payments">
-                <li v-for="payment in lastPayments(entry)" :key="`${entry.id}-${payment.paidAt}-${payment.transactionId}`">
-                  <span>{{ formatDate(payment.paidAt, i18n.global.locale.value) }}</span>
-                  <span>{{ money(payment.amount, currencyForAccount(entry.accountId)) }}</span>
-                </li>
-              </ul>
-            </section>
-
-            <section v-if="entry.payments?.length" class="scheduled-card__section">
-              <h3 class="scheduled-card__section-title">{{ t('scheduled.chartTitle') }}</h3>
-              <ZnChart
-                :data="paymentRows(entry)"
-                :config="chartConfig"
-                :empty-text="t('charts.empty')"
-                :aria-label="t('scheduled.chartTitle')"
-              />
-            </section>
-
-            <div class="fin-actions">
-              <ZnButton variant="filled" @click="openPayment(entry)">
-                <template #icon>
-                  <ZnIcon name="payments" :size="18" />
-                </template>
-                {{ t('scheduled.pay') }}
-              </ZnButton>
-              <ZnButton variant="text" @click="openEdit(entry)">
-                <template #icon>
-                  <ZnIcon name="edit" :size="18" />
-                </template>
-                {{ t('common.edit') }}
-              </ZnButton>
-              <ZnButton variant="text" @click="removeScheduled(entry)">
-                <template #icon>
-                  <ZnIcon name="delete" :size="18" />
-                </template>
-                {{ t('common.delete') }}
-              </ZnButton>
-            </div>
+            </ZnCard>
           </div>
-        </ZnCard>
-      </div>
+        </ZnSection>
+      </template>
 
       <ScheduledDialog
         v-model="dialogOpen"
@@ -182,6 +213,7 @@ import {
   ZnChip,
   ZnIcon,
   ZnScreen,
+  ZnSection,
   useDialogs
 } from '@zn-apps/ui-core'
 import { ZnChart } from '@zn-apps/ui-data-charts'
@@ -197,9 +229,10 @@ import {
   frequencyLabelKey,
   isDueToday,
   isOverdue,
+  lastPaidAt,
+  monthScheduled,
   overdueScheduled,
-  paymentChartRows,
-  upcomingScheduled
+  paymentChartRows
 } from '../helpers/scheduled.js'
 import ScheduledDialog from '../components/ScheduledDialog.vue'
 import PaymentDialog from '../components/PaymentDialog.vue'
@@ -220,11 +253,34 @@ const editing = ref(null)
 const payingEntry = ref(null)
 
 const requiresAccount = computed(() => accountsStore.accounts.length === 0)
-const pending = computed(() => upcomingScheduled(scheduledStore.scheduled))
+/** Month view: pending occurrences due this month and entries paid this month. */
+const monthEntries = computed(() => monthScheduled(scheduledStore.scheduled))
+const pending = computed(() => monthEntries.value.pending)
+const paid = computed(() => monthEntries.value.paid)
 const overdue = computed(() => overdueScheduled(scheduledStore.scheduled))
 const totalPending = computed(() =>
   roundMoney(pending.value.reduce((sum, entry) => sum + entry.approximateAmount, 0))
 )
+
+/**
+ * One section for the current month (always present) plus the series whose
+ * next occurrence falls outside it, so they stay reachable.
+ */
+const groups = computed(() => {
+  const rows = [
+    ...pending.value.map((entry) => ({ entry, paid: false })),
+    ...paid.value.map((entry) => ({ entry, paid: true }))
+  ]
+  const list = [{ key: 'month', title: t('scheduled.thisMonthTitle'), rows }]
+  if (monthEntries.value.later.length > 0) {
+    list.push({
+      key: 'later',
+      title: t('scheduled.laterTitle'),
+      rows: monthEntries.value.later.map((entry) => ({ entry, paid: false }))
+    })
+  }
+  return list
+})
 
 const chartConfig = computed(() => ({
   type: 'bar',
@@ -259,6 +315,12 @@ function lastPayments(entry) {
 
 function paymentRows(entry) {
   return paymentChartRows(entry, 6)
+}
+
+/** A paid entry states when it was paid, not its next due date. */
+function paidOnLabel(entry) {
+  const paidAt = lastPaidAt(entry) || entry.dueDate
+  return t('scheduled.paidOn', { date: formatDate(paidAt, i18n.global.locale.value) })
 }
 
 function toggle(id) {

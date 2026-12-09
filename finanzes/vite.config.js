@@ -26,7 +26,8 @@ export default defineConfig({
       '@zn-apps/ui-data-richtext': resolve(__dirname, '../shared/ui-data-richtext/src/index.js'),
       '@zn-apps/ui-data-grid': resolve(__dirname, '../shared/ui-data-grid/src/index.js'),
       '@zn-apps/ui-data-charts': resolve(__dirname, '../shared/ui-data-charts/src/index.js'),
-      '@zn-apps/ui-data-dashlet': resolve(__dirname, '../shared/ui-data-dashlet/src/index.js')
+      '@zn-apps/ui-data-dashlet': resolve(__dirname, '../shared/ui-data-dashlet/src/index.js'),
+      '@zn-apps/ui-swiper': resolve(__dirname, '../shared/ui-swiper/src/index.js')
     }
   },
   worker: {

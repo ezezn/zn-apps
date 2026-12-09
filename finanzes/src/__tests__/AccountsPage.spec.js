@@ -107,6 +107,29 @@ describe('AccountsPage', () => {
     mocks.familyBalance.mockClear()
   })
 
+  it('swipes the summary dashlets with the balance first', async () => {
+    mocks.accounts.push(primary, child)
+    const wrapper = mountPage()
+    await flushPromises()
+
+    const swipers = wrapper.findAll('.zn-swiper')
+    const slides = swipers[0].findAll('.zn-swiper__track > *')
+    expect(slides).toHaveLength(3)
+    expect(slides[0].text()).toContain('Total balance')
+    expect(slides[1].text()).toContain('Total available')
+    expect(slides[2].text()).toContain('Reserved')
+
+    // Each account card repeats the pattern with its own balance first.
+    await wrapper.find('.account-card__header').trigger('click')
+    await flushPromises()
+    const accountSlides = wrapper
+      .find('.account-card__body .zn-swiper')
+      .findAll('.zn-swiper__track > *')
+    expect(accountSlides).toHaveLength(2)
+    expect(accountSlides[0].text()).toContain('Own balance')
+    expect(accountSlides[1].text()).toContain('Balance with secondary accounts')
+  })
+
   it('shows secondary accounts as dashlets inside the parent card', async () => {
     mocks.accounts.push(primary, child)
     const wrapper = mountPage()

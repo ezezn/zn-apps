@@ -7,7 +7,7 @@ Showroom de componentes, catálogo completo de iconos Material y blueprint para 
 
 ## Qué encontrarás
 
-1. **Showroom** — una página interactiva por cada componente de `ui-core`, `ui-data-*`, `ui-calendar`, `ui-about`, `settings-core` y `pwa-integration`, con todas las variantes y tamaños MD3.
+1. **Showroom** — una página interactiva por cada componente de `ui-core`, `ui-data-*`, `ui-calendar`, `ui-swiper`, `ui-about`, `settings-core` y `pwa-integration`, con todas las variantes y tamaños MD3.
 2. **Catálogo de iconos** — todos los glifos de Material Design en las cinco familias (`filled`, `outlined`, `round`, `sharp`, `two-tone`).
 3. **Blueprint** — la estructura de referencia para arrancar una app multi-pantalla.
 
@@ -20,6 +20,7 @@ Showroom de componentes, catálogo completo de iconos Material y blueprint para 
 | Entradas | `/inputs` más `/inputs/text`, `multiline`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `chip`, `range`, `date-range`, `time-range`, `datetime-range` |
 | Datos | `/data/core`, `/data/form`, `/data/view`, `/data/editor`, `/data/grid`, `/data/richtext`, `/data/charts`, `/data/charts-data`, `/data/dashlets`, `/data/dashlets-data` |
 | Calendarios | `/calendar/month`, `/calendar/range`, `/calendar/week`, `/calendar/day` |
+| Swiper | `/swiper` muestra `ZnSwiper` con autoplay, un carrusel de dashlets con `perView`, indicadores de línea, controles manuales y flechas fuera del contenido con variantes intercambiables |
 | Recursos | `/icons`, `/legacy` |
 | Librerías | `/about`, `/settings`, `/pwa/color-scheme`, `/pwa/bar-styling`, `/pwa/install` |
 
@@ -35,6 +36,7 @@ Showroom de componentes, catálogo completo de iconos Material y blueprint para 
 | Demos de datos | un esquema y un valor compartidos por formulario, vista y editor (`src/data/data-demo.js`); la demo de grilla cubre el layout integrado y el de filtros/paginación separados |
 | Demos de gráficos | `/data/charts` es la galería de `ui-data-charts` (controles en vivo y miniaturas `ZnChartShape`) y `/data/charts-data` imprime los objetos `data` y `config` exactos de cada ejemplo (`src/data/charts-demo.js`) |
 | Demos de dashlets | `/data/dashlets` es la galería de `ui-data-dashlet` de cards de contador y resumen con variantes en vivo, y `/data/dashlets-data` imprime los objetos `data` y `config` exactos de cada ejemplo (`src/data/dashlets-demo.js`) |
+| Demo del swiper | `/swiper` muestra `ui-swiper`: slides construidas con los hijos directos del slot, indicadores de puntos o línea, flechas (superpuestas o con `arrow-placement="outside"`), variantes de flecha, autoplay y navegación manual con los métodos expuestos |
 | i18n | shell, navegación, tema y popup de instalación traducidos; las cadenas estáticas de las demos están en migración |
 
 ## Catálogo de iconos

@@ -10,42 +10,48 @@
     </template>
 
     <div class="fin-page">
-      <div
-        v-for="group in currencyTotals"
-        :key="group.currency"
-        class="fin-dashlets"
+      <!-- Common summary in a swiper: each currency starts with its balance. -->
+      <ZnSwiper
+        :per-view="2"
+        :arrows="false"
+        indicator-variant="lines"
+        :aria-label="t('accounts.summaryTitle')"
+        :labels="swiperLabels"
       >
         <ZnDashletCounter
-          :value="money(group.available, group.currency)"
-          :label="groupLabel('accounts.available', group)"
-          icon="savings"
-          variant="primary"
+          v-for="dashlet in summaryDashlets"
+          :key="dashlet.key"
+          :value="dashlet.value"
+          :label="dashlet.label"
+          :icon="dashlet.icon"
+          :variant="dashlet.variant"
           filled
         />
-        <ZnDashletCounter
-          :value="money(group.reserve, group.currency)"
-          :label="groupLabel('accounts.reserves', group)"
-          icon="account_balance"
-          variant="warning"
-          filled
-        />
-      </div>
+      </ZnSwiper>
 
       <ZnSection
         v-if="!accountsStore.isEmpty"
         :title="t('accounts.summaryTitle')"
-        :columns="summaryDashlets.length > 0 ? 2 : 1"
+        :columns="1"
       >
-        <ZnDashletCounter
-          v-for="entry in summaryDashlets"
-          :key="entry.id"
-          :value="money(entry.balance, entry.currency)"
-          :label="entry.name"
-          :subtitle="entry.subtitle"
-          :icon="accountTypeIcon(entry.type)"
-          :variant="entry.isReserve ? 'warning' : 'primary'"
-          filled
-        />
+        <ZnSwiper
+          :per-view="2"
+          :arrows="false"
+          indicator-variant="lines"
+          :aria-label="t('accounts.summaryTitle')"
+          :labels="swiperLabels"
+        >
+          <ZnDashletCounter
+            v-for="entry in summaryDashletsByAccount"
+            :key="entry.id"
+            :value="money(entry.balance, entry.currency)"
+            :label="entry.name"
+            :subtitle="entry.subtitle"
+            :icon="accountTypeIcon(entry.type)"
+            :variant="entry.isReserve ? 'warning' : 'primary'"
+            filled
+          />
+        </ZnSwiper>
       </ZnSection>
 
       <EmptyState
@@ -90,7 +96,14 @@
           </button>
 
           <div v-if="expandedId === account.id" class="account-card__body">
-            <div class="fin-dashlets">
+            <!-- One swiper per account, with its own balance as the first slide. -->
+            <ZnSwiper
+              :per-view="2"
+              :arrows="false"
+              indicator-variant="lines"
+              :aria-label="account.name"
+              :labels="swiperLabels"
+            >
               <ZnDashletCounter
                 :value="money(accountsStore.ownBalance(account.id), currencyFor(account))"
                 :label="t('accounts.ownBalance')"
@@ -106,7 +119,7 @@
                 variant="neutral"
                 filled
               />
-            </div>
+            </ZnSwiper>
 
             <!-- Reserve/sub accounts as dashlets: click opens their transactions. -->
             <section v-if="!account.parentId && subAccountsOf(account).length" class="account-card__section">
@@ -212,6 +225,7 @@ import {
 } from '@zn-apps/ui-core'
 import { ZnChart } from '@zn-apps/ui-data-charts'
 import { ZnDashletCounter } from '@zn-apps/ui-data-dashlet'
+import { ZnSwiper } from '@zn-apps/ui-swiper'
 import { i18n } from '../i18n/index.js'
 import { useFinanceData } from '../composables/useFinanceData.js'
 import { useMoney } from '../composables/useMoney.js'
@@ -258,8 +272,41 @@ function groupLabel(key, group) {
   return group.currency === defaultCurrency.value ? label : `${label} (${group.currency})`
 }
 
-/** Home-style summary: one dashlet per account, own balance (no double counting). */
+const swiperLabels = computed(() => ({
+  previous: t('common.previousSlide'),
+  next: t('common.nextSlide'),
+  slide: t('common.goToSlide')
+}))
+
+/** Common summary dashlets: the total balance comes first in every currency. */
 const summaryDashlets = computed(() =>
+  currencyTotals.value.flatMap((group) => [
+    {
+      key: `${group.currency}-balance`,
+      value: money(group.total, group.currency),
+      label: groupLabel('accounts.total', group),
+      icon: 'account_balance_wallet',
+      variant: 'primary'
+    },
+    {
+      key: `${group.currency}-available`,
+      value: money(group.available, group.currency),
+      label: groupLabel('accounts.available', group),
+      icon: 'savings',
+      variant: 'primary'
+    },
+    {
+      key: `${group.currency}-reserve`,
+      value: money(group.reserve, group.currency),
+      label: groupLabel('accounts.reserves', group),
+      icon: 'account_balance',
+      variant: 'warning'
+    }
+  ])
+)
+
+/** Home-style summary: one dashlet per account, own balance (no double counting). */
+const summaryDashletsByAccount = computed(() =>
   accountSummaryEntries(accountsStore.accounts).map(({ account, parent }) => ({
     id: account.id,
     name: account.name,

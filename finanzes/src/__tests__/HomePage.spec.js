@@ -58,6 +58,7 @@ function mountHome() {
 
 describe('HomePage', () => {
   beforeEach(() => {
+    vi.setSystemTime(new Date(2026, 5, 15))
     i18n.global.locale.value = 'en'
     mocks.accounts.length = 0
     mocks.transactions.length = 0
@@ -95,45 +96,102 @@ describe('HomePage', () => {
     expect(mocks.push).toHaveBeenCalledWith('/scheduled')
   })
 
-  it('highlights overdue scheduled payments and lists the next ones', async () => {
+  it('puts the total balance in the first slide of the summary swiper', async () => {
+    mocks.accounts.push({ id: 1, name: 'Checking', type: 'bank', parentId: null, isReserve: false })
+    mocks.accounts.push({ id: 2, name: 'Wallet', type: 'wallet', parentId: null, isReserve: false })
+
+    const wrapper = mountHome()
+    await flushPromises()
+
+    const swiper = wrapper.findAll('.zn-swiper')[0]
+    const slides = swiper.findAll('.zn-swiper__track > *')
+    expect(slides).toHaveLength(6)
+    expect(slides[0].text()).toContain('Total balance')
+    expect(slides[1].text()).toContain('Available balance')
+  })
+
+  it('lists only this month payments and marks the paid ones', async () => {
     mocks.accounts.push({ id: 1, name: 'Checking' })
     mocks.scheduled.push(
       {
         id: 1,
         name: 'Rent',
         status: 'pending',
-        dueDate: '2020-01-05',
+        dueDate: '2026-06-05',
         approximateAmount: 800,
-        frequency: 'monthly'
+        frequency: 'monthly',
+        payments: []
       },
       {
         id: 2,
         name: 'Internet',
         status: 'pending',
-        dueDate: '2999-01-05',
+        dueDate: '2026-06-20',
         approximateAmount: 50,
-        frequency: 'monthly'
+        frequency: 'monthly',
+        payments: []
+      },
+      {
+        id: 3,
+        name: 'Netflix',
+        status: 'pending',
+        dueDate: '2026-07-02',
+        approximateAmount: 15,
+        frequency: 'monthly',
+        payments: [{ transactionId: 9, amount: 15, paidAt: '2026-06-02', dueDate: '2026-06-02' }]
+      },
+      {
+        id: 4,
+        name: 'Gym',
+        status: 'pending',
+        dueDate: '2026-07-01',
+        approximateAmount: 30,
+        frequency: 'monthly',
+        payments: []
       }
     )
 
     const wrapper = mountHome()
     await flushPromises()
 
+    expect(wrapper.text()).toContain('Scheduled payments · this month')
+
     const alert = wrapper.find('.zn-alert')
     expect(alert.exists()).toBe(true)
     expect(alert.text()).toContain('There are 1 overdue scheduled payments')
 
     const cards = wrapper.findAll('.home-upcoming')
-    expect(cards).toHaveLength(2)
+    expect(cards).toHaveLength(3)
     expect(cards[0].text()).toContain('Rent')
     expect(cards[0].text()).toContain('Overdue')
-    expect(
-      wrapper.findAll('.empty-state').some((state) =>
-        state.text().includes('No pending scheduled payments')
-      )
-    ).toBe(false)
+    expect(cards[1].text()).toContain('Internet')
+    expect(cards[2].text()).toContain('Netflix')
+    expect(cards[2].classes()).toContain('home-upcoming--paid')
+    expect(cards[2].text()).toContain('Paid on')
+    expect(wrapper.findAll('.home-upcoming').map((card) => card.text()).join(' ')).not.toContain('Gym')
 
     await cards[0].trigger('click')
     expect(mocks.push).toHaveBeenCalledWith('/scheduled')
+  })
+
+  it('explains that nothing is pending or paid when the month is empty', async () => {
+    mocks.accounts.push({ id: 1, name: 'Checking' })
+    mocks.scheduled.push({
+      id: 1,
+      name: 'Gym',
+      status: 'pending',
+      dueDate: '2026-08-01',
+      approximateAmount: 30,
+      frequency: 'monthly',
+      payments: []
+    })
+
+    const wrapper = mountHome()
+    await flushPromises()
+
+    expect(wrapper.findAll('.home-upcoming')).toHaveLength(0)
+    expect(
+      wrapper.findAll('.empty-state').some((state) => state.text().includes('No payments this month'))
+    ).toBe(true)
   })
 })

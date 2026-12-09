@@ -2,6 +2,12 @@ export const messages = {
   en: {
     scheduled: {
       title: 'Scheduled payments',
+      thisMonthTitle: 'Scheduled · this month',
+      laterTitle: 'Upcoming',
+      thisMonthEmpty: 'No scheduled payments this month.',
+      pendingThisMonth: 'Pending this month',
+      paidThisMonth: 'Paid this month',
+      paidOn: 'Paid {date}',
       add: 'New scheduled payment',
       newTitle: 'New scheduled payment',
       editTitle: 'Edit scheduled payment',
@@ -41,6 +47,12 @@ export const messages = {
   es: {
     scheduled: {
       title: 'Transacciones programadas',
+      thisMonthTitle: 'Programadas este mes',
+      laterTitle: 'Próximas',
+      thisMonthEmpty: 'No hay pagos programados este mes.',
+      pendingThisMonth: 'Pendientes este mes',
+      paidThisMonth: 'Pagadas este mes',
+      paidOn: 'Pagado {date}',
       add: 'Nuevo pago programado',
       newTitle: 'Nuevo pago programado',
       editTitle: 'Editar pago programado',
