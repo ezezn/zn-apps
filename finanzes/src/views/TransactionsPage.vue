@@ -163,6 +163,20 @@ function goAccounts() {
   router.push('/accounts')
 }
 
+// Otras pantallas (Home) llegan con `?create=1` para abrir el alta directamente;
+// la marca se consume y se quita de la URL para no reabrir el diálogo al volver.
+watch(
+  () => route.query.create,
+  (value) => {
+    if (value === undefined) return
+    openCreate()
+    const query = { ...route.query }
+    delete query.create
+    router.replace({ path: route.path, query })
+  },
+  { immediate: true }
+)
+
 function openCreate(type = null) {
   editing.value = null
   shortcutType.value = type

@@ -53,7 +53,7 @@ Métodos: `save()`, `cancel()`, `reset()`, `clear()` y `value`.
 3. Los arrays se muestran como chips y se editan en el diálogo (`multi-select` con selección múltiple, `list` con lista de chips editable).
 4. El texto enriquecido se muestra renderizado y se edita con el editor de texto enriquecido; el valor guardado es Markdown.
 5. `field.span` se aplica al trigger en el grid de la sección.
-6. Toda capacidad de un campo debe funcionar tanto en el trigger (vista) como en el diálogo (formulario).
+6. Toda capacidad de un campo debe funcionar tanto en el trigger (vista) como en el diálogo (formulario). Los campos `file` respetan `layout`/`downloadable` en el trigger y usan el selector de archivos en el diálogo.
 
 ## Demo y tests
 

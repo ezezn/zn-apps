@@ -162,7 +162,7 @@ describe('ZnSelect', () => {
 
     await wrapper.find('.zn-select__trigger').trigger('click')
     const option = wrapper.findAll('.zn-select__option')[0]
-    expect(option.attributes('disabled')).toBeDefined()
+    expect(option.attributes('aria-disabled')).toBe('true')
 
     await option.trigger('click')
     expect(wrapper.emitted('update:modelValue')).toBeFalsy()

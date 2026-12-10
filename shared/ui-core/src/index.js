@@ -26,6 +26,8 @@ export { default as ZnSection } from './components/containers/ZnSection.vue'
 export { default as ZnCard } from './components/containers/ZnCard.vue'
 export { default as ZnScheme } from './components/containers/ZnScheme.vue'
 export { default as ZnAlert } from './components/feedback/ZnAlert.vue'
+export { default as ZnList } from './components/containers/ZnList.vue'
+export { default as ZnListItem } from './components/containers/ZnListItem.vue'
 
 // Controles (interacción del usuario)
 export { default as ZnButton } from './components/controls/ZnButton.vue'
@@ -61,6 +63,7 @@ export { default as ZnDialogHost } from './components/dialogs/ZnDialogHost.vue'
 // Iconos Material Design (sprites SVG)
 export { default as ZnIcon } from './components/media/ZnIcon.vue'
 export { default as ZnImage } from './components/media/ZnImage.vue'
+export { default as ZnAvatar } from './components/media/ZnAvatar.vue'
 export {
   ICON_FAMILIES,
   DEFAULT_ICON_FAMILY,
@@ -96,3 +99,13 @@ export {
   semanticSchemeVars
 } from './theme/scheme.js'
 export { formatDate } from './utils/helpers.js'
+export {
+  AVATAR_PRESETS,
+  AVATAR_OUTPUT_TYPES,
+  DEFAULT_AVATAR_PRESET,
+  avatarSizeValue,
+  dataUrlBytes,
+  downscaleImage,
+  downscaleImageUrl,
+  downscaleImageFile
+} from './utils/avatar.js'

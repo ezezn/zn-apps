@@ -8,12 +8,14 @@
     "home",
     "lock",
     "payments",
+    "person",
     "receipt_long",
     "settings",
     "upload"
   ],
   "manual": [
     "account_balance",
+    "add_photo_alternate",
     "account_balance_wallet",
     "arrow_downward",
     "arrow_upward",

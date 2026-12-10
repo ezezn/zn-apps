@@ -22,13 +22,6 @@ export function userFormSchema({ t, errors = {} }) {
             required: true,
             error: errors.email
           },
-          {
-            path: 'avatar',
-            type: FieldTypes.TEXT,
-            label: t('users.avatar'),
-            description: t('users.avatarHint'),
-            maxlength: 40
-          }
         ]
       }
     ]

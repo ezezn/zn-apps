@@ -4,6 +4,14 @@
  * páginas demuestra que los datos pueden alternar entre las tres librerías
  * sin transformarse.
  */
+/** Imágenes de ejemplo en data URL para los campos `file` (sin red). */
+const DEMO_PHOTO =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+
+/** PDF mínimo de ejemplo para demostrar la descarga de una copia. */
+const DEMO_PDF =
+  'data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMjAwIDEwMF0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9GCg=='
+
 export const dataDemoSchema = {
   sections: [
     {
@@ -132,6 +140,31 @@ export const dataDemoSchema = {
           default: 'Sólo visible en el JSON'
         }
       ]
+    },
+    {
+      title: 'Archivos',
+      icon: 'attach_file',
+      layout: 2,
+      fields: [
+        {
+          path: 'assets.avatar',
+          type: 'file',
+          label: 'Foto de perfil',
+          description: 'Un archivo en vista de lista; se guarda como data URL.',
+          accept: 'image/*',
+          preview: true
+        },
+        {
+          path: 'assets.attachments',
+          type: 'file',
+          label: 'Adjuntos',
+          description: 'Varios archivos en grilla con descarga opcional de una copia.',
+          multiple: true,
+          layout: 'grid',
+          downloadable: true,
+          accept: '.pdf,.png,.txt'
+        }
+      ]
     }
   ]
 }
@@ -155,5 +188,27 @@ export const dataDemoValue = {
   },
   system: {
     id: 'usr-001'
+  },
+  assets: {
+    avatar: {
+      url: DEMO_PHOTO,
+      mimeType: 'image/png',
+      name: 'avatar.png',
+      size: 2048
+    },
+    attachments: [
+      {
+        url: DEMO_PDF,
+        mimeType: 'application/pdf',
+        name: 'informe.pdf',
+        size: 34816
+      },
+      {
+        url: DEMO_PHOTO,
+        mimeType: 'image/png',
+        name: 'captura.png',
+        size: 2048
+      }
+    ]
   }
 }

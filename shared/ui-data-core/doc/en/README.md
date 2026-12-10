@@ -21,7 +21,9 @@ The shared contract behind the `ui-data-*` family: schema shape, nested JSON hel
       hidden: false, disabled: false, readonly: false, error: '', default: '',
       options: [{ value: 'a', label: 'A' }], // select / multi-select
       min: 0, max: 100, step: 1,             // number / range / date / time
-      rows: 4, maxlength: 500                // textarea
+      rows: 4, maxlength: 500,               // textarea
+      accept: 'image/*,.pdf', multiple: false, layout: 'grid', // file
+      preview: true, downloadable: false, autoBase64: true     // file
     }]
   }]
 }
@@ -29,7 +31,13 @@ The shared contract behind the `ui-data-*` family: schema shape, nested JSON hel
 
 ## Field types
 
-`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (free scalar array), `richtext` (Markdown), `switch`, `checkbox`, `range`, `color` (`#RRGGBB`, edited with `ZnColorInput` and shown as a swatch plus its hex value).
+`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (free scalar array), `richtext` (Markdown), `switch`, `checkbox`, `range`, `color` (`#RRGGBB`, edited with `ZnColorInput` and shown as a swatch plus its hex value), `file` (one file object or an array; see below).
+
+`file` fields are edited with the `@zn-apps/ui-file` components and use the
+optional keys `accept` (native filter), `multiple` (array value), `layout`
+(`list` or `grid`), `preview` (image thumbnails), `downloadable` (downloads a
+copy where the user chooses) and `autoBase64` (images become data URLs so they
+can be persisted).
 
 Each one has an implementation in the form (`ZnDataField`), the view (`ZnDataViewField`) and the editor dialog. Adding a type means implementing all three.
 

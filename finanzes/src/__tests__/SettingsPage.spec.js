@@ -107,7 +107,7 @@ function findButton(wrapper, text) {
 }
 
 async function chooseFile(wrapper, content) {
-  const input = wrapper.find('input[type="file"]')
+  const input = wrapper.find('.settings-backup__input')
   const file = { name: 'backup.json', text: async () => content }
   Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
   await input.trigger('change')

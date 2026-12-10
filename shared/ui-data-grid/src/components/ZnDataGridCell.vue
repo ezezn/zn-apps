@@ -10,6 +10,8 @@ const props = defineProps({
   rowIndex: { type: Number, default: 0 },
   emptyText: { type: String, default: '—' },
   size: { type: String, default: 'small' },
+  trueText: { type: String, default: 'Yes' },
+  falseText: { type: String, default: 'No' },
   /** Card body shows `column.label` above the value, like a view field. */
   showLabel: { type: Boolean, default: false }
 })
@@ -58,6 +60,8 @@ const CustomCell = () => {
     :field="field"
     :model-value="value"
     :empty-text="emptyText"
+    :true-text="trueText"
+    :false-text="falseText"
     :size="size"
     :columns="1"
   />

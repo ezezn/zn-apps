@@ -14,7 +14,7 @@
         <div v-if="!usersStore.isEmpty" class="user-gate__list">
           <ZnCard v-for="user in usersStore.sortedUsers" :key="user.id" variant="filled">
             <div class="user-gate__row">
-              <ZnIcon :name="user.avatar || 'person'" :size="32" />
+              <UserAvatar :user="user" :size="44" />
               <div class="user-gate__identity">
                 <strong>{{ user.name }}</strong>
                 <span>{{ user.email }}</span>
@@ -88,6 +88,7 @@ import { useUsersStore } from '../stores/users.js'
 import { useActiveUser } from '../composables/useActiveUser.js'
 import { requiresPassword } from '../helpers/passwords.js'
 import UserDialog from './UserDialog.vue'
+import UserAvatar from './UserAvatar.vue'
 
 const t = (...args) => i18n.global.t(...args)
 

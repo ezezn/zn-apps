@@ -120,7 +120,6 @@ const STYLED_TYPES = new Set([
   FieldTypes.MULTI_SELECT,
   FieldTypes.LIST,
   FieldTypes.COLOR,
-  FieldTypes.FILE,
   FieldTypes.RICHTEXT
 ])
 
@@ -165,7 +164,16 @@ const componentProps = computed(() => {
     case FieldTypes.LIST:
       return { ...base, placeholder: field.placeholder }
     case FieldTypes.FILE:
-      return { ...base, placeholder: field.placeholder, accept: field.accept }
+      return {
+        ...base,
+        placeholder: field.placeholder,
+        accept: field.accept,
+        multiple: Boolean(field.multiple),
+        layout: field.layout ?? 'list',
+        preview: field.preview ?? true,
+        downloadable: Boolean(field.downloadable),
+        autoBase64: field.autoBase64 ?? true
+      }
     case FieldTypes.RICHTEXT:
       return { ...base, placeholder: field.placeholder }
     case FieldTypes.TEXTAREA:

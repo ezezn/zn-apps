@@ -155,6 +155,45 @@ describe('ZnDataView', () => {
     expect(field.find('.zn-field-color__hex').text()).toBe('#00695C')
   })
 
+  it('presenta el tipo file con ZnFileList en lista y en grilla', () => {
+    const fileSchema = {
+      sections: [
+        {
+          fields: [
+            { path: 'cv', type: 'file', label: 'CV' },
+            {
+              path: 'photos',
+              type: 'file',
+              label: 'Fotos',
+              layout: 'grid',
+              downloadable: true
+            }
+          ]
+        }
+      ]
+    }
+
+    const wrapper = mount(ZnDataView, {
+      props: {
+        schema: fileSchema,
+        modelValue: {
+          cv: { url: 'https://x/cv.pdf', mimeType: 'application/pdf', name: 'cv.pdf' },
+          photos: [
+            { url: 'data:image/png;base64,AAA', mimeType: 'image/png', name: 'foto.png' }
+          ]
+        }
+      }
+    })
+
+    expect(wrapper.find('.zn-file-list--list.zn-field-file').exists()).toBe(true)
+    expect(wrapper.text()).toContain('cv.pdf')
+
+    const grid = wrapper.find('.zn-file-list--grid.zn-field-file')
+    expect(grid.exists()).toBe(true)
+    expect(grid.text()).toContain('foto.png')
+    expect(grid.find('.zn-file-list__download').exists()).toBe(true)
+  })
+
   it('aplica el tamaño de presentación y respeta el override del campo', () => {
     const wrapper = mount(ZnDataView, { props: { schema, modelValue, size: 'large' } })
 

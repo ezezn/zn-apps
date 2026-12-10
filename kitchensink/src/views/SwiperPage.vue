@@ -108,13 +108,25 @@
       </p>
     </ZnSection>
 
-    <ZnSection title="5. Flechas con margen y variantes" collapsible>
+    <ZnSection title="5. Ubicación y variantes de las flechas" collapsible>
       <p class="section-desc">
-        Con <code>arrow-placement="outside"</code> las flechas reservan margen a los costados en vez
-        de superponerse con las cards. <code>arrow-variant</code> acepta las mismas variantes que
-        <code>ZnButton</code>; también se pueden ajustar <code>arrow-scheme</code> y
-        <code>arrow-color</code>.
+        Por defecto (<code>arrow-placement="outside"</code>) las flechas reservan margen a los
+        costados en vez de superponerse con las cards. Con <code>arrow-placement="overlay"</code> ese
+        margen se elimina y las flechas flotan sobre el contenido. <code>arrow-variant</code> acepta
+        las mismas variantes que <code>ZnButton</code>; también se pueden ajustar
+        <code>arrow-scheme</code> y <code>arrow-color</code>.
       </p>
+
+      <div class="swiper-controls">
+        <ZnButton
+          v-for="placement in arrowPlacements"
+          :key="placement"
+          variant="outlined"
+          toggle
+          :selected="arrowPlacement === placement"
+          @update:selected="arrowPlacement = placement"
+        >{{ placement }}</ZnButton>
+      </div>
 
       <div class="swiper-controls">
         <ZnButton
@@ -129,10 +141,10 @@
 
       <ZnSwiper
         :per-view="2"
-        arrow-placement="outside"
+        :arrow-placement="arrowPlacement"
         :arrow-variant="arrowVariant"
         arrow-scheme="primary"
-        aria-label="Flechas fuera del contenido"
+        aria-label="Ubicación de las flechas"
         :labels="labels"
       >
         <ZnCard
@@ -190,6 +202,8 @@ const steps = [
 
 const arrowVariants = ['filled', 'tonal', 'elevated', 'outlined', 'text']
 const arrowVariant = ref('tonal')
+const arrowPlacements = ['outside', 'overlay']
+const arrowPlacement = ref('outside')
 
 const basicPage = ref(0)
 const manualPage = ref(0)

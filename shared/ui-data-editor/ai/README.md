@@ -33,7 +33,7 @@ Exposed: `save()`, `cancel()`, `reset()`, `clear()`, `value`.
 3. Arrays render as chips in the trigger and are edited in the dialog (`ZnSelect multiple` for `multi-select`, editable chip list for `list`).
 4. `richtext` shows `ZnRichTextView` and edits with `ZnRichTextEditor`; the confirmed value is Markdown.
 5. `field.span` applies to the trigger in the section grid.
-6. Parity: trigger = `ZnDataViewField`, dialog = `ZnDataField`; a field feature must work in both.
+6. Parity: trigger = `ZnDataViewField`, dialog = `ZnDataField`; a field feature must work in both. `file` fields show `ZnFileList` (the field's `layout`/`downloadable`) in the trigger and `ZnFileInput` in the dialog.
 7. `live=false` keeps a draft; consumer calls `save()`, `cancel()` or `reset()`.
 8. Applies `withDefaults(schema, modelValue)` on mount.
 

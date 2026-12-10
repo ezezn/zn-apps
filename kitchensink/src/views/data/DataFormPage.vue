@@ -11,6 +11,14 @@
         <strong>Notas</strong> (<code>richtext</code>) declaran <code>span: 2</code>
         y ocupan las dos columnas de la sección <code>Cuenta</code>.
       </p>
+      <p class="section-desc">
+        La sección <strong>Archivos</strong> muestra el tipo <code>file</code> con
+        <code>ZnFileInput</code>: <strong>Foto de perfil</strong> elige un archivo
+        (<code>accept: image/*</code>, con miniatura) y <strong>Adjuntos</strong>,
+        con <code>multiple</code> y <code>layout: 'grid'</code>, permite varios a
+        la vez, quitar cada uno y, con <code>downloadable</code>, descargar una
+        copia donde elijas. Las imágenes se guardan como data URL en el JSON.
+      </p>
 
       <ZnDataForm
         v-model="draft"
@@ -49,7 +57,8 @@
         campos. Cada sección puede sobrescribirlos con <code>section.variant</code> /
         <code>section.size</code>, y cada campo con <code>field.variant</code> /
         <code>field.size</code>. Aquí se combinan <code>filled</code> con la densidad
-        compacta de MD3 (<code>small</code>, 48px).
+        compacta de MD3 (<code>small</code>, 48px). Los campos <code>file</code>
+        tienen su propio contenedor, así que conservan su aspecto.
       </p>
 
       <ZnDataForm

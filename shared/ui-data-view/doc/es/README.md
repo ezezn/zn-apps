@@ -47,6 +47,7 @@ Cada campo puede sobrescribir `labelPosition`, `size` y `span`; cada sección pu
 | `multi-select`, `list`, cualquier array | chips MD3 que heredan `size` (`emptyText` si está vacío) |
 | `richtext` | HTML renderizado (encabezados, formato inline, listas, tablas) |
 | `range` (array) | `min – max` |
+| `file` | nombre, peso y extensión en lista, o tarjetas con preview con `layout: 'grid'`; el click abre el archivo y `downloadable` descarga una copia |
 | `switch` / `checkbox` / boolean | `trueText` / `falseText` |
 | objeto | JSON serializado |
 | vacío | `emptyText` |

@@ -120,6 +120,19 @@ When `grid` is passed, `ZnDataGrid` ignores `data`, `columns`, `filters` and `pa
 | `render` | Custom cell renderer: `row => content` or `(row, { column, rowIndex, value }) => content` |
 | `width` | Optional column width |
 
+Boolean columns (`switch`, `checkbox`) render `trueText`/`falseText` from the grid, so their labels are translated like the rest of the UI:
+
+```vue
+<ZnDataGrid
+  :data="rows"
+  :columns="columns"
+  true-text="Active"
+  false-text="Inactive"
+/>
+```
+
+The same labels apply to the table and to the card view. A custom-render column can still draw anything else (a chip, an icon…).
+
 A custom column can also use `DataGridColumnTypes.CUSTOM_RENDER` (`'custom-render'`). The renderer may return a VNode, text or number:
 
 ```vue
@@ -209,6 +222,7 @@ Events: `update:data(rows)` and `cell-change({ row, rowIndex, key, value })`. Th
 | `showFilters` / `showPagination` | `true` | Standalone composition |
 | `editable` | `false` | Dialog editing per cell |
 | `cellSize` | `small` | Cell text scale |
+| `trueText` / `falseText` | `'Yes'` / `'No'` | Labels of boolean cells (`switch`, `checkbox`), translated by the app |
 | `emptyText` / `noResultsText` | `'No data'` / `'No results match the filters'` | Empty messages |
 | `emptyIcon` | `inbox` | Empty icon |
 | `label` | `Data grid` | Accessible table name |

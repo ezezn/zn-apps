@@ -1,0 +1,29 @@
+{
+  "name": "@zn-apps/ui-file",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/ui-file.js",
+  "module": "./dist/ui-file.js",
+  "exports": {
+    ".": {
+      "import": "./dist/ui-file.js"
+    },
+    "./dist/*": "./dist/*"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch"
+  },
+  "dependencies": {
+    "@zn-apps/ui-core": "*"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "vite": "^5.4.21",
+    "vue": "^3.5.38"
+  },
+  "peerDependencies": {
+    "vue": "^3.0.0"
+  }
+}

@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import { ZnDataForm } from '@zn-apps/ui-data-form'
 import { i18n } from '../i18n/index.js'
 import UserDialog from '../components/UserDialog.vue'
@@ -68,6 +68,39 @@ describe('UserDialog passwords', () => {
 
     expect(wrapper.emitted('submit')).toBeUndefined()
     expect(wrapper.text()).toContain('Use at least 4 characters.')
+  })
+
+  it('lets the user pick an image from disk and crop it as the avatar', async () => {
+    const dataUrl = 'data:image/png;base64,CROPPED'
+    const wrapper = mount(UserDialog, {
+      props: { modelValue: true, user: null, saving: false },
+      global: {
+        plugins: [i18n],
+        stubs: {
+          ZnImageCropper: {
+            template: '<div class="cropper-stub" />',
+            methods: { save: async () => ({ dataUrl, width: 256, height: 256 }) }
+          }
+        }
+      }
+    })
+
+    const input = wrapper.find('.user-dialog__file')
+    const file = new File(['image'], 'me.png', { type: 'image/png' })
+    Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+
+    await input.trigger('change')
+    await vi.waitFor(() => {
+      expect(wrapper.find('.cropper-stub').exists()).toBe(true)
+    })
+
+    const apply = wrapper.findAll('button').find((node) => node.text().includes('Use this crop'))
+    await apply.trigger('click')
+    await flushPromises()
+
+    await save(wrapper)
+    expect(wrapper.emitted('submit')?.[0]?.[0].avatar).toBe(dataUrl)
+    expect(wrapper.find('.cropper-stub').exists()).toBe(false)
   })
 
   it('keeps the stored password when editing and leaving it blank', async () => {

@@ -39,6 +39,7 @@ Rules:
 - `render` may return a VNode, array, string or number. It is a functional renderer, so it re-reads the row on every render.
 - Other field props (`options`, `min`, `max`, `step`, `width`) pass through to the renderer.
 - `column.editable: false` opts out of editing; `readonly`/`disabled` columns and custom-render columns are never editable.
+- Boolean cells (`switch`, `checkbox`) render the grid's `trueText`/`falseText`, in table and card view alike.
 
 ## Filters
 
@@ -66,6 +67,7 @@ Rules:
 | `showViewSwitch` | `true` | Standalone with filters: the switch lives in the filter bar. Shared or `showFilters=false`: the grid renders its own toolbar. Set it to `false` on the grid when an external `ZnDataGridFilters` owns the switch |
 | `viewSwitchLabel` / `tableViewLabel` / `cardViewLabel` | `'View'` / `'Table view'` / `'Card view'` | Switch labels (translated by the app) |
 | `editable` | `false` | Opens the dialog on non-custom columns |
+| `trueText` / `falseText` | `'Yes'` / `'No'` | Labels for boolean cells (`switch`, `checkbox`); translated by the app |
 | `emptyText` | `'No data'` | No rows |
 | `noResultsText` | `'No results match the filters'` | Filters hide every row |
 | `emptyIcon` | `'inbox'` | Material icon |

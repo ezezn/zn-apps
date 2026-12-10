@@ -132,6 +132,25 @@ export const demoViews = [
     sections: [{ title: 'Iconos', content: 'Explora familias, tamaños, accesibilidad y carga diferida.' }]
   },
   {
+    key: 'avatar', title: 'Avatares (ZnAvatar)', subtitle: 'Imágenes de usuario circulares, redondeadas y cuadradas, con selección de archivo y downscale',
+    sections: [{ title: 'ZnAvatar', content: 'Formas Material You, tamaños, src por URL o base64 y helpers de recorte para avatares de PWA.' }]
+  },
+  {
+    key: 'lists', title: 'Listas (ZnList / ZnListItem)', subtitle: 'Filas Material You con avatar, icono, texto de apoyo, estado y acciones',      sections: [{ title: 'ZnList', content: 'Una línea, dos líneas, selección, acciones al extremo derecho y opciones enriquecidas de ZnSelect.' }]
+  },
+  {
+    key: 'files', title: 'Archivos (ui-file)', subtitle: 'Selector y vista de archivos en lista o grilla, con drag & drop, thumbnail y acciones',
+    sections: [{ title: 'ZnFileInput / ZnFileList', content: 'Listas y grillas de archivos, full width, drag & drop, thumbnail para imágenes, acceso a archivos y búsqueda de archivos.' }]
+  },
+  {
+    key: 'media-viewer', title: 'Visor de imágenes (ZnImageViewer)', subtitle: 'Galería con índice inicial, zoom, desplazamiento y pantalla completa',
+    sections: [{ title: 'ZnImageViewer', content: 'Un array de imágenes y un índice de inicio: cambia de página con flechas, indicadores o arrastre, amplía hasta 500 %, desplaza el viewport y entra en pantalla completa.' }]
+  },
+  {
+    key: 'media-cropper', title: 'Recorte de imágenes (ZnImageCropper)', subtitle: 'Encuadra, escala y recorta con forma rectangular, redondeada o circular',
+    sections: [{ title: 'ZnImageCropper', content: 'La imagen cubre el marco: arrástrala y haz zoom para encuadrar, elige la forma del recorte y obtén una imagen nueva en data URL lista para guardar o descargar.' }]
+  },
+  {
     key: 'layout', title: 'Layout (ZnBox / ZnRow)', subtitle: 'Contenedores y herramientas de distribución',
     sections: [{ title: 'Layout', content: 'Compón interfaces con cajas, filas, espacios y grillas.' }]
   },

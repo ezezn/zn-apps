@@ -30,6 +30,8 @@ import { ZnButton, ZnIcon } from '@zn-apps/ui-core'
 import { ZnDataGrid, ZnDataGridFilters, useDataGrid } from '@zn-apps/ui-data-grid'
 import { i18n } from '../i18n/index.js'
 import { accountOptions } from '../helpers/accounts.js'
+import UserAvatar from './UserAvatar.vue'
+import { userAvatarIcon, userAvatarSrc } from '../data/avatars.js'
 import { TRANSACTION_TYPES, transactionAccountIds } from '../helpers/transactions.js'
 import { transactionBalances } from '../helpers/balances.js'
 import { useMoney } from '../composables/useMoney.js'
@@ -77,8 +79,22 @@ function transactionCurrency(transaction) {
   return currencyFor(accountFor(accountId))
 }
 
+function userFor(userId) {
+  return props.users.find((user) => user.id === Number(userId)) || null
+}
+
 function userName(userId) {
-  return props.users.find((user) => user.id === Number(userId))?.name || '—'
+  return userFor(userId)?.name || '—'
+}
+
+/** "Registrado por" cell: the user's avatar next to their name. */
+function renderUser(row) {
+  const user = userFor(row.registeredById)
+  if (!user) return h('span', { class: 'fin-user__name' }, row.registeredBy)
+  return h('span', { class: 'fin-user' }, [
+    h(UserAvatar, { user, size: 24 }),
+    h('span', { class: 'fin-user__name' }, user.name)
+  ])
 }
 
 function amountForRow(transaction) {
@@ -108,6 +124,7 @@ const rows = computed(() =>
       accountIds,
       account: accountIds.map(accountName).join(' → '),
       registeredBy: userName(transaction.registeredBy),
+      registeredById: transaction.registeredBy,
       typeLabel: t(`types.${transaction.type}`),
       currency: transactionCurrency(transaction),
       amountValue: amountForRow(transaction),
@@ -174,8 +191,9 @@ const columns = computed(() => {
   result.push({
     key: 'registeredBy',
     label: t('transactions.registeredBy'),
-    type: 'text',
-    sortable: true
+    type: 'custom-render',
+    sortable: true,
+    render: renderUser
   })
 
   result.push({
@@ -235,8 +253,17 @@ const filters = computed(() => {
     key: 'registeredBy',
     label: t('transactions.filterRegisteredBy'),
     type: 'select',
-    options: props.users.map((user) => ({ value: user.id, label: userName(user.id) })),
-    match: (value, row) => !value || row.registeredBy === Number(value)
+    // El desplegable reutiliza el patrón de lista: avatar (o icono) y nombre.
+    options: props.users.map((user) => {
+      const avatar = userAvatarSrc(user)
+      return {
+        value: user.id,
+        label: userName(user.id),
+        avatar,
+        icon: avatar ? '' : userAvatarIcon(user)
+      }
+    }),
+    match: (value, row) => !value || row.registeredById === Number(value)
   })
 
   result.push({
@@ -300,6 +327,19 @@ watch(
 }
 
 /* The transfers are neutral: no income/expense color. */
+.transaction-grid :deep(.fin-user) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.transaction-grid :deep(.fin-user__name) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .transaction-grid :deep(.fin-amount) {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

@@ -28,7 +28,7 @@
             <!-- Secondary options pinned to the bottom of the visible panel. -->
             <div class="nav-group nav-group--secondary">
               <div v-if="activeUser" class="nav-user">
-                <ZnIcon :name="activeUser.avatar || 'person'" :size="20" />
+                <UserAvatar :user="activeUser" :size="28" />
                 <span>{{ activeUser.name }}</span>
               </div>
               <router-link to="/settings" class="nav-link">
@@ -63,6 +63,7 @@
 
 <script setup>
 import { onMounted } from 'vue'
+import UserAvatar from './components/UserAvatar.vue'
 import '@zn-apps/ui-core/dist/ui-core.css'
 import {
   ZnApp,

@@ -1,0 +1,22 @@
+{
+  "scanned": [],
+  "manual": [
+    "add",
+    "article",
+    "audio_file",
+    "close",
+    "cloud_upload",
+    "code",
+    "delete",
+    "description",
+    "download",
+    "folder_zip",
+    "font_download",
+    "image",
+    "insert_drive_file",
+    "picture_as_pdf",
+    "slideshow",
+    "table_chart",
+    "video_file"
+  ]
+}

@@ -21,7 +21,7 @@ Component showroom, full Material icon catalog and the blueprint for new apps in
 | Data | `/data/core`, `/data/form`, `/data/view`, `/data/editor`, `/data/grid`, `/data/richtext`, `/data/charts`, `/data/charts-data`, `/data/dashlets`, `/data/dashlets-data` |
 | Calendars | `/calendar/month`, `/calendar/range`, `/calendar/week`, `/calendar/day` |
 | Swiper | `/swiper` shows `ZnSwiper` with autoplay, a `perView` dashlet carousel, line indicators, manual controls and outside arrows with switchable variants |
-| Resources | `/icons`, `/legacy` |
+| Resources | `/icons`, `/avatar`, `/lists`, `/legacy` |
 | Libraries | `/about`, `/settings`, `/pwa/color-scheme`, `/pwa/bar-styling`, `/pwa/install` |
 
 `/` redirects to `/buttons`.
@@ -32,11 +32,14 @@ Component showroom, full Material icon catalog and the blueprint for new apps in
 |---|---|
 | Router | `vue-router` with `createWebHistory()`; every demo is deep-linkable |
 | Layout | `ZnMasterSlaveLayout`: grouped navigation on the left, demo on the right; on mobile the demo keeps the focus and the hamburger opens the navigation drawer |
+| Avatars | `/avatar` shows `ZnAvatar` in its three Material You shapes and several sizes, with `src` as URL or base64, the fallback slot, and a file picker that reduces the image to an `AVATAR_PRESETS` size with `downscaleImageFile()`. The result can be saved as your profile avatar, which appears next to your name in the side menu and in the settings page |
+| Lists | `/lists` shows `ZnList`/`ZnListItem`: one line, two lines with avatar, `selected`/`disabled`/`clickable`/`checkbox` states, actions on the right, `divided` and three-line rows, plus `ZnSelect` menus whose options follow the same pattern (`avatar`, `supportingText`, `icon`, `trailingText`) |
 | Icon profile | `manual` declares the full catalog (~2100 glyphs) so all icons are browsable |
-| Data demos | one schema and one value shared by form, view and editor (`src/data/data-demo.js`); the data grid demo covers standalone and separated filter/pagination layouts |
+| Data demos | one schema and one value shared by form, view and editor (`src/data/data-demo.js`), including `file` fields in list and grid with optional download; the data grid demo covers standalone and separated filter/pagination layouts, cells rendered by field type, file cells with optional download and the card view |
 | Chart demos | `/data/charts` is the `ui-data-charts` gallery (live toggles plus the `ZnChartShape` miniatures) and `/data/charts-data` prints the exact `data` and `config` objects of every example (`src/data/charts-demo.js`) |
 | Dashlet demos | `/data/dashlets` is the `ui-data-dashlet` gallery of counter and summary cards with live variants, and `/data/dashlets-data` prints the exact `data` and `config` objects of every example (`src/data/dashlets-demo.js`) |
-| Swiper demo | `/swiper` shows `ui-swiper`: slides built from the direct children of the slot, dot/line indicators, arrow buttons (overlay or `arrow-placement="outside"`), arrow variants, autoplay and manual navigation with the exposed methods |
+| Media demos | `/media/viewer` shows `ui-media`'s `ZnImageViewer`: an image array with a start index, swiper paging, zoom and pan with the viewport kept full, fullscreen and `goTo()` from outside buttons. `/media/cropper` shows `ZnImageCropper`: square crop with a live `rect`/`rounded`/`circle` selector, a 16:9 rounded preset and a circular avatar crop from a file on disk, with the emitted result (size, type, shape, data URL) |
+| Swiper demo | `/swiper` shows `ui-swiper`: slides built from the direct children of the slot, dot/line indicators, arrow buttons (outside margin by default, `arrow-placement="overlay"` to remove it), arrow variants, autoplay and manual navigation with the exposed methods |
 | i18n | shell, navigation, theme and install popup are translated; static strings inside demo pages are being migrated |
 
 ## Icon catalog

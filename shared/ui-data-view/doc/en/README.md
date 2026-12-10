@@ -47,6 +47,7 @@ Each field may override `labelPosition`, `size` and `span`; each section may set
 | `multi-select`, `list`, any array | MD3 chips inheriting `size` (`emptyText` when empty) |
 | `richtext` | rendered HTML (headings, inline marks, lists, tables) |
 | `range` (array) | `min – max` |
+| `file` | file name, size and extension in a list, or cards with preview with `layout: 'grid'`; click opens the file and `downloadable` saves a copy |
 | `switch` / `checkbox` / boolean | `trueText` / `falseText` |
 | object | serialized JSON |
 | empty | `emptyText` |

@@ -1,188 +1,74 @@
 <template>
-  <ZnFieldShell
-    class="zn-file-input"
+  <ZnFileInput
+    class="zn-data-file-input"
+    :model-value="modelValue"
     :label="label"
     :hint="hint"
     :error="error"
-    :disabled="disabled"
-    :focused="focused"
-    :filled="Boolean(modelValue)"
-    :required="required"
-    :variant="variant"
-    :size="size"
-    :float-label="true"
-  >
-    <div
-      class="zn-file-input__inner"
-      tabindex="0"
-      role="button"
-      :aria-label="label || 'Seleccionar archivo'"
-      :aria-disabled="disabled ? 'true' : undefined"
-      @click="triggerSelect"
-      @keydown.enter.prevent="triggerSelect"
-      @keydown.space.prevent="triggerSelect"
-      @focus="focused = true"
-      @blur="focused = false"
-    >
-      <input
-        ref="fileInputRef"
-        type="file"
-        class="zn-file-input__native"
-        :accept="accept"
-        :disabled="disabled"
-        tabindex="-1"
-        @change="onFileChange"
-      />
-
-      <div class="zn-file-input__content">
-        <ZnIcon name="insert_drive_file" :size="20" class="zn-file-input__icon" />
-        <span v-if="fileName" class="zn-file-input__name" :title="fileName">
-          {{ fileName }}
-        </span>
-        <span v-else class="zn-file-input__placeholder">
-          {{ placeholder }}
-        </span>
-      </div>
-
-      <div v-if="fileName && !disabled" class="zn-file-input__actions">
-        <ZnButton
-          variant="text"
-          icon-only
-          aria-label="Eliminar archivo"
-          title="Eliminar archivo"
-          @click.stop="clearFile"
-        >
-          <ZnIcon name="close" :size="18" />
-        </ZnButton>
-      </div>
-    </div>
-  </ZnFieldShell>
+    :accept="accept"
+    :multiple="multiple"
+    :layout="layout"
+    :preview="preview"
+    :downloadable="downloadable"
+    :auto-base64="autoBase64"
+    :empty-label="placeholder"
+    :disabled="disabled || readonly"
+    :remove-label="removeLabel"
+    :add-label="addLabel"
+    :save-label="saveLabel"
+    :cancel-label="cancelLabel"
+    @update:model-value="onInput"
+  />
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
-import { ZnButton, ZnFieldShell, ZnIcon } from '@zn-apps/ui-core'
+import { ZnFileInput } from '@zn-apps/ui-file'
 
-const props = defineProps({
+/**
+ * ZnDataFileInput — campo de archivo de `ui-data-form`.
+ *
+ * Envoltorio de `@zn-apps/ui-file` para el tipo `file` del esquema: acepta un
+ * archivo (`multiple: false`) o varios, con las variantes de `layout` (`list` |
+ * `grid`), `preview`, `downloadable` y `autoBase64` (las imágenes se guardan
+ * como data URL para poder persistirlas).
+ */
+defineProps({
   modelValue: {
-    type: [Object, String],
+    type: [Object, Array, String],
     default: null
   },
   label: { type: String, default: '' },
   hint: { type: String, default: '' },
   error: { type: String, default: '' },
-  placeholder: { type: String, default: 'Elegir archivo…' },
+  placeholder: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
   readonly: { type: Boolean, default: false },
   required: { type: Boolean, default: false },
+  /** Filtro del diálogo del sistema y del drag & drop (`image/*,.pdf`). */
   accept: { type: String, default: '' },
-  variant: {
+  /** Varios archivos; el valor pasa a ser un array. */
+  multiple: { type: Boolean, default: false },
+  /** `list` (filas) o `grid` (tarjetas con preview). */
+  layout: {
     type: String,
-    default: 'outlined',
-    validator: (value) => ['outlined', 'filled'].includes(value)
+    default: 'list',
+    validator: (value) => ['list', 'grid'].includes(value)
   },
-  size: {
-    type: String,
-    default: 'medium',
-    validator: (value) => ['small', 'medium', 'large'].includes(value)
-  }
+  preview: { type: Boolean, default: true },
+  /** Descarga una copia del archivo donde el usuario elija. */
+  downloadable: { type: Boolean, default: false },
+  /** Convierte las imágenes a base64 en `url` al agregarlas. */
+  autoBase64: { type: Boolean, default: true },
+  addLabel: { type: String, default: '' },
+  removeLabel: { type: String, default: 'Quitar archivo' },
+  saveLabel: { type: String, default: 'Guardar' },
+  cancelLabel: { type: String, default: 'Cancelar' }
 })
 
 const emit = defineEmits(['update:modelValue', 'change'])
 
-const focused = ref(false)
-const fileInputRef = ref(null)
-
-const fileName = computed(() => {
-  if (!props.modelValue) return ''
-  if (typeof props.modelValue === 'object') {
-    return props.modelValue.name || ''
-  }
-  return String(props.modelValue)
-})
-
-function triggerSelect() {
-  if (props.disabled || props.readonly) return
-  fileInputRef.value?.click()
-}
-
-function onFileChange(event) {
-  const file = event.target.files?.[0]
-  if (!file) return
-
-  const fileData = {
-    name: file.name,
-    size: file.size,
-    type: file.type,
-    lastModified: file.lastModified
-  }
-
-  const reader = new FileReader()
-  reader.onload = () => {
-    fileData.url = reader.result
-    emit('update:modelValue', fileData)
-    emit('change', fileData)
-  }
-  reader.readAsDataURL(file)
-}
-
-function clearFile() {
-  if (props.disabled || props.readonly) return
-  if (fileInputRef.value) fileInputRef.value.value = ''
-  emit('update:modelValue', null)
-  emit('change', null)
+function onInput(value) {
+  emit('update:modelValue', value)
+  emit('change', value)
 }
 </script>
-
-<style scoped>
-.zn-file-input__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 24px;
-  cursor: pointer;
-  outline: none;
-}
-
-.zn-file-input__inner:focus-visible {
-  outline: none;
-}
-
-.zn-file-input__native {
-  display: none;
-}
-
-.zn-file-input__content {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.zn-file-input__icon {
-  color: var(--md-on-surface-variant);
-  flex-shrink: 0;
-}
-
-.zn-file-input__name {
-  color: var(--md-on-background);
-  font-size: 0.875rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.zn-file-input__placeholder {
-  color: var(--md-on-surface-variant);
-  opacity: 0.7;
-  font-size: 0.875rem;
-}
-
-.zn-file-input__actions {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-</style>

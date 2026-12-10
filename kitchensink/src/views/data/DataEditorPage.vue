@@ -14,6 +14,14 @@
         <code>Cuenta</code>. El campo <code>richtext</code> se edita en el diálogo
         con el editor enriquecido y se presenta como HTML5.
       </p>
+      <p class="section-desc">
+        La sección <strong>Archivos</strong> muestra el tipo <code>file</code>: el
+        trigger presenta el archivo con <code>ZnFileList</code> (lista o grilla,
+        con descarga si el campo tiene <code>downloadable</code>) y el diálogo abre
+        <code>ZnFileInput</code> para elegir, quitar o descargar archivos. Al
+        guardar, el objeto <code>{ url, mimeType, name, size }</code> vuelve al
+        <code>path</code> del campo.
+      </p>
 
       <ZnRow class="editor-toolbar" padding="0" gap="8px" wrap>
         <ZnButton variant="tonal" @click="editorRef?.reset()">Reset</ZnButton>
@@ -65,14 +73,33 @@
       </ZnRow>
     </ZnSection>
 
-    <ZnSection title="3. Valor actualizado" collapsible :columns="1">
+    <ZnSection title="3. Campo de archivo aislado" collapsible :columns="1">
+      <p class="section-desc">
+        Un esquema mínimo con un archivo único y varios archivos en grilla. Haz
+        click en el valor para abrir el diálogo y prueba las variantes
+        <code>layout</code>, <code>preview</code> y <code>downloadable</code>.
+      </p>
+
+      <ZnDataEditor
+        ref="fileEditorRef"
+        v-model="fileValue"
+        :schema="fileSchema"
+      />
+
+      <ZnBox variant="outlined" class="editor-output">
+        <span class="showcase-label">Valor de los campos de archivo</span>
+        <pre class="json-dump">{{ fileJson }}</pre>
+      </ZnBox>
+    </ZnSection>
+
+    <ZnSection title="4. Valor actualizado" collapsible :columns="1">
       <ZnBox variant="outlined">
         <span class="showcase-label">Objeto del editor</span>
         <pre class="json-dump">{{ valueJson }}</pre>
       </ZnBox>
     </ZnSection>
 
-    <ZnSection title="4. Esquema (schema)" collapsible :expanded="false" :columns="1">
+    <ZnSection title="5. Esquema (schema)" collapsible :expanded="false" :columns="1">
       <p class="section-desc">
         JSON del esquema que recibe el editor. Es el mismo contrato del formulario
         y de la vista.
@@ -129,6 +156,38 @@ const multiSchema = {
   ]
 }
 
+const fileEditorRef = ref(null)
+const fileValue = ref({
+  photo: clone(dataDemoValue.assets.avatar),
+  files: clone(dataDemoValue.assets.attachments)
+})
+
+const fileSchema = {
+  sections: [
+    {
+      title: 'Archivos del perfil',
+      layout: 1,
+      fields: [
+        {
+          path: 'photo',
+          type: 'file',
+          label: 'Foto de perfil',
+          accept: 'image/*'
+        },
+        {
+          path: 'files',
+          type: 'file',
+          label: 'Adjuntos',
+          multiple: true,
+          layout: 'grid',
+          downloadable: true
+        }
+      ]
+    }
+  ]
+}
+
+const fileJson = computed(() => JSON.stringify(fileValue.value, null, 2))
 const multiJson = computed(() => JSON.stringify(multiValue.value, null, 2))
 const schemaJson = computed(() => JSON.stringify(dataDemoSchema, null, 2))
 const editorVariant = ref('filled')

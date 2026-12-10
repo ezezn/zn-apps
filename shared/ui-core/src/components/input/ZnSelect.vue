@@ -65,53 +65,54 @@
     </ZnFieldShell>
 
     <Teleport :to="teleportTarget">
-      <div
+      <ZnList
         v-if="open"
         :id="listboxId"
         ref="menuRef"
-        class="zn-select__menu"
+        tag="div"
         role="listbox"
+        class="zn-select__menu"
         :aria-multiselectable="multiple ? 'true' : undefined"
         :aria-labelledby="label ? triggerId : undefined"
         :style="menuStyle"
       >
-        <button
+        <ZnListItem
           v-for="(option, index) in normalizedOptions"
           :id="optionId(index)"
           :key="option.value"
-          type="button"
-          :class="[
-            'zn-select__option',
-            {
-              'zn-select__option--active': activeIndex === index,
-              'zn-select__option--selected': isSelected(option)
-            }
-          ]"
+          tag="div"
+          class="zn-select__option"
+          :class="{
+            'zn-select__option--active': activeIndex === index,
+            'zn-select__option--selected': isSelected(option)
+          }"
           role="option"
           :aria-selected="isSelected(option) ? 'true' : 'false'"
+          :aria-disabled="option.disabled ? 'true' : undefined"
           :disabled="option.disabled"
+          :avatar="option.avatar"
+          :icon="option.icon"
+          :leading-text="option.leadingText"
+          :label="option.label"
+          :supporting-text="option.supportingText"
+          :trailing-text="option.trailingText"
+          :checkbox="multiple"
+          :checked="multiple && isSelected(option)"
           @click="selectOption(option)"
           @mousemove="activeIndex = index"
         >
-          <span
-            v-if="multiple"
-            :class="['zn-select__checkbox', { 'zn-select__checkbox--checked': isSelected(option) }]"
-          >
-            <ZnIcon v-if="isSelected(option)" name="check" :size="16" />
-          </span>
-
-          <span class="zn-select__option-label">{{ option.label }}</span>
-
-          <ZnIcon
-            v-if="!multiple && isSelected(option)"
-            name="check"
-            :size="18"
-            class="zn-select__check"
-          />
-        </button>
+          <template #trailing>
+            <ZnIcon
+              v-if="!multiple && isSelected(option)"
+              name="check"
+              :size="18"
+              class="zn-select__check"
+            />
+          </template>
+        </ZnListItem>
 
         <p v-if="normalizedOptions.length === 0" class="zn-select__empty">Sin opciones</p>
-      </div>
+      </ZnList>
     </Teleport>
   </div>
 </template>
@@ -121,6 +122,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } fro
 import ZnFieldShell from './ZnFieldShell.vue'
 import ZnChip from '../controls/ZnChip.vue'
 import ZnIcon from '../media/ZnIcon.vue'
+import ZnList from '../containers/ZnList.vue'
+import ZnListItem from '../containers/ZnListItem.vue'
 
 const MENU_ITEM_HEIGHT = 48
 const MENU_PADDING = 8
@@ -186,7 +189,13 @@ const normalizedOptions = computed(() =>
       return {
         value: option.value,
         label: option.label ?? String(option.value),
-        disabled: Boolean(option.disabled)
+        disabled: Boolean(option.disabled),
+        // Anatomía opcional de la opción (misma que `ZnListItem`).
+        avatar: option.avatar || '',
+        icon: option.icon || '',
+        leadingText: option.leadingText || '',
+        supportingText: option.supportingText || '',
+        trailingText: option.trailingText || ''
       }
     }
     return { value: option, label: String(option), disabled: false }
@@ -304,7 +313,8 @@ function toggleMenu() {
 
 function onDocumentPointerDown(event) {
   const target = event.target
-  if (rootRef.value?.contains(target) || menuRef.value?.contains(target)) return
+  const menuEl = menuRef.value?.$el
+  if (rootRef.value?.contains(target) || menuEl?.contains(target)) return
   closeMenu()
 }
 
@@ -519,67 +529,39 @@ function onTriggerKeydown(event) {
   background-color: var(--md-outline);
 }
 
-.zn-select__option {
-  display: flex;
-  align-items: center;
+/* La opción es un `ZnListItem`: solo se ajusta la densidad del menú. */
+.zn-select__menu .zn-select__option {
   gap: 12px;
-  width: 100%;
   min-height: 48px;
-  margin: 0;
   padding: 8px 16px;
-  border: none;
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
   font-size: 0.9375rem;
   line-height: 20px;
-  text-align: left;
   cursor: pointer;
 }
 
-.zn-select__option--active {
+.zn-select__menu .zn-select__option:hover {
+  background-color: color-mix(in srgb, var(--md-on-surface-variant) 8%, transparent);
+}
+
+.zn-select__menu .zn-select__option--active {
   background-color: color-mix(in srgb, var(--md-on-surface-variant) 12%, transparent);
 }
 
-.zn-select__option--selected {
+.zn-select__menu .zn-select__option--selected {
   color: var(--md-primary);
+}
+
+.zn-select__option--selected :deep(.zn-list-item__label) {
   font-weight: 500;
 }
 
-.zn-select__option:disabled {
+.zn-select__option :deep(.zn-list-item__leading) {
   color: var(--md-on-surface-variant);
-  cursor: not-allowed;
-  opacity: 0.38;
-}
-
-.zn-select__option-label {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .zn-select__check {
   flex: 0 0 auto;
   color: var(--md-primary);
-}
-
-.zn-select__checkbox {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--md-outline);
-  border-radius: 2px;
-  color: var(--md-on-primary);
-}
-
-.zn-select__checkbox--checked {
-  border-color: var(--md-primary);
-  background-color: var(--md-primary);
 }
 
 .zn-select__empty {

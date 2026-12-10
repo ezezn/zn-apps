@@ -72,11 +72,28 @@ Its `size` scale adjusts the padding, icon, close target, action button height a
 
 - `label` is optional (add `aria-label`); `floatLabel` keeps it floating when empty.
 - `ZnEmailInput` validates on blur and emits `update:valid`/`validation`; `ZnPhoneInput` sanitizes input and validates digit count (`minDigits` 6, `maxDigits` 15); `ZnNumberInput` emits `Number | null` and validates `min`/`max` on blur.
-- `ZnSelect` supports `multiple` (MD3 chips), `maxVisibleItems`, teleports its menu (also inside dialogs) and is fully keyboard navigable. The label floats whenever the selected option has text, including options whose value is `null` (for example "None").
+- `ZnSelect` supports `multiple` (MD3 chips), `maxVisibleItems`, teleports its menu (also inside dialogs) and is fully keyboard navigable. The label floats whenever the selected option has text, including options whose value is `null` (for example "None"). Options may also carry `avatar`, `icon`, `leadingText`, `supportingText` and `trailingText`, which the menu renders with the `ZnList`/`ZnListItem` pattern.
+- **Lists** — `ZnList` (`tag`, `role`, `divided`, `condensed`) wraps `ZnListItem` rows: `label`, `supportingText`, `leadingText`, `avatar` (40px), `icon`, `trailingText`, `checkbox`/`checked`, `selected`, `disabled`, `clickable`, `lines`, `condensed`. Slots `#leading`, `#supporting`, `#trailing` and `#action` (its clicks never reach the row). Heights follow MD3: 56px one line, 72px two lines, 88px three lines; `condensed` on the list (or an item) tightens them to 40/56/72px with a 32px avatar.
+
+```vue
+<ZnList divided>
+  <ZnListItem
+    v-for="user in users"
+    :key="user.id"
+    :label="user.name"
+    :supporting-text="user.email"
+    :avatar="user.photo"
+  >
+    <template #action>
+      <ZnButton variant="text" icon-only @click="edit(user)">Edit</ZnButton>
+    </template>
+  </ZnListItem>
+</ZnList>
+```
 - `ZnRangeInput` offers continuous, discrete (`showTicks`), centered and double-handle variants.
 - Temporal ranges validate that the end is not before the start.
 
-**Media** — `ZnIcon` (`name` snake_case, `family` filled/outlined/round/sharp/two-tone, `size`, `label`), `ZnImage`.
+**Media** — `ZnIcon` (`name` snake_case, `family` filled/outlined/round/sharp/two-tone, `size`, `label`), `ZnImage`, `ZnAvatar` (`src` URL/base64, `alt`, `size` 40px, `shape` circular/rounded/square; `#fallback` slot when there is no image).
 
 **Dialogs** — mount `ZnDialogHost` once, then `const { alert, confirm, prompt } = useDialogs()`.
 
@@ -84,6 +101,41 @@ Its `size` scale adjusts the padding, icon, close target, action button height a
 
 - `useOnlineStatus()` → `{ isOnline }`.
 - `formatDate(date)` → readable date in Spanish.
+- Avatar helpers: `AVATAR_PRESETS` (`thumb` 48, `small` 96, `medium` 192, `large` 384, `pwa` 512), `downscaleImage(source, { size, type, quality })`, `downscaleImageUrl`, `downscaleImageFile` and `dataUrlBytes`.
+
+### Avatars
+
+`ZnAvatar` shows a small image already available as a URL or base64 data URL. Pick the Material You shape with `shape`: `circular` (default), `rounded` (rounded square) or `square`. Without an image it shows the `#fallback` slot, or a person icon.
+
+```vue
+<script setup>
+import { ZnAvatar } from '@zn-apps/ui-core'
+const user = { name: 'Ada', photo: 'data:image/webp;base64,…' }
+</script>
+
+<template>
+  <ZnAvatar :src="user.photo" :alt="user.name" :size="56" shape="rounded" />
+</template>
+```
+
+To store an avatar without keeping a huge photo, reduce it first. Both helpers accept an image URL or the `File` from an `<input type="file">` and return a square, centered data URL:
+
+```js
+import { downscaleImage, downscaleImageFile, AVATAR_PRESETS } from '@zn-apps/ui-core'
+
+// From a file picker
+const file = event.target.files[0]
+const { dataUrl, bytes } = await downscaleImageFile(file, { size: 'large' }) // 384px
+
+// From a URL (it must allow CORS)
+const { dataUrl: fromUrl } = await downscaleImage('https://example.com/photo.jpg', {
+  size: AVATAR_PRESETS.medium // 192px
+})
+
+await saveAvatar(user.id, dataUrl) // base64 ready for the database
+```
+
+Sizes are presets: `thumb` 48, `small` 96, `medium` 192 (default), `large` 384 and `pwa` 512 (the icon size a PWA needs). You can also pass a number of pixels. The helpers only shrink: a smaller image keeps its size. The output is WebP at quality 0.9 by default; pass `type: 'image/jpeg'` or `'image/png'` if you need another format.
 
 ## Icons
 

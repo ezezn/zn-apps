@@ -16,11 +16,11 @@ Location: `shared/ui-core/`. Published as `dist/ui-core.js` + `dist/ui-core.css`
 |---|---|
 | `layout/` | `ZnApp`, `ZnScreen`, `ZnScrollArea`, `ZnMasterSlaveLayout`, `screenNavigation.js` |
 | `navigation/` | `ZnTabs`, `ZnDrawer` |
-| `containers/` | `ZnBox`, `ZnRow`, `ZnSection`, `ZnCard` |
+| `containers/` | `ZnBox`, `ZnRow`, `ZnSection`, `ZnCard`, `ZnList`, `ZnListItem` |
 | `controls/` | `ZnButton`, `ZnChip`, `ZnSwitch` |
 | `input/` | `ZnSingleLineText`, `ZnMultilineText`, `ZnEmailInput`, `ZnPhoneInput`, `ZnNumberInput`, `ZnDateInput`, `ZnTimeInput`, `ZnDateTimeInput`, `ZnSelect`, `ZnRangeInput`, `ZnDateRangeInput`, `ZnTimeRangeInput`, `ZnDateTimeRangeInput`, `ZnColorInput`, plus `ZnFieldShell` (exported MD3 anatomy) and internal `ZnTemporalRange` |
 | `dialogs/` | `ZnDialog`, `ZnDialogHost` |
-| `media/` | `ZnIcon`, `ZnImage` |
+| `media/` | `ZnIcon`, `ZnImage`, `ZnAvatar` |
 
 ## Theme & tokens
 
@@ -75,6 +75,9 @@ Exports: `createColorScheme(seed, { mode })` → role map, `colorSchemeVars(seed
 - **ZnMasterSlaveLayout** — responsive master/detail. Props `viewKey` (bind `$route.fullPath`), `breakpoint` (768). Slots `#master`, default. Desktop: both panes side by side (navigation acts as an MD3 standard drawer); the master `ZnScreen` only overrides the header's horizontal padding variable, so its title shares the slave's baseline. Mobile drawer context uses the same variables (56px header). Mobile: one pane at a time and the navigation is an MD3 **modal drawer**; the initial state depends on the pattern — navigation-first (`viewKey` null, or a default slot that has not rendered yet because the router is still resolving) shows the master full screen, content-first (`viewKey` set **and** content already rendered, or after a route change) shows the page and leaves the master behind the hamburger. Honors `prefers-reduced-motion`.
 - **ZnDrawer** — MD3 navigation drawer. Props `modelValue`, `variant` (`modal` default | `standard`), `side` (`start` | `end`), `width` (360px), `label`, `closeButton` (true), `closeLabel`, `closeOnEscape`, `closeOnScrim`. Slots `#header`, default. `modal` adds a scrim, traps Tab focus, locks body scroll, closes on Escape/scrim and restores focus on close; `standard` is docked, without scrim or focus trap. Events `update:modelValue`, `open`, `close`.
 - **ZnSection** — grouped content, optional collapse + grid. Props `title`, `collapsible`, `expanded` (true), `columns` (0 → off, 1..10). Slot `default`; children can use `.zn-span-2`..`.zn-span-10`. Event `toggle(isOpen)`.
+- **ZnList** — MD3 list container. Props `tag` (`ul`), `role` (`list`), `divided` (false), `condensed` (false, inherited by its items through `provide('znListCondensed')`). Slot `default` with `ZnListItem`s. Use `tag="div"` + `role="listbox"` for menus (this is how `ZnSelect` renders its options).
+- **ZnListItem** — one list row. Props `label`, `supportingText` (second line), `leadingText` (short text, e.g. a date), `avatar` (URL/base64, 40px circular), `icon` (Material), `trailingText`, `checkbox` + `checked` (multi-select menus), `selected` (`secondary-container`), `disabled`, `clickable` (tabindex 0, Enter/Space, hover, `role="button"`), `tag` (`li`), `lines` (0 → auto: 1 or 2), `condensed` (undefined → inherits from `ZnList`, `false` disables it). Condensed rows: 40/56/72px and 32px avatar. Slots `#leading`, default (label), `#supporting`, `#trailing`, `#action` (never bubbles its click to the row). Heights: 56/72/88px.
+- `ZnSelect` options accept the same anatomy: `{ value, label, disabled, avatar, icon, leadingText, supportingText, trailingText }`. The menu renders each option with `ZnListItem`, so users/accounts can show an avatar next to their name.
 - **ZnTabs** — MD3 tabs. Props `tabs` (`{value,label,content?,icon?,badge?,disabled?}[]`), `modelValue`, `variant` (`primary`|`secondary`). Slot `#panel` (`{tab,index}`).
 
 ## Master-slave navigation contract
@@ -154,6 +157,7 @@ Notes:
 - `ZnNumberInput` wraps `ZnSingleLineText` (`type="number"`, `inputmode="decimal"`), keeps internal text for intermediate states (`1.`), and validates `min`/`max` on blur.
 - `ZnSelect` renders the menu in a `Teleport` with fixed positioning; inside a `<dialog>` it teleports into the dialog (a modal would cover a `<body>` menu) and closes with it. Keyboard: arrows, Home/End, Enter/Space, Escape.
 - `ZnSelect` floats its label when the selected option has a text label, including options with `value: null` (e.g. "None"); testing only `modelValue` would leave the label over the text.
+- `ZnSelect` options are rendered with `ZnList`/`ZnListItem`: a `div[role=option]` row (no native `disabled`, it exposes `aria-disabled` and the click is ignored) with the option `avatar`/`icon`/`leadingText` on the left, `label` + `supportingText` in the middle and `trailingText`/check on the right.
 - `ZnRangeInput` variants: continuous, discrete (`showTicks`, max 50 marks), centered, range; double values never cross.
 - Temporal ranges share `ZnTemporalRange`: cross limits (`max` start = end, `min` end = start) and an error when end < start.
 
@@ -175,6 +179,19 @@ const ok = await confirm('Restart the session?')
 const name = await prompt('Your name:', { required: true }) // string | null
 ```
 
+## Avatars
+
+`ZnAvatar` (`media/`): `src` (URL, asset path or base64 data URL), `alt` (decorative without it), `size` (40, number or CSS unit) and `shape` = `circular` (default, 50%) | `rounded` (28%, MD3 rounded square) | `square` (4px). The image is cropped centered square with `object-fit: cover`; if `src` is empty or fails to load it renders the `#fallback` slot (default: `person` icon scaled to ~55% of the side). It never fetches or resizes: pair it with the avatar helpers.
+
+Avatar helpers (`utils/avatar.js`, exported from the barrel):
+
+- `AVATAR_PRESETS` = `{ thumb: 48, small: 96, medium: 192, large: 384, pwa: 512 }`; `DEFAULT_AVATAR_PRESET = 'medium'`; `avatarSizeValue(preset | px)` resolves a side (min 1, unknown preset → default).
+- `downscaleImage(source, { size, type, quality })` accepts a URL/data URL or a `File`/`Blob` and returns `{ dataUrl, width, height, bytes, type }`. Center-crops to a square, caps the side at the target (never upscales), output `image/webp` at 0.9 by default.
+- `downscaleImageUrl` / `downscaleImageFile` are aliases of `downscaleImage` that name the expected input.
+- `dataUrlBytes(dataUrl)` estimates the stored base64 weight without decoding.
+
+These run only in a browser (canvas + `Image`); remote URLs must be CORS-enabled to be exported. Store the returned `dataUrl` in the DB/localStorage and pass it straight to `ZnAvatar`.
+
 ## Composables & helpers
 
 - `useOnlineStatus()` → `{ isOnline }`.
@@ -187,4 +204,4 @@ const name = await prompt('Your name:', { required: true }) // string | null
 npx vitest run --project ui-core
 ```
 
-Specs in `src/components/__tests__/` (plus `composables/__tests__`, `utils/__tests__`).
+Specs in `src/components/__tests__/` (plus `composables/__tests__`, `utils/__tests__`). `ZnAvatar.spec.js` and `utils/__tests__/avatar.spec.js` cover shapes/fallback and the presets/byte helpers.

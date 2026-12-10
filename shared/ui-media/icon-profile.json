@@ -1,0 +1,24 @@
+{
+  "scanned": [
+    "close",
+    "crop",
+    "image_not_supported",
+    "restart_alt",
+    "zoom_in",
+    "zoom_out"
+  ],
+  "manual": [
+    "check",
+    "circle",
+    "close",
+    "crop",
+    "crop_square",
+    "fullscreen",
+    "fullscreen_exit",
+    "image_not_supported",
+    "restart_alt",
+    "rounded_corner",
+    "zoom_in",
+    "zoom_out"
+  ]
+}

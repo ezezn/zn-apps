@@ -21,7 +21,7 @@ See [`testing.md`](./testing.md).
 
 | Command | Action |
 |---|---|
-| `npm run build:shared` | Builds `ui-core`, `settings-core`, `ui-about`, `pwa-integration`, `ui-data-*`, `ui-calendar`, `ui-data-charts`, `ui-data-dashlet`, `ui-swiper` |
+| `npm run build:shared` | Builds `ui-core`, `settings-core`, `ui-about`, `pwa-integration`, `ui-data-*`, `ui-calendar`, `ui-data-charts`, `ui-data-dashlet`, `ui-swiper`, `ui-media`, `ui-file` |
 | `npm run build:zound-box` | Builds `zound-box` → `zound-box/dist/` |
 | `npm run build:kitchensink` | Builds `kitchensink` → `kitchensink/dist/` |
 | `npm run build:daily-task-report` | Builds `daily-task-report` → `daily-task-report/dist/` |

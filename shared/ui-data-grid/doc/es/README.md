@@ -120,6 +120,19 @@ Cuando recibe `grid`, `ZnDataGrid` ignora `data`, `columns`, `filters` y `pageSi
 | `render` | Render propio de la celda: `row => contenido` o `(row, { column, rowIndex, value }) => contenido` |
 | `width` | Ancho opcional de la columna |
 
+Las columnas booleanas (`switch`, `checkbox`) muestran las etiquetas `trueText`/`falseText` de la grilla, así que se traducen como el resto de la interfaz:
+
+```vue
+<ZnDataGrid
+  :data="rows"
+  :columns="columns"
+  true-text="Activa"
+  false-text="Inactiva"
+/>
+```
+
+Las mismas etiquetas se aplican a la tabla y a la vista de tarjetas. Una columna `custom-render` puede seguir dibujando otra cosa (un chip, un icono…).
+
 Una columna propia también puede declarar `DataGridColumnTypes.CUSTOM_RENDER` (`'custom-render'`). El renderizador puede devolver un VNode, texto o número:
 
 ```vue
@@ -209,6 +222,7 @@ Eventos: `update:data(rows)` y `cell-change({ row, rowIndex, key, value })`. El 
 | `showFilters` / `showPagination` | `true` | Composición autónoma |
 | `editable` | `false` | Edición por celda en diálogo |
 | `cellSize` | `small` | Escala del texto de las celdas |
+| `trueText` / `falseText` | `'Yes'` / `'No'` | Etiquetas de las celdas booleanas (`switch`, `checkbox`), traducidas por la app |
 | `emptyText` / `noResultsText` | `'No data'` / `'No results match the filters'` | Mensajes de vacío |
 | `emptyIcon` | `inbox` | Icono de vacío |
 | `label` | `Data grid` | Nombre accesible de la tabla |

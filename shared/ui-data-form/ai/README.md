@@ -1,7 +1,7 @@
 # @zn-apps/ui-data-form — AI context
 
 `ZnDataForm`: sectioned, schema-driven form editing a JSON object, with draft/confirm or live binding.
-Consumes `ui-core` inputs and the `ui-data-core` contract; `richtext` fields render `ZnRichTextEditor` from `ui-data-richtext`.
+Consumes `ui-core` inputs and the `ui-data-core` contract; `richtext` fields render `ZnRichTextEditor` from `ui-data-richtext` and `file` fields render `ZnFileInput` from `ui-file`.
 
 ## Components
 
@@ -11,6 +11,7 @@ Consumes `ui-core` inputs and the `ui-data-core` contract; `richtext` fields ren
 | `ZnDataSection` | Section wrapper: `ZnSection` + icon/title |
 | `ZnDataField` | Renders the `ui-core` input for `field.type` (all `FieldTypes`) |
 | `ZnDataListInput` | Internal: `FieldTypes.LIST` as editable MD3 input chips (add with Enter/comma, remove with × or Backspace) |
+| `ZnDataFileInput` | Internal: `FieldTypes.FILE` over `ZnFileInput` (`accept`, `multiple`, `layout` list\|grid, `preview`, `downloadable`, `autoBase64`) |
 
 ## `ZnDataForm` props
 
@@ -39,7 +40,8 @@ Exposed methods: `save()`, `cancel()`, `reset()`, `clear()`, `value`.
 8. `multi-select` → `ZnSelect multiple` with chips; `list` → free scalar array with chips. Chips inherit `size`.
 9. `field.span` expands the field within the section grid (clamped to `section.layout`).
 10. `richtext` renders `ZnRichTextEditor`; the value stays a Markdown string.
-11. **Contract parity**: any new prop/state/type must also exist in `ZnDataViewField` and the `ZnDataEditorField` dialog.
+11. `file` renders `ZnFileInput`: one `{ url, mimeType, name, size? }` object, or an array with `field.multiple`. `field.accept`, `field.layout` (`list`/`grid`), `field.preview`, `field.downloadable` and `field.autoBase64` are forwarded; the component has its own box, so `variant`/`size` do not apply.
+12. **Contract parity**: any new prop/state/type must also exist in `ZnDataViewField` and the `ZnDataEditorField` dialog.
 
 ## Example
 

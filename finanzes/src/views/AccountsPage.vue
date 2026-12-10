@@ -13,7 +13,6 @@
       <!-- Common summary in a swiper: each currency starts with its balance. -->
       <ZnSwiper
         :per-view="2"
-        :arrows="false"
         indicator-variant="lines"
         :aria-label="t('accounts.summaryTitle')"
         :labels="swiperLabels"
@@ -36,8 +35,7 @@
       >
         <ZnSwiper
           :per-view="2"
-          :arrows="false"
-          indicator-variant="lines"
+            indicator-variant="lines"
           :aria-label="t('accounts.summaryTitle')"
           :labels="swiperLabels"
         >
@@ -75,10 +73,14 @@
 
             <span class="account-card__titles">
               <strong>{{ account.name }}</strong>
-              <span>
+              <span class="account-card__meta">
                 {{ t(accountTypeLabelKey(account.type)) }}
                 <template v-if="account.parentId">
                   · {{ t('accounts.childOf', { name: parentName(account) }) }}
+                </template>
+                <template v-if="ownerOf(account)">
+                  · <UserAvatar :user="ownerOf(account)" :size="16" class="account-card__owner" />
+                  {{ t('accounts.ownerInline', { name: ownerName(account) }) }}
                 </template>
               </span>
             </span>
@@ -99,8 +101,7 @@
             <!-- One swiper per account, with its own balance as the first slide. -->
             <ZnSwiper
               :per-view="2"
-              :arrows="false"
-              indicator-variant="lines"
+                    indicator-variant="lines"
               :aria-label="account.name"
               :labels="swiperLabels"
             >
@@ -164,17 +165,29 @@
               <p v-if="movements.length === 0" class="fin-empty">
                 {{ t('accounts.movementsEmpty') }}
               </p>
-              <ul v-else class="account-movements">
-                <li v-for="movement in movements" :key="movement.id" class="account-movements__item">
-                  <span class="account-movements__date">
-                    {{ formatDate(movement.date, i18n.global.locale.value) }}
-                  </span>
-                  <span class="account-movements__description">{{ movement.description }}</span>
-                  <span :class="['fin-amount', amountClass(movement)]">
-                    {{ movementText(movement) }}
-                  </span>
-                </li>
-              </ul>
+              <ZnList
+                v-else
+                class="account-movements"
+                condensed
+                divided
+                :aria-label="t('accounts.lastMovements')"
+              >
+                <ZnListItem
+                  v-for="movement in movements"
+                  :key="movement.id"
+                  :label="movement.description"
+                  :supporting-text="movementMeta(movement)"
+                >
+                  <template #leading>
+                    <UserAvatar :user="userOf(movement.registeredBy)" :size="32" />
+                  </template>
+                  <template #trailing>
+                    <span :class="['fin-amount', amountClass(movement)]">
+                      {{ movementText(movement) }}
+                    </span>
+                  </template>
+                </ZnListItem>
+              </ZnList>
 
               <div class="fin-actions">
                 <ZnButton variant="text" @click="viewAll(account)">
@@ -219,6 +232,8 @@ import {
   ZnCard,
   ZnChip,
   ZnIcon,
+  ZnList,
+  ZnListItem,
   ZnScreen,
   ZnSection,
   useDialogs
@@ -248,6 +263,7 @@ import {
 } from '../helpers/transactions.js'
 import AccountDialog from '../components/AccountDialog.vue'
 import EmptyState from '../components/EmptyState.vue'
+import UserAvatar from '../components/UserAvatar.vue'
 
 const t = (...args) => i18n.global.t(...args)
 const router = useRouter()
@@ -377,6 +393,26 @@ function parentName(account) {
   return accountsStore.accounts.find((entry) => entry.id === account.parentId)?.name || '—'
 }
 
+/** Owner of the account: the user shown with their avatar in the card. */
+function ownerOf(account) {
+  return usersStore.users.find((user) => user.id === Number(account?.ownerId)) || null
+}
+
+function ownerName(account) {
+  return ownerOf(account)?.name || '—'
+}
+
+function userOf(userId) {
+  return usersStore.users.find((user) => user.id === Number(userId)) || null
+}
+
+/** Supporting line of a movement: date plus the user who registered it. */
+function movementMeta(transaction) {
+  const date = formatDate(transaction.date, i18n.global.locale.value)
+  const author = userOf(transaction.registeredBy)?.name
+  return author ? `${date} · ${author}` : date
+}
+
 function amountClass(transaction) {
   if (transaction.type === TRANSACTION_TYPES.CREDIT) return 'fin-amount--credit'
   if (transaction.type === TRANSACTION_TYPES.DEBIT) return 'fin-amount--debit'
@@ -488,6 +524,12 @@ onMounted(() => {
   font-size: 0.8125rem;
 }
 
+/* Owner inline with the account type: the name always travels with the avatar. */
+.account-card__owner {
+  margin: 0 2px;
+  vertical-align: text-bottom;
+}
+
 .account-card__amounts {
   display: flex;
   flex-direction: column;
@@ -542,33 +584,9 @@ onMounted(() => {
   text-transform: uppercase;
 }
 
+/* Movements list: ZnList/ZnListItem pattern; the row shows who registered it. */
 .account-movements {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.account-movements__item {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--md-outline-variant, var(--md-outline));
-}
-
-.account-movements__date {
-  color: var(--md-on-surface-variant);
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-
-.account-movements__description {
-  min-width: 0;
-  margin-right: auto;
-  overflow-wrap: anywhere;
+  margin: 0 -16px;
 }
 
 @media (max-width: 600px) {

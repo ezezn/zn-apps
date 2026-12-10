@@ -37,8 +37,21 @@ export const routes = [
   { path: '/calendar/week', name: 'calendar-week', component: () => import('../views/calendar/WeekPage.vue') },
   { path: '/calendar/day', name: 'calendar-day', component: () => import('../views/calendar/DayPage.vue') },
   { path: '/swiper', name: 'swiper', component: () => import('../views/SwiperPage.vue') },
+  { path: '/files', name: 'files', component: () => import('../views/FilesPage.vue') },
+  {
+    path: '/media/viewer',
+    name: 'media-viewer',
+    component: () => import('../views/media/ImageViewerPage.vue')
+  },
+  {
+    path: '/media/cropper',
+    name: 'media-cropper',
+    component: () => import('../views/media/ImageCropperPage.vue')
+  },
   { path: '/dialogs', name: 'dialogs', component: () => import('../views/DialogsPage.vue') },
   { path: '/icons', name: 'icons', component: () => import('../views/IconsPage.vue') },
+  { path: '/avatar', name: 'avatar', component: () => import('../views/AvatarPage.vue') },
+  { path: '/lists', name: 'lists', component: () => import('../views/ListsPage.vue') },
   { path: '/layout', name: 'layout', component: () => import('../views/LayoutPage.vue') },
   { path: '/sections', name: 'sections', component: () => import('../views/SectionsPage.vue') },
   { path: '/screen', name: 'screen', component: () => import('../views/ScreenPage.vue') },

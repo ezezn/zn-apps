@@ -10,6 +10,8 @@ const props = defineProps({
   editable: { type: Boolean, default: false },
   editLabel: { type: String, default: 'Edit' },
   size: { type: String, default: 'small' },
+  trueText: { type: String, default: 'Yes' },
+  falseText: { type: String, default: 'No' },
   showLabel: { type: Boolean, default: false }
 })
 
@@ -50,6 +52,8 @@ function onKeydown(event) {
       :column="column"
       :row-index="rowIndex"
       :size="size"
+      :true-text="trueText"
+      :false-text="falseText"
       :show-label="showLabel"
     />
     <ZnIcon name="edit" :size="16" class="zn-data-grid-cell-trigger__icon" />
@@ -61,6 +65,8 @@ function onKeydown(event) {
       :column="column"
       :row-index="rowIndex"
       :size="size"
+      :true-text="trueText"
+      :false-text="falseText"
       :show-label="showLabel"
     />
   </div>

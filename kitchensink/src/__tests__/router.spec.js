@@ -32,6 +32,11 @@ import CalendarRangePage from '../views/calendar/RangePage.vue'
 import CalendarWeekPage from '../views/calendar/WeekPage.vue'
 import CalendarDayPage from '../views/calendar/DayPage.vue'
 import SwiperPage from '../views/SwiperPage.vue'
+import ListsPage from '../views/ListsPage.vue'
+import FilesPage from '../views/FilesPage.vue'
+import AvatarPage from '../views/AvatarPage.vue'
+import ImageViewerPage from '../views/media/ImageViewerPage.vue'
+import ImageCropperPage from '../views/media/ImageCropperPage.vue'
 
 function createTestRouter() {
   return createRouter({
@@ -69,6 +74,9 @@ describe('Kitchensink App & Router', () => {
     expect(wrapper.text()).toContain('Switches (ZnSwitch)')
     expect(wrapper.text()).toContain('Dialogs (ZnDialog)')
     expect(wrapper.text()).toContain('Icons (ZnIcon)')
+    expect(wrapper.text()).toContain('Avatars (ZnAvatar)')
+    expect(wrapper.text()).toContain('Files (ui-file)')
+    expect(wrapper.text()).toContain('Lists (ZnList)')
     expect(wrapper.text()).toContain('Layout (ZnBox / ZnRow)')
     expect(wrapper.text()).toContain('Sections (ZnSection)')
     expect(wrapper.text()).toContain('Screens (ZnScreen)')
@@ -216,9 +224,51 @@ describe('Kitchensink App & Router', () => {
     expect(wrapper.findComponent(SwiperPage).exists()).toBe(true)
     expect(wrapper.text()).toContain('Swiper básico con autoplay')
     expect(wrapper.text()).toContain('@zn-apps/ui-swiper')
-    expect(wrapper.text()).toContain('Flechas con margen y variantes')
+    expect(wrapper.text()).toContain('Ubicación y variantes de las flechas')
     expect(wrapper.findAll('.zn-swiper')).toHaveLength(5)
-    expect(wrapper.findAll('.zn-swiper--arrows-outside')).toHaveLength(1)
+    // `outside` es la ubicación por defecto de las flechas; `overlay` se activa
+    // desde los botones de la demo.
+    expect(wrapper.findAll('.zn-swiper--arrows-outside')).toHaveLength(5)
+    expect(wrapper.findAll('.zn-swiper--arrows-overlay')).toHaveLength(0)
+  })
+
+  it('navega a la vista de ZnAvatar al cambiar de ruta', async () => {
+    const { wrapper } = await mountAt('/avatar')
+
+    expect(wrapper.findComponent(AvatarPage).exists()).toBe(true)
+    expect(wrapper.find('.zn-avatar').exists()).toBe(true)
+  })
+
+  it('navega a la vista de ZnList al cambiar de ruta', async () => {
+    const { wrapper } = await mountAt('/lists')
+
+    expect(wrapper.findComponent(ListsPage).exists()).toBe(true)
+    expect(wrapper.find('.zn-list').exists()).toBe(true)
+  })
+
+  it('navega a la vista de ui-file al cambiar de ruta', async () => {
+    const { wrapper } = await mountAt('/files')
+
+    expect(wrapper.findComponent(FilesPage).exists()).toBe(true)
+    expect(wrapper.find('.zn-file-input').exists()).toBe(true)
+  })
+
+  it('navega a la demo del visor de imágenes', async () => {
+    const { wrapper } = await mountAt('/media/viewer')
+
+    expect(wrapper.findComponent(ImageViewerPage).exists()).toBe(true)
+    expect(wrapper.text()).toContain('Galería con índice inicial')
+    expect(wrapper.findAll('.zn-image-viewer').length).toBeGreaterThan(0)
+    expect(wrapper.text()).toContain('@zn-apps/ui-media')
+  })
+
+  it('navega a la demo del recorte de imágenes', async () => {
+    const { wrapper } = await mountAt('/media/cropper')
+
+    expect(wrapper.findComponent(ImageCropperPage).exists()).toBe(true)
+    expect(wrapper.text()).toContain('Recorte cuadrado con forma seleccionable')
+    expect(wrapper.find('.zn-image-cropper').exists()).toBe(true)
+    expect(wrapper.findAll('.zn-image-cropper__shape').length).toBe(3)
   })
 
   it('navega a la vista de Chips al cambiar de ruta', async () => {

@@ -78,6 +78,37 @@ describe('ZnDataGrid', () => {
     expect(wrapper.find('table').attributes('aria-label')).toBe('Data grid')
   })
 
+  it('translates boolean cells with true-text and false-text', () => {
+    const flagColumns = [
+      { key: 'name', label: 'Name', type: 'text' },
+      { key: 'active', label: 'Active', type: 'switch' }
+    ]
+    const flagRows = [
+      { name: 'Ada', active: true },
+      { name: 'Alan', active: false }
+    ]
+
+    const table = mount(ZnDataGrid, {
+      props: { data: flagRows, columns: flagColumns, trueText: 'Sí', falseText: 'No' }
+    })
+    const tableRows = table.findAll('.zn-data-grid__row')
+    expect(tableRows[0].text()).toContain('Sí')
+    expect(tableRows[1].text()).toContain('No')
+
+    const cards = mount(ZnDataGrid, {
+      props: {
+        data: flagRows,
+        columns: flagColumns,
+        view: 'card',
+        trueText: 'Sí',
+        falseText: 'No'
+      }
+    })
+    const cardTexts = cards.findAll('.zn-data-grid__card').map((card) => card.text())
+    expect(cardTexts[0]).toContain('Sí')
+    expect(cardTexts[1]).toContain('No')
+  })
+
   it('sorts from a sortable header and reports aria-sort', async () => {
     const wrapper = mount(ZnDataGrid, { props: { data: rows, columns } })
     const header = wrapper.findAll('th')[0]

@@ -55,7 +55,7 @@ const items = [
 | `perView` | `number` | `1` | Slides visible at once. `1` shows one slide per page; larger values turn it into a carousel. |
 | `gap` | `number` | `16` | Space in px between slides. |
 | `arrows` | `boolean` | `true` | Shows the left/right arrow buttons. An arrow pointing past an edge is hidden. |
-| `arrowPlacement` | `'overlay' \| 'outside'` | `'overlay'` | `overlay` floats the arrows on top of the slides; `outside` reserves a side margin so the arrows sit next to the content instead of covering it. |
+| `arrowPlacement` | `'outside' \| 'overlay'` | `'outside'` | `outside` reserves a side margin so the arrows sit next to the content instead of covering it; `overlay` removes that margin and floats the arrows on top of the slides. |
 | `arrowVariant` | `'filled' \| 'tonal' \| 'elevated' \| 'outlined' \| 'text'` | `'elevated'` | Visual variant of the arrow buttons, same set as `ZnButton`. |
 | `arrowScheme` | `'primary' \| 'success' \| 'warning' \| 'info' \| 'error' \| 'neutral' \| 'default'` | `'default'` | Color scheme used by the arrows only. |
 | `arrowColor` | `string` | `''` | Custom seed color for the arrows; wins over `arrowScheme`. |
@@ -71,10 +71,10 @@ const items = [
 
 ## Arrow placement and variants
 
-By default the arrows float over the slides (MD3 overlay style). Use `arrow-placement="outside"` when the slides must stay fully visible: the swiper then reserves the width of the arrow plus a small gap on each side, so no card is covered.
+By default the arrows sit outside the slides: the swiper reserves the width of the arrow plus a small gap on each side, so no card is covered. Use `arrow-placement="overlay"` when the arrows must float over the content and no margin is wanted.
 
 ```vue
-<ZnSwiper arrow-placement="outside" arrow-variant="tonal" arrow-scheme="primary" :per-view="2">
+<ZnSwiper arrow-placement="overlay" arrow-variant="tonal" arrow-scheme="primary" :per-view="2">
   <ZnCard v-for="card in cards" :key="card.title" :title="card.title" />
 </ZnSwiper>
 ```
@@ -119,4 +119,4 @@ const page = ref(0)
 
 ## Examples
 
-See the Kitchensink page `/swiper` for a single-card swiper with autoplay, a `perView` dashlet carousel with line indicators, a controls demo using the exposed methods, and an `arrow-placement="outside"` carousel where the arrow variant can be switched live.
+See the Kitchensink page `/swiper` for a single-card swiper with autoplay, a `perView` dashlet carousel with line indicators, a controls demo using the exposed methods, and a carousel that switches `arrow-placement` live (default outside margin vs `overlay` without margin).

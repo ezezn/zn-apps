@@ -47,7 +47,9 @@ const SHARED_LIBRARIES = [
   'ui-data-grid',
   'ui-data-richtext',
   'ui-calendar',
-  'ui-swiper'
+  'ui-swiper',
+  'ui-media',
+  'ui-file'
 ]
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))

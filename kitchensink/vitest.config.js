@@ -20,6 +20,8 @@ export default defineConfig({
     { find: '@zn-apps/ui-calendar', replacement: resolve(__dirname, '../shared/ui-calendar/src/index.js') },
       { find: '@zn-apps/ui-data-dashlet', replacement: resolve(__dirname, '../shared/ui-data-dashlet/src/index.js') },
       { find: '@zn-apps/ui-swiper', replacement: resolve(__dirname, '../shared/ui-swiper/src/index.js') },
+      { find: '@zn-apps/ui-media', replacement: resolve(__dirname, '../shared/ui-media/src/index.js') },
+      { find: '@zn-apps/ui-file', replacement: resolve(__dirname, '../shared/ui-file/src/index.js') },
     { find: '@zn-apps/ui-data-charts', replacement: resolve(__dirname, '../shared/ui-data-charts/src/index.js') },
     ],
   },

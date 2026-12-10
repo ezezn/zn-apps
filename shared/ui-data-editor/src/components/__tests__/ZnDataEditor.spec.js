@@ -126,6 +126,34 @@ describe('ZnDataEditor', () => {
     expect(wrapper.emitted('update:modelValue')[0][0]).toMatchObject({ qty: 7 })
   })
 
+  it('muestra y edita campos file con los componentes de ui-file', async () => {
+    const fileSchema = {
+      sections: [
+        { fields: [{ path: 'cv', type: 'file', label: 'CV', layout: 'grid', downloadable: true }] }
+      ]
+    }
+
+    const wrapper = mount(ZnDataEditor, {
+      props: {
+        schema: fileSchema,
+        modelValue: {
+          cv: { url: 'https://x/cv.pdf', mimeType: 'application/pdf', name: 'cv.pdf' }
+        }
+      }
+    })
+
+    expect(wrapper.find('.zn-file-list--grid.zn-field-file').exists()).toBe(true)
+    expect(wrapper.find('.zn-file-list__download').exists()).toBe(true)
+    expect(wrapper.text()).toContain('cv.pdf')
+
+    await wrapper.find('.zn-field-trigger').trigger('click')
+    await nextTick()
+    await nextTick()
+
+    expect(wrapper.find('dialog .zn-file-input').exists()).toBe(true)
+    expect(wrapper.find('dialog .zn-file-input__native').exists()).toBe(true)
+  })
+
   it('aplica variante y tamaño del editor al input del diálogo', async () => {
     const wrapper = mount(ZnDataEditor, {
       props: { schema, modelValue, variant: 'filled', size: 'large' }

@@ -2,6 +2,7 @@ import { FieldTypes } from '@zn-apps/ui-data-core'
 import { ACCOUNT_TYPES, accountTypeLabelKey } from '../helpers/accounts.js'
 import { CURRENCY_CODES } from '../helpers/currencies.js'
 import { userLabel } from '../helpers/users.js'
+import { userAvatarIcon, userAvatarSrc } from './avatars.js'
 
 export function accountFormSchema({
   t,
@@ -65,7 +66,16 @@ export function accountFormSchema({
             type: FieldTypes.SELECT,
             label: t('accounts.owner'),
             required: true,
-            options: users.map((user) => ({ value: user.id, label: userLabel(user) }))
+            // Cada opción muestra el avatar del usuario junto al nombre.
+            options: users.map((user) => {
+              const avatar = userAvatarSrc(user)
+              return {
+                value: user.id,
+                label: userLabel(user),
+                avatar,
+                icon: avatar ? '' : userAvatarIcon(user)
+              }
+            })
           },
           {
             path: 'parentId',

@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue'
-import { ZnButton, ZnChip, ZnIcon, ZnRow } from '@zn-apps/ui-core'
+import { ZnChip, ZnRow } from '@zn-apps/ui-core'
 import { ZnRichTextView } from '@zn-apps/ui-data-richtext'
+import { ZnFileList, normalizeFiles } from '@zn-apps/ui-file'
 import {
   FieldTypes,
   LabelPositions,
@@ -65,34 +66,19 @@ const isColor = computed(
   () => props.field.type === FieldTypes.COLOR && props.modelValue != null && props.modelValue !== ''
 )
 
-const fileData = computed(() => {
-  if (!isFile.value) return null
-  if (typeof props.modelValue === 'object') {
-    return {
-      name: props.modelValue.name || 'Archivo',
-      url: props.modelValue.url || props.modelValue.href || ''
-    }
+/** Archivos del campo, con la misma forma que usa `ZnFileList`. */
+const fileList = computed(() => {
+  if (typeof props.modelValue === 'string') {
+    return normalizeFiles({ name: props.modelValue, url: props.modelValue })
   }
-  return {
-    name: String(props.modelValue),
-    url: String(props.modelValue)
-  }
+  return normalizeFiles(props.modelValue)
 })
 
-function downloadFile() {
-  if (!fileData.value) return
-  const link = document.createElement('a')
-  link.href = fileData.value.url || '#'
-  link.download = fileData.value.name
-  link.target = '_blank'
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-}
+const fileLayout = computed(() => (props.field.layout === 'grid' ? 'grid' : 'list'))
 
-function viewFile() {
-  if (!fileData.value?.url) return
-  window.open(fileData.value.url, '_blank')
+function openFile(file) {
+  if (!file?.url) return
+  window.open(file.url, '_blank')
 }
 
 const formattedValue = computed(() =>
@@ -121,36 +107,15 @@ const formattedValue = computed(() =>
       :model-value="String(modelValue)"
       :size="fieldSize"
     />
-    <ZnRow
+    <ZnFileList
       v-else-if="isFile"
-      padding="0"
-      gap="8px"
-      align="center"
       class="zn-field-file"
-    >
-      <ZnIcon name="insert_drive_file" :size="20" class="zn-file-icon" />
-      <span class="zn-field-value zn-file-name" :title="fileData?.name">{{ fileData?.name }}</span>
-      <ZnButton
-        v-if="fileData?.url"
-        variant="text"
-        icon-only
-        aria-label="Ver archivo"
-        title="Ver archivo"
-        @click.stop="viewFile"
-      >
-        <ZnIcon name="visibility" :size="18" />
-      </ZnButton>
-      <ZnButton
-        v-if="fileData?.url"
-        variant="text"
-        icon-only
-        aria-label="Descargar archivo"
-        title="Descargar archivo"
-        @click.stop="downloadFile"
-      >
-        <ZnIcon name="download" :size="18" />
-      </ZnButton>
-    </ZnRow>
+      :files="fileList"
+      :layout="fileLayout"
+      :preview="field.preview !== false"
+      :downloadable="Boolean(field.downloadable)"
+      @click="openFile"
+    />
     <ZnRow
       v-else-if="isColor"
       padding="0"

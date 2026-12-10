@@ -55,7 +55,7 @@ const items = [
 | `perView` | `number` | `1` | Slides visibles a la vez. `1` muestra una slide por página; valores mayores lo convierten en carrusel. |
 | `gap` | `number` | `16` | Separación en px entre slides. |
 | `arrows` | `boolean` | `true` | Muestra las flechas laterales. La flecha que apuntaría fuera del rango se oculta. |
-| `arrowPlacement` | `'overlay' \| 'outside'` | `'overlay'` | `overlay` superpone las flechas sobre las slides; `outside` reserva un margen a los costados para que las flechas queden al lado del contenido y no lo tapen. |
+| `arrowPlacement` | `'outside' \| 'overlay'` | `'outside'` | `outside` reserva un margen a los costados para que las flechas queden al lado del contenido y no lo tapen; `overlay` elimina ese margen y superpone las flechas sobre las slides. |
 | `arrowVariant` | `'filled' \| 'tonal' \| 'elevated' \| 'outlined' \| 'text'` | `'elevated'` | Variante visual de las flechas, las mismas que ofrece `ZnButton`. |
 | `arrowScheme` | `'primary' \| 'success' \| 'warning' \| 'info' \| 'error' \| 'neutral' \| 'default'` | `'default'` | Esquema de color aplicado sólo a las flechas. |
 | `arrowColor` | `string` | `''` | Color semilla para las flechas; tiene prioridad sobre `arrowScheme`. |
@@ -71,10 +71,10 @@ const items = [
 
 ## Ubicación y variantes de las flechas
 
-Por defecto las flechas flotan sobre las slides (estilo overlay de MD3). Usá `arrow-placement="outside"` cuando el contenido deba verse completo: el swiper reserva el ancho de la flecha más una pequeña separación a cada lado, así ninguna card queda tapada.
+Por defecto las flechas quedan fuera de las slides: el swiper reserva el ancho de la flecha más una pequeña separación a cada lado, así ninguna card queda tapada. Usá `arrow-placement="overlay"` cuando las flechas deban flotar sobre el contenido y no se quiera ese margen.
 
 ```vue
-<ZnSwiper arrow-placement="outside" arrow-variant="tonal" arrow-scheme="primary" :per-view="2">
+<ZnSwiper arrow-placement="overlay" arrow-variant="tonal" arrow-scheme="primary" :per-view="2">
   <ZnCard v-for="card in cards" :key="card.title" :title="card.title" />
 </ZnSwiper>
 ```
@@ -119,4 +119,4 @@ const page = ref(0)
 
 ## Ejemplos
 
-Mirá la página `/swiper` del Kitchensink: un swiper de una card con autoplay, un carrusel de dashlets con `perView` e indicadores de línea, una demo de controles usando los métodos expuestos y un carrusel con `arrow-placement="outside"` donde se cambia la variante de las flechas en vivo.
+Mirá la página `/swiper` del Kitchensink: un swiper de una card con autoplay, un carrusel de dashlets con `perView` e indicadores de línea, una demo de controles usando los métodos expuestos y un carrusel donde se alterna `arrow-placement` en vivo (margen por defecto vs `overlay` sin margen).

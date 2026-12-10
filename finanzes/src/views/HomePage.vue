@@ -1,10 +1,18 @@
 <template>
   <ZnScreen :title="t('home.title')" :subtitle="headerSubtitle">
+    <template #actions>
+      <ZnButton variant="filled" @click="openCreate">
+        <template #icon>
+          <ZnIcon name="add" :size="18" />
+        </template>
+        {{ t('transactions.add') }}
+      </ZnButton>
+    </template>
+
     <div class="fin-page">
       <!-- Summary dashlets in a swiper: the balance is always the first slide. -->
       <ZnSwiper
         :per-view="2"
-        :arrows="false"
         indicator-variant="lines"
         :aria-label="t('home.summaryTitle')"
         :labels="swiperLabels"
@@ -26,8 +34,7 @@
         <template v-if="accountDashletEntries.length > 0">
           <ZnSwiper
             :per-view="2"
-            :arrows="false"
-            indicator-variant="lines"
+                indicator-variant="lines"
             :aria-label="t('home.accountBalancesTitle')"
             :labels="swiperLabels"
           >
@@ -55,17 +62,29 @@
 
       <!-- Section: latest transactions -->
       <ZnSection :title="t('home.latestTitle')" :columns="1">
-        <div v-if="transactionsStore.sorted.length > 0" class="fin-recent-list">
-          <div
+        <ZnList
+          v-if="transactionsStore.sorted.length > 0"
+          class="fin-recent-list"
+          condensed
+          divided
+          :aria-label="t('home.latestTitle')"
+        >
+          <ZnListItem
             v-for="transaction in transactionsStore.sorted.slice(0, 5)"
             :key="transaction.id"
-            class="fin-recent-item"
+            :label="transaction.description"
+            :supporting-text="movementMeta(transaction)"
           >
-            <span class="fin-recent-amount">{{ money(transaction.amount, transactionCurrency(transaction)) }}</span>
-            <span class="fin-recent-description">{{ transaction.description }}</span>
-            <span class="fin-recent-date">{{ formatDate(transaction.date, i18n.global.locale.value) }}</span>
-          </div>
-        </div>
+            <template #leading>
+              <UserAvatar :user="userOf(transaction.registeredBy)" :size="32" />
+            </template>
+            <template #trailing>
+              <span class="fin-amount">
+                {{ money(transaction.amount, transactionCurrency(transaction)) }}
+              </span>
+            </template>
+          </ZnListItem>
+        </ZnList>
         <EmptyState
           v-else
           icon="history"
@@ -141,7 +160,16 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ZnAlert, ZnButton, ZnChip, ZnIcon, ZnScreen, ZnSection } from '@zn-apps/ui-core'
+import {
+  ZnAlert,
+  ZnButton,
+  ZnChip,
+  ZnIcon,
+  ZnList,
+  ZnListItem,
+  ZnScreen,
+  ZnSection
+} from '@zn-apps/ui-core'
 import { ZnDashletCounter } from '@zn-apps/ui-data-dashlet'
 import { ZnSwiper } from '@zn-apps/ui-swiper'
 import { i18n } from '../i18n/index.js'
@@ -155,11 +183,12 @@ import { startOfMonthISO, todayISO, formatDate } from '../helpers/dates.js'
 import { isDueToday, isOverdue, lastPaidAt, monthScheduled, overdueScheduled } from '../helpers/scheduled.js'
 import { runBalanceTask } from '../workers/balanceClient.js'
 import EmptyState from '../components/EmptyState.vue'
+import UserAvatar from '../components/UserAvatar.vue'
 
 const t = (...args) => i18n.global.t(...args)
 const router = useRouter()
 const { money, currencyFor, defaultCurrency } = useMoney()
-const { accountsStore, transactionsStore, scheduledStore, loadAll } = useFinanceData()
+const { accountsStore, transactionsStore, scheduledStore, usersStore, loadAll } = useFinanceData()
 const totalBalanceLabel = useTotalBalanceLabel()
 const headerSubtitle = computed(() => `${t('home.subtitle')} · ${totalBalanceLabel.value}`)
 
@@ -289,6 +318,17 @@ const monthRows = computed(() =>
 )
 const overdue = computed(() => overdueScheduled(scheduledStore.scheduled))
 
+function userOf(userId) {
+  return usersStore.users.find((user) => user.id === Number(userId)) || null
+}
+
+/** Supporting line of a movement: date plus the user who registered it. */
+function movementMeta(transaction) {
+  const date = formatDate(transaction.date, i18n.global.locale.value)
+  const author = userOf(transaction.registeredBy)?.name
+  return author ? `${date} · ${author}` : date
+}
+
 function accountCurrencyOf(accountId) {
   return currencyFor(
     accountsStore.accounts.find((account) => Number(account.id) === Number(accountId))
@@ -322,7 +362,8 @@ function goAccounts() {
 }
 
 function openCreate() {
-  router.push('/transactions')
+  // Transactions abre el diálogo de alta con esta marca de la URL.
+  router.push({ path: '/transactions', query: { create: '1' } })
 }
 
 onMounted(() => {
@@ -331,14 +372,17 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.fin-recent-list,
+/* Latest movements: ZnList/ZnListItem, with the author's avatar as leading. */
+.fin-recent-list {
+  margin: 0 -16px;
+}
+
 .fin-scheduled-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.fin-recent-item,
 .fin-scheduled-list > * {
   display: flex;
   align-items: center;
@@ -348,14 +392,13 @@ onMounted(() => {
   background: var(--md-surface-container-low, var(--md-surface));
 }
 
-.fin-recent-amount,
+.fin-amount,
 .fin-scheduled-amount {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   font-weight: 500;
 }
 
-.fin-recent-description,
 .fin-scheduled-name {
   flex: 1;
   min-width: 0;
@@ -364,7 +407,6 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-.fin-recent-date,
 .fin-scheduled-due {
   color: var(--md-on-surface-variant);
   font-size: 0.8125rem;

@@ -1,0 +1,29 @@
+{
+  "name": "@zn-apps/ui-media",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/ui-media.js",
+  "module": "./dist/ui-media.js",
+  "exports": {
+    ".": {
+      "import": "./dist/ui-media.js"
+    },
+    "./dist/*": "./dist/*"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch"
+  },
+  "dependencies": {
+    "@zn-apps/ui-core": "*",
+    "@zn-apps/ui-swiper": "*"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.0",
+    "vite": "^6.0.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.0.0"
+  }
+}

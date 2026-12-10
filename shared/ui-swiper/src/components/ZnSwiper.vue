@@ -89,8 +89,8 @@ import { ZnButton, ZnIcon, isSchemeVariant, useSchemeStyle } from '@zn-apps/ui-c
  *  - perView: cuántas slides se ven a la vez (1 = una por slide, >1 = carrusel)
  *  - gap: separación en px entre slides
  *  - arrows: muestra/oculta los botones laterales (se ocultan en los extremos)
- *  - arrowPlacement: 'overlay' (flotan sobre el contenido) u 'outside'
- *    (reservan margen a los costados para no tapar las slides)
+ *  - arrowPlacement: 'outside' (por defecto: reservan margen a los costados
+ *    para no tapar las slides) u 'overlay' (flotan sobre el contenido)
  *  - arrowVariant / arrowScheme / arrowColor: variantes MD3 de los botones
  *  - indicators: muestra/oculta el indicador inferior
  *  - indicatorVariant: 'dots' | 'lines'
@@ -116,7 +116,7 @@ const props = defineProps({
   },
   arrowPlacement: {
     type: String,
-    default: 'overlay',
+    default: 'outside',
     validator: (value) => ['overlay', 'outside'].includes(value)
   },
   arrowVariant: {

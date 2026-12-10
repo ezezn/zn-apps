@@ -68,6 +68,9 @@ export const navGroups = [
         label: 'Recursos y utilidades',
         items: [
           { key: 'icons', label: 'Iconos (ZnIcon)', to: '/icons' },
+          { key: 'avatar', label: 'Avatares (ZnAvatar)', to: '/avatar' },
+          { key: 'files', label: 'Archivos (ui-file)', to: '/files' },
+          { key: 'lists', label: 'Listas (ZnList)', to: '/lists' },
           { key: 'legacy', label: 'Utilidades', to: '/legacy' }
         ]
       }
@@ -123,6 +126,21 @@ export const navGroups = [
         label: 'Swiper',
         items: [
           { key: 'swiper', label: 'Swiper de contenido (ZnSwiper)', to: '/swiper' }
+        ]
+      }
+    ]
+  },
+  {
+    key: 'ui-media',
+    label: '@zn-apps/ui-media',
+    icon: 'image',
+    sections: [
+      {
+        key: 'media',
+        label: 'Imágenes',
+        items: [
+          { key: 'media-viewer', label: 'Visor de imágenes (ZnImageViewer)', to: '/media/viewer' },
+          { key: 'media-cropper', label: 'Recorte de imágenes (ZnImageCropper)', to: '/media/cropper' }
         ]
       }
     ]

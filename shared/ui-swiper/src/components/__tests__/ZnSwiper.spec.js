@@ -49,17 +49,17 @@ describe('ZnSwiper', () => {
     expect(wrapper.findAll('.zn-swiper__indicator-bar')).toHaveLength(5)
   })
 
-  it('places the arrows over the content by default', async () => {
+  it('reserves side margins for the arrows by default', async () => {
     const wrapper = await mountSwiper({ perView: 2 })
-
-    expect(wrapper.classes()).toContain('zn-swiper--arrows-overlay')
-  })
-
-  it('reserves side margins when arrowPlacement is outside', async () => {
-    const wrapper = await mountSwiper({ perView: 2, arrowPlacement: 'outside' })
 
     expect(wrapper.classes()).toContain('zn-swiper--arrows-outside')
     expect(wrapper.find('.zn-swiper__arrow--next').exists()).toBe(true)
+  })
+
+  it('places the arrows over the content when arrowPlacement is overlay', async () => {
+    const wrapper = await mountSwiper({ perView: 2, arrowPlacement: 'overlay' })
+
+    expect(wrapper.classes()).toContain('zn-swiper--arrows-overlay')
   })
 
   it('applies the arrowVariant to the prev and next buttons', async () => {

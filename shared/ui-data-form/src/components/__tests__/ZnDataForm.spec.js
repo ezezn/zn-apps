@@ -1,6 +1,12 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { beforeAll, describe, expect, it } from 'vitest'
 import ZnDataForm from '../ZnDataForm.vue'
+
+beforeAll(() => {
+  if (typeof URL.createObjectURL !== 'function') {
+    URL.createObjectURL = () => 'blob:test'
+  }
+})
 
 const schema = {
   sections: [
@@ -181,6 +187,62 @@ describe('ZnDataForm', () => {
     const field = wrapper.findAll('.zn-field')[0]
     expect(field.classes()).toContain('zn-field--filled')
     expect(field.classes()).toContain('zn-field--large')
+  })
+
+  it('renderiza el tipo file con ZnFileInput y sus variantes', () => {
+    const fileSchema = {
+      sections: [
+        {
+          fields: [
+            {
+              path: 'cv',
+              type: 'file',
+              label: 'CV',
+              accept: '.pdf',
+              layout: 'grid',
+              downloadable: true
+            }
+          ]
+        }
+      ]
+    }
+
+    const wrapper = mount(ZnDataForm, {
+      props: {
+        schema: fileSchema,
+        modelValue: {
+          cv: { url: 'https://x/cv.pdf', mimeType: 'application/pdf', name: 'cv.pdf' }
+        },
+        showActions: false
+      }
+    })
+
+    expect(wrapper.find('.zn-file-input').exists()).toBe(true)
+    expect(wrapper.find('.zn-file-input__native').attributes('accept')).toBe('.pdf')
+    expect(wrapper.find('.zn-file-list--grid').exists()).toBe(true)
+    expect(wrapper.find('.zn-file-list__download').exists()).toBe(true)
+    expect(wrapper.text()).toContain('cv.pdf')
+  })
+
+  it('emite el archivo elegido en un campo file', async () => {
+    const fileSchema = {
+      sections: [{ fields: [{ path: 'cv', type: 'file', label: 'CV' }] }]
+    }
+
+    const wrapper = mount(ZnDataForm, {
+      props: { schema: fileSchema, modelValue: {}, live: true, showActions: false }
+    })
+
+    const input = wrapper.find('.zn-file-input__native')
+    const file = new File(['x'], 'cv.pdf', { type: 'application/pdf' })
+    Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+    await input.trigger('change')
+    await flushPromises()
+
+    expect(wrapper.emitted('update:modelValue').at(-1)[0].cv).toMatchObject({
+      name: 'cv.pdf',
+      mimeType: 'application/pdf'
+    })
   })
 
   it('cancel descarta el borrador y restaura el valor inicial', async () => {

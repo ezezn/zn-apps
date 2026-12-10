@@ -5,7 +5,7 @@
         <p class="fin-page__hint">{{ t('settings.usersHint') }}</p>
 
         <div v-if="activeUser" class="settings-active">
-          <ZnIcon :name="activeUser.avatar || 'person'" :size="28" />
+          <UserAvatar :user="activeUser" :size="40" />
           <span class="settings-active__identity">
             <strong>{{ activeUser.name }}</strong>
             <span>{{ activeUser.email }}</span>
@@ -16,33 +16,43 @@
           </ZnButton>
         </div>
 
-        <ul class="settings-users">
-          <li v-for="user in usersStore.sortedUsers" :key="user.id" class="settings-users__item">
-            <ZnIcon :name="user.avatar || 'person'" :size="22" />
-            <span class="settings-users__identity">
-              <strong>{{ user.name }}</strong>
-              <span>{{ user.email }}</span>
-            </span>
-            <ZnButton
-              variant="text"
-              icon-only
-              :aria-label="t('common.edit')"
-              :title="t('common.edit')"
-              @click="openEdit(user)"
-            >
-              <ZnIcon name="edit" :size="20" />
-            </ZnButton>
-            <ZnButton
-              variant="text"
-              icon-only
-              :aria-label="t('common.delete')"
-              :title="t('common.delete')"
-              @click="removeUser(user)"
-            >
-              <ZnIcon name="delete" :size="20" />
-            </ZnButton>
-          </li>
-        </ul>
+        <ZnList
+          class="settings-users"
+          condensed
+          divided
+          :aria-label="t('settings.usersSection')"
+        >
+          <ZnListItem
+            v-for="user in usersStore.sortedUsers"
+            :key="user.id"
+            :label="user.name"
+            :supporting-text="user.email"
+          >
+            <template #leading>
+              <UserAvatar :user="user" :size="36" />
+            </template>
+            <template #action>
+              <ZnButton
+                variant="text"
+                icon-only
+                :aria-label="t('common.edit')"
+                :title="t('common.edit')"
+                @click="openEdit(user)"
+              >
+                <ZnIcon name="edit" :size="20" />
+              </ZnButton>
+              <ZnButton
+                variant="text"
+                icon-only
+                :aria-label="t('common.delete')"
+                :title="t('common.delete')"
+                @click="removeUser(user)"
+              >
+                <ZnIcon name="delete" :size="20" />
+              </ZnButton>
+            </template>
+          </ZnListItem>
+        </ZnList>
 
         <ZnRow padding="0" gap="12px" wrap>
           <ZnButton variant="outlined" @click="openCreate">
@@ -148,6 +158,8 @@ import {
   ZnButton,
   ZnChip,
   ZnIcon,
+  ZnList,
+  ZnListItem,
   ZnRow,
   ZnScreen,
   ZnSection,
@@ -170,6 +182,7 @@ import { backupRepository } from '../db/backupRepository.js'
 import { backupCounts, backupFileName, parseBackup } from '../helpers/backup.js'
 import { downloadJson, readFileText } from '../helpers/download.js'
 import UserDialog from '../components/UserDialog.vue'
+import UserAvatar from '../components/UserAvatar.vue'
 
 const t = (...args) => i18n.global.t(...args)
 const { confirm } = useDialogs()
@@ -313,8 +326,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.settings-active,
-.settings-users__item {
+.settings-active {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -327,8 +339,7 @@ onMounted(() => {
   background: var(--md-surface-container-low, var(--md-surface));
 }
 
-.settings-active__identity,
-.settings-users__identity {
+.settings-active__identity {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -336,25 +347,15 @@ onMounted(() => {
   margin-right: auto;
 }
 
-.settings-active__identity span,
-.settings-users__identity span {
+.settings-active__identity span {
   color: var(--md-on-surface-variant);
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
 
+/* User list: ZnListItem with the avatar as leading and the actions on the right. */
 .settings-users {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.settings-users__item {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--md-outline-variant, var(--md-outline));
+  margin: 0 -16px;
 }
 
 .settings-backup__input {

@@ -1,7 +1,7 @@
 # @zn-apps/ui-data-view — AI context
 
 `ZnDataView`: read-only presentation of a JSON object described by the same schema as `ui-data-form`. Also the visual base of `ui-data-editor`.
-Consumes `ui-core` (`ZnSection`, `ZnChip`) and `ui-data-core` (`formatFieldValue`, `fieldSpan`).
+Consumes `ui-core` (`ZnSection`, `ZnChip`), `ui-data-core` (`formatFieldValue`, `fieldSpan`) and `ui-file` (`ZnFileList`) for `file` fields.
 
 ## Components
 
@@ -25,6 +25,8 @@ Consumes `ui-core` (`ZnSection`, `ZnChip`) and `ui-data-core` (`formatFieldValue
 
 Per-field: `labelPosition`, `size`, `span` (`zn-span-N`, clamped to `section.layout`). `field.description` renders under the value.
 
+`file` fields render `ZnFileList` with the field's variants: `field.layout` (`list` | `grid`), `field.preview` and `field.downloadable`; clicking a file opens its `url` and the download action (when enabled) saves a copy where the user chooses.
+
 ## Value formatting
 
 `formatFieldValue` from `ui-data-core` drives:
@@ -36,6 +38,7 @@ Per-field: `labelPosition`, `size`, `span` (`zn-span-N`, clamped to `section.lay
 | `richtext` | `ZnRichTextView` (Markdown → HTML5: headings, inline marks, lists, tables) |
 | `number` | numeric value as-is |
 | `range` (array) | `min – max` |
+| `file` | `ZnFileList`: name, size and extension (list) or card with preview (grid); optional download |
 | `switch` / `checkbox` / boolean | `trueText` / `falseText` |
 | object | serialized JSON |
 | empty | `emptyText` |

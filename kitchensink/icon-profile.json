@@ -2,8 +2,10 @@
   "scanned": [
     "bolt",
     "check",
+    "chevron_right",
     "close",
     "dark_mode",
+    "edit",
     "event",
     "favorite",
     "home",
@@ -14,11 +16,13 @@
     "music_note",
     "palette",
     "pause",
+    "person",
     "play_arrow",
     "search",
     "sell",
     "settings",
-    "skip_next"
+    "skip_next",
+    "upload"
   ],
   "manual": [
     "10k",

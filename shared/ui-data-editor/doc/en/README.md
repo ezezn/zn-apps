@@ -53,7 +53,7 @@ Methods: `save()`, `cancel()`, `reset()`, `clear()`, and `value`.
 3. Arrays appear as chips and are edited in the dialog (`multi-select` with a multiple select, `list` with an editable chip list).
 4. Rich text shows the rendered Markdown and edits it in the rich text editor; the stored value is Markdown.
 5. `field.span` applies to the trigger in the section grid.
-6. Every field capability must work both in the trigger (view) and in the dialog (form).
+6. Every field capability must work both in the trigger (view) and in the dialog (form). `file` fields follow the field's `layout`/`downloadable` in the trigger and use the file selector in the dialog.
 
 ## Demo and tests
 

@@ -24,7 +24,7 @@ Location: `finanzes/`, base `/zn-apps/finanzes/`.
 
 | Path | Name | View |
 |---|---|---|
-| `/` | `home` | `HomePage.vue` — dashlets, account balances, latest movements, this month's pending/paid payments |
+| `/` | `home` | `HomePage.vue` — dashlets, account balances, latest movements, this month's pending/paid payments; the header action opens the transaction form (`/transactions?create=1`) |
 | `/transactions` | `transactions` | `TransactionsPage.vue` — dashlets, 30-day area chart, grid, create/debit/credit actions |
 | `/accounts` | `accounts` | `AccountsPage.vue` — available/reserved totals, Home-style account summary, accordion of accounts with family balance, area chart and last movements |
 | `/scheduled` | `scheduled` | `ScheduledPage.vue` — this month section plus upcoming series, expandable cards, payment history, bar chart, Pay |
@@ -49,7 +49,7 @@ interface User {
   id: number
   name: string
   email: string
-  avatar: string              // Material icon
+  avatar: string              // included SVG data URL, or a legacy Material icon name
   passwordHash?: string       // PBKDF2-SHA256 hex; absent → no password
   passwordSalt?: string       // 16-byte random salt, hex
   passwordIterations?: number
@@ -116,7 +116,8 @@ interface ScheduledPayment {
 8. Passwords are hashed with PBKDF2-SHA256 (`helpers/passwords.js`); the clear value never reaches IndexedDB and the dialog submits it for the repository to hash. `useActiveUser` verifies asynchronously and keeps the unlocked user in module memory, so a reload asks for the password again. The gate runs only in production builds; in dev (`PASSWORD_GATE_ENABLED === false`) imported profiles open without a password. It is a profile gate, not at-rest encryption: the UI and docs say so.
 9. All users share the same accounts and transactions; the active user is not a data filter, only the author (`registeredBy`) and default owner.
 10. A full backup is `{ app: 'finanzes', version, exportedAt, users, accounts, transactions, balances, scheduledTransactions }`. Restore validates the file (`helpers/backup.js`) and replaces every collection with original ids inside one transaction; the active user is cleared afterwards so the gate runs with the restored passwords.
-11. Summary dashlets are grouped in `ZnSwiper` (`per-view: 2`, no arrows, line indicators): Home has one common summary and Accounts one common summary plus one per account card. **The first slide is always the balance** (total on the common summary, own balance on an account), then available, reserves, income, expenses and account count, one set per currency in use. `swiperLabels` translates the built-in `previous`/`next`/`slide` labels.
+11. Avatars: `user.avatar` holds either one of the six included SVG **data URLs** from `src/data/avatars.js` (`AVATAR_OPTIONS`: cat, fox, panda, frog, owl, robot) or a legacy Material icon name. `components/UserAvatar.vue` wraps `ZnAvatar` and picks image vs icon with `userAvatarSrc()` / `userAvatarIcon()`; use it in the nav, the gate, the settings list and the `TransactionGrid` **registeredBy** column (custom cell: 24px avatar + name; rows carry `registeredById` so the filter matches the id, not the label), the account card owner (`accounts.ownerInline` → "of {name}", 16px avatar on the same line as the account type) and the movement rows. Last movements (Home and each account card) and the settings user list are `ZnList` + `ZnListItem` (`condensed` + `divided`, so rows keep the previous compact height and separators); the middle line carries date · author. `ZnSelect` user options (`account-schema` owner, `TransactionGrid` filter) pass `avatar`/`icon` so the menu shows the same image. `UserDialog` shows a radio-style picker (`users.avatars.*` labels) and always writes the chosen value, so the field is no longer a free-text form field. **Upload image** reads a file from disk (`FileReader`), opens a second `ZnDialog` with `ZnImageCropper` (`@zn-apps/ui-media`, `shape="circle"`, `aspect=1`, `output-width=256`, `:show-actions="false"`, labels from `users.crop*`) and, on **Use this crop**, writes the returned PNG data URL into the same `avatar` slot; closing the user dialog also closes the crop dialog. The avatar stays a local data URL, so it keeps working offline and with backups.
+12. Summary dashlets are grouped in `ZnSwiper` (`per-view: 2`, arrows outside the content with the library's default margin, line indicators): Home has one common summary and Accounts one common summary plus one per account card. **The first slide is always the balance** (total on the common summary, own balance on an account), then available, reserves, income, expenses and account count, one set per currency in use. `swiperLabels` translates the built-in `previous`/`next`/`slide` labels.
 
 ## Worker protocol
 
@@ -137,6 +138,7 @@ While there are no accounts, account selects in the transaction, scheduled and p
 
 - `lockedAccountId` / `lockedType`: applies the context, hides the filter **and** the redundant column, and disables the form field.
 - `initialAccountId`: visible account filter, preselected (Accounts → "View all" sends `/transactions?account=<id>`).
+- `create=1` query: Home's **New transaction** button and the empty states send `/transactions?create=1`; the page opens the create dialog once and strips the flag with `router.replace` so going back does not reopen it.
 - Single-account context (`lockedAccountId` or an account selected in the filter) appends a read-only **Balance** column showing the account balance after each movement, computed by `transactionBalances()` from every transaction of that account (chronological by date and id), not from the filtered/paginated rows.
 - Same component everywhere: Home, Transactions and an account's last movements.
 
@@ -150,7 +152,8 @@ While there are no accounts, account selects in the transaction, scheduled and p
 | `src/workers/{balance.worker,balanceClient}.js` | background recalculation and aggregation |
 | `src/stores/{users,accounts,transactions,scheduled}.js` | Pinia state; transactions store refreshes balances after every mutation |
 | `src/composables/{useActiveUser,useFinanceData,useMoney,useTotalBalanceLabel,useAppLocale,useAppTheme}.js` | session, loading, formatting (`money(value, currency?)`, display mode), header balance and preferences |
-| `src/components/{TransactionGrid,TransactionDialog,AccountDialog,ScheduledDialog,PaymentDialog,UserDialog,UserGate,EmptyState}.vue` | reusable UI |
+| `src/components/{TransactionGrid,TransactionDialog,AccountDialog,ScheduledDialog,PaymentDialog,UserDialog,UserGate,EmptyState,UserAvatar}.vue` | reusable UI; `UserDialog` composes `ZnImageCropper` from `ui-media` for uploaded avatars |
+| `src/data/avatars.js` | six included SVG avatars (`AVATAR_OPTIONS`) plus `isAvatarImage` / `userAvatarSrc` / `userAvatarIcon` |
 | `src/data/*-schema.js` | `ZnDataForm` schemas for the dialogs |
 
 ## Icons

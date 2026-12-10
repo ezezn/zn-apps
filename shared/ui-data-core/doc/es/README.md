@@ -21,7 +21,9 @@ El contrato compartido de la familia `ui-data-*`: forma del esquema, utilidades 
       hidden: false, disabled: false, readonly: false, error: '', default: '',
       options: [{ value: 'a', label: 'A' }], // select / multi-select
       min: 0, max: 100, step: 1,             // number / range / date / time
-      rows: 4, maxlength: 500                // textarea
+      rows: 4, maxlength: 500,               // textarea
+      accept: 'image/*,.pdf', multiple: false, layout: 'grid', // file
+      preview: true, downloadable: false, autoBase64: true     // file
     }]
   }]
 }
@@ -29,7 +31,13 @@ El contrato compartido de la familia `ui-data-*`: forma del esquema, utilidades 
 
 ## Tipos de campo
 
-`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (array libre de escalares), `richtext` (Markdown), `switch`, `checkbox`, `range`, `color` (`#RRGGBB`, editado con `ZnColorInput` y mostrado como muestra más su valor hex).
+`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (array libre de escalares), `richtext` (Markdown), `switch`, `checkbox`, `range`, `color` (`#RRGGBB`, editado con `ZnColorInput` y mostrado como muestra más su valor hex), `file` (un archivo o un array; ver abajo).
+
+Los campos `file` se editan con los componentes de `@zn-apps/ui-file` y usan las
+claves opcionales `accept` (filtro nativo), `multiple` (valor array), `layout`
+(`list` o `grid`), `preview` (miniaturas de imágenes), `downloadable` (descarga
+una copia donde el usuario elija) y `autoBase64` (las imágenes pasan a data URL
+para poder persistirlas).
 
 Cada uno tiene implementación en formulario (`ZnDataField`), vista (`ZnDataViewField`) y diálogo del editor. Agregar un tipo significa implementar los tres.
 

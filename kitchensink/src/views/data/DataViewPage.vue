@@ -11,6 +11,14 @@
         y <strong>Notas</strong> usan <code>span: 2</code> y por eso ocupan todo el
         ancho; <strong>Notas</strong> se presenta como HTML5 enriquecido.
       </p>
+      <p class="section-desc">
+        La sección <strong>Archivos</strong> muestra el tipo <code>file</code> con
+        <code>ZnFileList</code>: <strong>Foto de perfil</strong> usa
+        <code>layout: 'list'</code> y <strong>Adjuntos</strong> usa
+        <code>layout: 'grid'</code> con <code>downloadable: true</code>. Al hacer
+        click en un archivo se abre su <code>url</code>; el icono de descarga pide
+        dónde guardar una copia con el nombre almacenado del archivo.
+      </p>
 
       <ZnRow class="view-toolbar" padding="0" gap="16px" wrap>
         <ZnSwitch
@@ -49,14 +57,26 @@
       />
     </ZnSection>
 
-    <ZnSection title="3. Valor de origen" collapsible :expanded="false" :columns="1">
+    <ZnSection title="3. Campo de archivo en grilla" collapsible :columns="1">
+      <p class="section-desc">
+        Las variantes de <code>file</code> se controlan desde el esquema:
+        <code>layout</code> (<code>list</code> | <code>grid</code>),
+        <code>preview</code> y <code>downloadable</code>. La descarga es opcional:
+        sin <code>downloadable</code> la tarjeta sólo muestra el archivo y su
+        preview.
+      </p>
+
+      <ZnDataView :model-value="fileValue" :schema="fileSchema" />
+    </ZnSection>
+
+    <ZnSection title="4. Valor de origen" collapsible :expanded="false" :columns="1">
       <ZnBox variant="outlined">
         <span class="showcase-label">Objeto presentado</span>
         <pre class="json-dump">{{ dataJson }}</pre>
       </ZnBox>
     </ZnSection>
 
-    <ZnSection title="4. Esquema (schema)" collapsible :expanded="false" :columns="1">
+    <ZnSection title="5. Esquema (schema)" collapsible :expanded="false" :columns="1">
       <p class="section-desc">
         Este es el JSON que recibe la vista. El mismo objeto alimenta el formulario
         y el editor de las otras demos.
@@ -110,6 +130,37 @@ const multiSchema = {
 const multiValue = {
   tags: ['design', 'code'],
   keywords: ['Material 3', 'chips', 'density']
+}
+
+const fileSchema = {
+  sections: [
+    {
+      title: 'Documentos',
+      layout: 2,
+      fields: [
+        {
+          path: 'photos',
+          type: 'file',
+          label: 'Galería (grilla, sin descarga)',
+          layout: 'grid',
+          span: 2
+        },
+        {
+          path: 'files',
+          type: 'file',
+          label: 'Documentos (grilla, con descarga)',
+          layout: 'grid',
+          downloadable: true,
+          span: 2
+        }
+      ]
+    }
+  ]
+}
+
+const fileValue = {
+  photos: [dataDemoValue.assets.avatar, dataDemoValue.assets.attachments[1]],
+  files: dataDemoValue.assets.attachments
 }
 
 const schemaJson = computed(() => JSON.stringify(dataDemoSchema, null, 2))

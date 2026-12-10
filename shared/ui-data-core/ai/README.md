@@ -30,6 +30,8 @@ Form, view and editor consume the same `schema` and the same JSON `value`, so an
       options: [{ value: 'a', label: 'A' }],  // select / multi-select
       min: 0, max: 100, step: 1,              // number / range / date / time
       rows: 4, maxlength: 500,                // textarea
+      accept: 'image/*,.pdf', multiple: false, layout: 'grid', // file
+      preview: true, downloadable: false, autoBase64: true,   // file
       labelPosition: 'inline'                 // presentation override
     }]
   }]
@@ -58,7 +60,7 @@ Form, view and editor consume the same `schema` and the same JSON `value`, so an
 | `CHECKBOX` | `checkbox` | `ZnSwitch` | `trueText`/`falseText` |
 | `RANGE` | `range` | `ZnRangeInput` | `min – max` |
 | `COLOR` | `color` | `ZnColorInput` (hex `#RRGGBB`) | swatch + hex |
-| `FILE` | `file` | `ZnDataFileInput` (internal) | file name + view/download actions |
+| `FILE` | `file` | `ZnDataFileInput` → `ZnFileInput` (`accept`, `multiple`, `layout` list\|grid, `preview`, `downloadable`, `autoBase64`) | `ZnFileList` list\|grid; click opens the file, `downloadable` saves a copy |
 
 Adding a value here requires implementations in `ZnDataField`, `ZnDataViewField` and the `ZnDataEditorField` dialog, plus tests in the three libraries.
 

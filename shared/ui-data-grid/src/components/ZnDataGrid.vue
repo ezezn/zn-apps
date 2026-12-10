@@ -45,6 +45,10 @@ const props = defineProps({
   /** Opens a dialog over any non-custom column when a cell is activated. */
   editable: { type: Boolean, default: false },
 
+  /* Boolean cells (`switch`, `checkbox`): translated by the app. */
+  trueText: { type: String, default: 'Yes' },
+  falseText: { type: String, default: 'No' },
+
   emptyText: { type: String, default: 'No data' },
   noResultsText: { type: String, default: 'No results match the filters' },
   emptyIcon: { type: String, default: 'inbox' },
@@ -317,6 +321,8 @@ function saveEdit() {
                 :editable="canEdit(column)"
                 :edit-label="editLabel"
                 :size="cellSize"
+                :true-text="trueText"
+                :false-text="falseText"
                 @edit="startEdit"
               />
             </td>
@@ -344,6 +350,8 @@ function saveEdit() {
             :editable="canEdit(titleColumn)"
             :edit-label="editLabel"
             :size="cellSize"
+            :true-text="trueText"
+            :false-text="falseText"
             @edit="startEdit"
           />
         </header>
@@ -361,6 +369,8 @@ function saveEdit() {
               :editable="canEdit(column)"
               :edit-label="editLabel"
               :size="cellSize"
+              :true-text="trueText"
+              :false-text="falseText"
               show-label
               @edit="startEdit"
             />
@@ -377,6 +387,8 @@ function saveEdit() {
             :editable="canEdit(column)"
             :edit-label="editLabel"
             :size="cellSize"
+            :true-text="trueText"
+            :false-text="falseText"
             @edit="startEdit"
           />
         </footer>

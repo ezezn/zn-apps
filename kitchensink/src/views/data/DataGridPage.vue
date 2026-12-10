@@ -112,7 +112,110 @@
       </ZnCard>
     </ZnSection>
 
-    <ZnSection title="5. Columnas y filtros (JSON)" collapsible :expanded="false" :columns="1">
+    <ZnSection title="5. Celdas según el tipo de campo" collapsible :columns="1">
+      <p class="section-desc">
+        Cada celda de una columna sin <code>render</code> se dibuja con
+        <code>ZnDataViewField</code>, igual que en <code>/data/view</code>: el
+        <code>type</code> de la columna decide el formato. Así, un
+        <code>multi-select</code> o una <code>list</code> se ven como chips, un
+        <code>color</code> como muestra + hexadecimal, un
+        <code>richtext</code> como Markdown formateado, un <code>select</code>
+        con la etiqueta de la opción, una columna <code>switch</code> como texto
+        traducido y una columna <code>file</code> con la lista de archivos. En la
+        tabla el encabezado ya identifica la columna, por eso la celda oculta la
+        etiqueta y la descripción del campo.
+      </p>
+
+      <ZnDataGrid
+        :data="fieldRows"
+        :columns="fieldColumns"
+        :show-filters="false"
+        :show-pagination="false"
+        label="Equipo de ejemplo"
+        empty-text="No hay personas"
+        true-text="Activa"
+        false-text="Inactiva"
+      />
+
+      <ZnBox variant="outlined" class="grid-output">
+        <span class="showcase-label">Cómo se presentan los tipos</span>
+        <ul class="type-list">
+          <li>
+            <code>text</code>, <code>email</code>, <code>phone</code>,
+            <code>number</code>, <code>date</code>, <code>time</code>,
+            <code>datetime</code> y <code>select</code> usan
+            <code>formatFieldValue</code> (<code>—</code> si están vacíos).
+          </li>
+          <li>
+            <code>multi-select</code> y <code>list</code> se muestran como chips
+            MD3, con la etiqueta de cada opción.
+          </li>
+          <li>
+            <code>color</code> muestra una muestra de color y su hexadecimal;
+            <code>richtext</code> monta <code>ZnRichTextView</code>.
+          </li>
+          <li>
+            <code>file</code> monta <code>ZnFileList</code>: con
+            <code>preview</code> se ve la miniatura de las imágenes, con
+            <code>layout: 'grid'</code> la celda usa grilla y con
+            <code>downloadable</code> se descarga una copia. La columna
+            <em>Archivo</em> usa el layout de lista.
+          </li>
+          <li>
+            <code>switch</code> y <code>checkbox</code> usan las etiquetas
+            <code>true-text</code> y <code>false-text</code> de la grilla
+            (<code>Yes</code>/<code>No</code> por defecto); aquí son
+            <em>Activa</em>/<em>Inactiva</em>, como muestra la columna
+            <em>Estado</em>.
+          </li>
+          <li>
+            Cualquier tipo se puede reemplazar con <code>render(row, context)</code>;
+            la columna deja de ser editable y el valor se relee en cada render.
+          </li>
+        </ul>
+      </ZnBox>
+    </ZnSection>
+
+    <ZnSection title="6. Campo de archivo en la grilla" collapsible :columns="1">
+      <p class="section-desc">
+        Una columna <code>type: 'file'</code> se presenta con
+        <code>ZnFileList</code>. Con la clave <code>layout</code> la celda usa
+        lista o grilla, <code>preview</code> muestra la miniatura de las imágenes
+        y <code>downloadable</code> agrega la descarga de una copia. Al pulsar el
+        archivo se abre en otra pestaña, así que esta demo no es editable: en una
+        grilla <code>editable</code> la celda abriría el diálogo con
+        <code>ZnDataFileInput</code>.
+      </p>
+
+      <ZnDataGrid
+        :data="fileRows"
+        :columns="fileColumns"
+        :show-filters="false"
+        :show-pagination="false"
+        label="Documentos de ejemplo"
+        empty-text="No hay documentos"
+      />
+    </ZnSection>
+
+    <ZnSection title="7. Vista de tarjetas con etiquetas" collapsible :columns="1">
+      <p class="section-desc">
+        Con <code>view="card"</code> (o al estrecharse por debajo de
+        <code>card-breakpoint</code>) cada columna pasa a ser un campo con su
+        etiqueta encima y el mismo renderizado por tipo. La primera columna actúa
+        como título de la tarjeta.
+      </p>
+
+      <ZnDataGrid
+        :data="fieldRows.slice(0, 2)"
+        :columns="fieldColumns.slice(0, 6)"
+        view="card"
+        :show-filters="false"
+        :show-pagination="false"
+        label="Equipo en tarjetas"
+      />
+    </ZnSection>
+
+    <ZnSection title="8. Columnas y filtros (JSON)" collapsible :expanded="false" :columns="1">
       <p class="section-desc">
         <code>filter.match(query, row)</code> permite un filtro propio; las
         columnas <code>custom-render</code> exponen
@@ -213,6 +316,136 @@ function updateShared(rows) {
 const sharedJson = computed(() => JSON.stringify(sharedRows.value, null, 2))
 const columnsJson = computed(() => JSON.stringify(columns, null, 2))
 const filtersJson = computed(() => JSON.stringify(filters, null, 2))
+
+/* --------------------------------------------------------------------------
+   Celdas según el tipo de campo
+   -------------------------------------------------------------------------- */
+/** Miniatura de ejemplo (SVG) para las celdas de archivo, sin red. */
+const DEMO_IMAGE =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#6750a4"/><circle cx="48" cy="48" r="24" fill="#e8def8"/></svg>'
+  )
+
+/** PDF mínimo de ejemplo para demostrar la descarga de una copia. */
+const DEMO_PDF =
+  'data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMjAwIDEwMF0+PmVuZG9iagp0cmFpbGVyPDwvUm9vdCAxIDAgUj4+CiUlRU9GCg=='
+
+const pdfFile = {
+  url: DEMO_PDF,
+  mimeType: 'application/pdf',
+  name: 'informe.pdf',
+  size: 34816
+}
+
+const imageFile = {
+  url: DEMO_IMAGE,
+  mimeType: 'image/svg+xml',
+  name: 'portada.svg',
+  size: 512
+}
+
+const roleOptions = [
+  { value: 'admin', label: 'Administración' },
+  { value: 'editor', label: 'Edición' },
+  { value: 'viewer', label: 'Sólo lectura' }
+]
+
+const tagOptions = [
+  { value: 'design', label: 'Diseño' },
+  { value: 'code', label: 'Código' },
+  { value: 'research', label: 'Investigación' }
+]
+
+const fieldRows = [
+  {
+    name: 'Ada Lovelace',
+    email: 'ada@example.com',
+    role: 'admin',
+    score: 98,
+    joined: '2026-01-15',
+    tags: ['design', 'code'],
+    keywords: ['MD3', 'chips', 'tokens'],
+    brand: '#6750a4',
+    bio: '**Primera** programadora, con *notas* en Markdown.',
+    active: true,
+    resume: pdfFile
+  },
+  {
+    name: 'Grace Hopper',
+    email: 'grace@example.com',
+    role: 'editor',
+    score: 94,
+    joined: '2026-02-03',
+    tags: ['code', 'research'],
+    keywords: ['compiladores'],
+    brand: '#006a6a',
+    bio: 'Inventó el **compilador** y ~~nada más~~ mucho más.',
+    active: true,
+    resume: imageFile
+  },
+  {
+    name: 'Alan Turing',
+    email: '',
+    role: 'viewer',
+    score: 91,
+    joined: '2026-03-21',
+    tags: [],
+    keywords: [],
+    brand: '#8f4c38',
+    bio: '',
+    active: false,
+    resume: null
+  }
+]
+
+const fieldColumns = [
+  { key: 'name', label: 'Nombre', type: 'text', sortable: true },
+  { key: 'active', label: 'Estado', type: 'switch' },
+  { key: 'resume', label: 'Archivo', type: 'file', preview: true },
+  { key: 'role', label: 'Rol', type: 'select', sortable: true, options: roleOptions },
+  { key: 'email', label: 'Correo', type: 'email' },
+  { key: 'score', label: 'Puntaje', type: 'number', sortable: true },
+  { key: 'joined', label: 'Alta', type: 'date', sortable: true },
+  { key: 'tags', label: 'Etiquetas', type: 'multi-select', options: tagOptions },
+  { key: 'keywords', label: 'Palabras', type: 'list' },
+  { key: 'brand', label: 'Color', type: 'color' },
+  { key: 'bio', label: 'Bio', type: 'richtext' }
+]
+
+/* --------------------------------------------------------------------------
+   Celdas de archivo
+   -------------------------------------------------------------------------- */
+const fileRows = [
+  {
+    code: 'DOC-01',
+    title: 'Informe trimestral',
+    owner: 'Ada Lovelace',
+    main: pdfFile,
+    extras: [pdfFile, imageFile]
+  },
+  {
+    code: 'DOC-02',
+    title: 'Portada de la propuesta',
+    owner: 'Grace Hopper',
+    main: imageFile,
+    extras: [imageFile]
+  }
+]
+
+const fileColumns = [
+  { key: 'title', label: 'Documento', type: 'text', sortable: true },
+  { key: 'code', label: 'Código', type: 'text' },
+  { key: 'owner', label: 'Responsable', type: 'text' },
+  { key: 'main', label: 'Archivo', type: 'file', preview: true },
+  {
+    key: 'extras',
+    label: 'Adjuntos',
+    type: 'file',
+    layout: 'grid',
+    downloadable: true
+  }
+]
 </script>
 
 <style scoped>
@@ -242,6 +475,17 @@ const filtersJson = computed(() => JSON.stringify(filters, null, 2))
   font-weight: 500;
   letter-spacing: 0.4px;
   text-transform: uppercase;
+}
+
+.type-list {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--md-on-background);
+  line-height: 1.6;
+}
+
+.type-list li + li {
+  margin-top: 6px;
 }
 
 .json-dump {
