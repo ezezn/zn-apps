@@ -1,5 +1,45 @@
 # Changelog
 
+## [0.3.0] - 2026-12-14
+
+### Español
+#### Tipo de cambio: Nueva feature
+- **Resumen**: Nuevas librerías (`ui-data-grid`, `ui-calendar`, `ui-data-charts`, `ui-data-dashlet`, `ui-swiper`, `ui-media` y `ui-file`) con sus demos en kitchensink, nuevos componentes de `ui-core` (avatares, listas, alertas, drawer, color y esquemas) y tipo de campo `file` en la familia `ui-data-*`.
+
+- **Detalles**:
+  - Nueva librería `shared/ui-data-grid` con grilla de datos (filtros integrados y separados, paginación, celdas con los renderizadores de `FieldTypes`, vista de tarjetas y celdas de archivo descargables)
+  - Nueva librería `shared/ui-calendar` con vistas de mes, rango, semana, día y agenda
+  - Nueva librería `shared/ui-data-charts` con gráficos SVG (cartesianos, de torta, leyenda, tooltip y galería de formas)
+  - Nueva librería `shared/ui-data-dashlet` con dashlets de contador, progreso, sparkline y resumen
+  - Nueva librería `shared/ui-swiper` con carrusel táctil, bucle, autoplay, paginación por líneas, flechas configurables y métodos `next`/`prev`/`goTo`
+  - Nueva librería `shared/ui-media` con `ZnImageViewer` (paginación, zoom, pantalla completa) y `ZnImageCropper` (recorte cuadrado/circular, aspecto configurable y ancho de salida)
+  - Nueva librería `shared/ui-file` con `ZnFileInput`, `ZnFileList` y utilidades de archivos (validación, tamaño, descarga y conversión a base64)
+  - `ui-data-core`: nuevo tipo de campo `file`, con soporte en `ui-data-form`, `ui-data-view` y `ui-data-editor`; el tipo `switch` admite `true-text`/`false-text`
+  - `ui-core`: nuevos `ZnAlert`, `ZnAvatar`, `ZnList`/`ZnListItem`, `ZnDrawer`, `ZnColorInput` y `ZnScheme`; `ZnSelect` admite opciones enriquecidas con avatar o icono y texto secundario; nuevas utilidades de avatar (`downscaleImageFile`) y `useThemeMode`
+  - Esquemas de color dinámicos: esquemas semánticos (`success`, `warning`, `info`, `error`) y generación desde una semilla personalizada
+  - Nuevas páginas de demostración: `/colors`, `/avatar`, `/lists`, `/files`, `/swiper`, `/calendar/{month,range,week,day}`, `/data/grid`, `/data/charts`, `/data/charts-data`, `/data/dashlets`, `/data/dashlets-data`, `/media/viewer` y `/media/cropper`, enlazadas en la navegación agrupada e i18n
+  - Perfil de demostración en `/settings` y en la tarjeta del drawer (`useProfile`), con nombre y avatar persistidos en `settings.user`
+  - Tests unitarios para las nuevas librerías y para las páginas de datos, gráficos y dashlets de kitchensink
+
+### English
+#### Change type: New feature
+- **Summary**: New libraries (`ui-data-grid`, `ui-calendar`, `ui-data-charts`, `ui-data-dashlet`, `ui-swiper`, `ui-media` and `ui-file`) with their kitchensink demos, new `ui-core` components (avatars, lists, alerts, drawer, color and schemes) and the `file` field type across `ui-data-*`.
+
+- **Details**:
+  - New `shared/ui-data-grid` library with a data grid (integrated and separated filters, pagination, cells rendered by the `FieldTypes` renderers, card view and downloadable file cells)
+  - New `shared/ui-calendar` library with month, range, week, day and agenda views
+  - New `shared/ui-data-charts` library with SVG charts (cartesian, pie, legend, tooltip and shape gallery)
+  - New `shared/ui-data-dashlet` library with counter, progress, sparkline and summary dashlets
+  - New `shared/ui-swiper` library with a touch carousel, loop, autoplay, line pagination, configurable arrows and `next`/`prev`/`goTo` methods
+  - New `shared/ui-media` library with `ZnImageViewer` (paging, zoom, fullscreen) and `ZnImageCropper` (square/circular crop, configurable aspect and output width)
+  - New `shared/ui-file` library with `ZnFileInput`, `ZnFileList` and file helpers (validation, size, download and base64 conversion)
+  - `ui-data-core`: new `file` field type, supported in `ui-data-form`, `ui-data-view` and `ui-data-editor`; the `switch` type accepts `true-text`/`false-text`
+  - `ui-core`: new `ZnAlert`, `ZnAvatar`, `ZnList`/`ZnListItem`, `ZnDrawer`, `ZnColorInput` and `ZnScheme`; `ZnSelect` supports enriched options with avatar or icon and supporting text; new avatar helpers (`downscaleImageFile`) and `useThemeMode`
+  - Dynamic color schemes: semantic schemes (`success`, `warning`, `info`, `error`) and generation from a custom seed
+  - New demo pages: `/colors`, `/avatar`, `/lists`, `/files`, `/swiper`, `/calendar/{month,range,week,day}`, `/data/grid`, `/data/charts`, `/data/charts-data`, `/data/dashlets`, `/data/dashlets-data`, `/media/viewer` and `/media/cropper`, wired into the grouped navigation and i18n
+  - Demo profile on `/settings` and in the drawer card (`useProfile`), with name and avatar persisted in `settings.user`
+  - Unit tests for the new libraries and for the kitchensink data, charts and dashlets pages
+
 ## [0.2.0] - 2026-11-16
 
 ### Español
