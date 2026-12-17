@@ -25,6 +25,7 @@ This folder is the human entry point. Each app and library keeps its own user ma
 | **Kitchensink** | `kitchensink/` | Component showroom, full icon catalog and blueprint for new apps | `/zn-apps/kitchensink/` | [EN](../../kitchensink/doc/en/README.md) · [ES](../../kitchensink/doc/es/README.md) |
 | **Daily Task Report** | `daily-task-report/` | Local task tracker with configurable entity naming (Dexie + Pinia) | `/zn-apps/daily-task-report/` | [EN](../../daily-task-report/doc/en/README.md) · [ES](../../daily-task-report/doc/es/README.md) |
 | **Finanzes** | `finanzes/` | Personal finances: accounts, transactions, daily balances and scheduled payments (Dexie + Pinia + Web Worker) | `/zn-apps/finanzes/` | [EN](../../finanzes/doc/en/README.md) · [ES](../../finanzes/doc/es/README.md) |
+| **Zhell** | `zhell/` | Engine and runner for user-defined data apps: collections, document types, lists and permissions (Dexie + Pinia) | `/zn-apps/zhell/` | [EN](../../zhell/doc/en/README.md) · [ES](../../zhell/doc/es/README.md) |
 | **Landing portal** | `index.html` | Static launcher for every PWA | `/zn-apps/` | — |
 
 ### Shared libraries (`shared/`)

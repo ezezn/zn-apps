@@ -31,6 +31,7 @@ zn-apps/
 ├── zound-box/                   # product PWA (single screen, no router)
 ├── daily-task-report/           # product PWA (master-slave, Pinia + Dexie)
 ├── finanzes/                    # product PWA (Pinia + Dexie + Web Worker, split i18n messages)
+├── zhell/                       # product PWA (data-defined collections, Pinia + Dexie, per-collection DBs)
 └── kitchensink/                 # showroom, icon catalog, blueprint for new apps
 ```
 

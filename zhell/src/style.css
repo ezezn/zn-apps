@@ -1,0 +1,15 @@
+/* Estilos globales de la app. Los tokens de diseño y el reset vienen de ui-core. */
+
+/*
+ * El selector de colección del panel maestro ocupa todo el ancho horizontal
+ * disponible de la cabecera para no truncar el nombre de la colección.
+ */
+.zn-master-slave-layout__master .zn-screen__branding,
+.zn-master-slave-layout__master .zn-screen__heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.zn-master-slave-layout__master .zn-screen__actions {
+  flex: 0 0 auto;
+}

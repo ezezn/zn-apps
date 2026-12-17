@@ -23,6 +23,7 @@ export default defineConfig({
       'kitchensink/vitest.config.js',
       'daily-task-report/vitest.config.js',
       'finanzes/vitest.config.js',
+      'zhell/vitest.config.js',
     ],
     coverage: {
       provider: 'v8',

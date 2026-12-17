@@ -7,6 +7,7 @@ npm install                                  # resolves every workspace
 npm run dev --workspace=kitchensink          # run an app
 npm run dev --workspace=daily-task-report
 npm run dev --workspace=finanzes
+npm run dev --workspace=zhell
 npm run dev --workspace=zound-box
 npm run dev --workspace=@zn-apps/ui-core     # library watch build
 ```
@@ -26,13 +27,14 @@ See [`testing.md`](./testing.md).
 | `npm run build:kitchensink` | Builds `kitchensink` → `kitchensink/dist/` |
 | `npm run build:daily-task-report` | Builds `daily-task-report` → `daily-task-report/dist/` |
 | `npm run build:finanzes` | Builds `finanzes` → `finanzes/dist/` |
+| `npm run build:zhell` | Builds `zhell` → `zhell/dist/` |
 | `npm run build:all` / `build:production` | Clean `dist/`, copy landing + `sw.js`, build shared + apps, move to `dist/<app>/`, run `validate:pwa` |
 | `npm run build:changed` | Selective build: only workspaces touched by `BASE_SHA..HEAD_SHA`; requires `RESTORE_OK=1` (previous site already in `dist/`). Env: `DRY_RUN=1`, `FULL_BUILD=1` |
 | `npm run validate:pwa` | Checks generated manifests and 192/512 PNGs |
 | `npm run check:aliases` | Verifies every `vitest.config.js` and app `vite.config.js` aliases each reachable `@zn-apps/*` package to `src/index.js` (runs in CI before tests) |
 | `npm run build:icons` | `scan:icons` + `generate:icons` (run before committing new icon usage) |
 
-Production order: shared → zound-box → kitchensink → daily-task-report → finanzes. Production consumes the **versioned** sprites and never regenerates icons.
+Production order: shared → zound-box → kitchensink → daily-task-report → finanzes → zhell. Production consumes the **versioned** sprites and never regenerates icons.
 
 CI runs `build:changed` (`scripts/build-changed.mjs`) instead of `build:production`. It diffs `github.event.before..github.sha`, maps each file to its workspace (longest directory prefix) and builds only those, libraries in dependency order. It falls back to a full `build:production` when there is no restored `dist/`, when `BASE_SHA` cannot be resolved, or when the change touches global inputs (`package.json`, `package-lock.json`, `vitest*.js`, `index.html`, `sw.js`, `scripts/`). Docs/`ai/` changes build nothing.
 
@@ -60,6 +62,7 @@ source (.vue)  --scan:icons-->  icon-profile.json {scanned, manual}
 | `kitchensink` | `app:kitchensink` | `kitchensink/public/icons/` (full catalog via `manual`) |
 | `daily-task-report` | `app:daily-task-report` | `daily-task-report/public/icons/` (dynamic names in `manual`) |
 | `finanzes` | `app:finanzes` | `finanzes/public/icons/` (dynamic names in `manual`) |
+| `zhell` | `app:zhell` | `zhell/public/icons/` (dynamic names in `manual`) |
 
 ## PWA checklist for any app
 

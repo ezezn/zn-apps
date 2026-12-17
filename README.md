@@ -21,6 +21,7 @@
 | **Kitchensink** | [`kitchensink/`](./kitchensink) | Showroom, icon catalog and blueprint for new apps | `/zn-apps/kitchensink/` |
 | **Daily Task Report** | [`daily-task-report/`](./daily-task-report) | Local task tracker with configurable entity naming | `/zn-apps/daily-task-report/` |
 | **Finanzes** | [`finanzes/`](./finanzes) | Personal finances: accounts, transactions, daily balances, scheduled payments | `/zn-apps/finanzes/` |
+| **Zhell** | [`zhell/`](./zhell) | Engine and runner for user-defined data apps: collections, document types, lists and permissions | `/zn-apps/zhell/` |
 
 Each project keeps its own user manual in `doc/en/README.md` and `doc/es/README.md`, and its agent context in `ai/README.md`.
 
@@ -45,6 +46,7 @@ npm install
 npm run dev --workspace=kitchensink
 npm run dev --workspace=daily-task-report
 npm run dev --workspace=finanzes
+npm run dev --workspace=zhell
 npm run dev --workspace=zound-box
 npm run dev --workspace=@zn-apps/ui-core   # library watch build
 ```
@@ -60,6 +62,7 @@ npm run test:zound-box
 npm run test:kitchensink
 npm run test:daily-task-report
 npm run test:finanzes
+npm run test:zhell
 ```
 
 Run the narrowest scope that covers your change; the full suite is for cross-project or release-level verification. Documentation-only changes need no tests or builds.
@@ -72,6 +75,7 @@ npm run build:zound-box
 npm run build:kitchensink
 npm run build:daily-task-report
 npm run build:finanzes
+npm run build:zhell
 npm run build:production   # full dist/ + validate:pwa
 npm run build:changed      # only apps/libraries changed in BASE_SHA..HEAD_SHA
 npm run build:icons        # scan + generate icon sprites (commit the result)

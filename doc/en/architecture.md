@@ -48,6 +48,7 @@ zn-apps/
 ├── zound-box/                   product PWA (single screen)
 ├── daily-task-report/           product PWA (master-slave, Pinia + Dexie)
 ├── finanzes/                    product PWA (Pinia + Dexie + Web Worker)
+├── zhell/                       product PWA (data-defined collections, Pinia + Dexie)
 └── kitchensink/                 showroom, icon catalog, blueprint
 ```
 

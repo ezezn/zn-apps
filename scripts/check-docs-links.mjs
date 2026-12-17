@@ -19,9 +19,19 @@ const docRoots = [
   'shared/ui-data-form',
   'shared/ui-data-view',
   'shared/ui-data-editor',
+  'shared/ui-data-grid',
   'shared/ui-data-richtext',
+  'shared/ui-data-charts',
+  'shared/ui-data-dashlet',
+  'shared/ui-calendar',
+  'shared/ui-swiper',
+  'shared/ui-media',
+  'shared/ui-file',
   'zound-box',
-  'kitchensink'
+  'kitchensink',
+  'daily-task-report',
+  'finanzes',
+  'zhell'
 ]
 
 const entryFiles = [

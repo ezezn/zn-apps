@@ -48,6 +48,7 @@ zn-apps/
 ├── zound-box/                   PWA productiva (mono-pantalla)
 ├── daily-task-report/           PWA productiva (maestro-esclavo, Pinia + Dexie)
 ├── finanzes/                    PWA productiva (Pinia + Dexie + Web Worker)
+├── zhell/                       PWA productiva (colecciones definidas por datos, Pinia + Dexie)
 └── kitchensink/                 showroom, catálogo de iconos y blueprint
 ```
 

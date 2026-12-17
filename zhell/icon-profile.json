@@ -1,0 +1,36 @@
+{
+  "scanned": [
+    "add",
+    "arrow_back",
+    "arrow_drop_down",
+    "check",
+    "description",
+    "edit",
+    "folder",
+    "lock",
+    "manage_accounts",
+    "person_add",
+    "play_arrow",
+    "save",
+    "settings",
+    "swap_horiz",
+    "visibility"
+  ],
+  "manual": [
+    "add",
+    "arrow_back",
+    "delete",
+    "description",
+    "edit",
+    "error",
+    "folder",
+    "inbox",
+    "list",
+    "lock",
+    "person",
+    "save",
+    "settings",
+    "view_list",
+    "visibility"
+  ]
+}
