@@ -20,6 +20,15 @@ import {
 } from './projectName.js'
 import { createPermissions, normalizePermissions } from './permissions.js'
 import { normalizeFilters, normalizeSort, normalizeFilter } from './filters.js'
+import {
+  AttributeTypes,
+  SUPPORTED_ATTRIBUTE_TYPES,
+  ATTRIBUTE_TYPE_TO_FIELD_TYPE,
+  getAttributeTypeConfig,
+  isBuiltinAttributeType,
+  attributeTypeToFieldType,
+  normalizeAttributeConfig
+} from './attributeTypes.js'
 
 export const SPEC_VERSION = 1
 
@@ -48,6 +57,21 @@ export const OPTION_FIELD_TYPES = Object.freeze([
   FieldTypes.SELECT,
   FieldTypes.MULTI_SELECT
 ])
+
+/** Tipos de atributo (nuevo sistema) ofrecidos por el editor de Zhell. */
+export const SUPPORTED_ATTRIBUTE_TYPES_REEXPORT = SUPPORTED_ATTRIBUTE_TYPES
+export { AttributeTypes, SUPPORTED_ATTRIBUTE_TYPES, ATTRIBUTE_TYPE_TO_FIELD_TYPE, attributeTypeToFieldType, getAttributeTypeConfig, normalizeAttributeConfig }
+
+/** Tipos de atributo que requieren opciones. */
+export const OPTION_ATTRIBUTE_TYPES = Object.freeze([
+  'single-option',
+  'multi-option'
+])
+
+/** Indica si un tipo es un tipo de atributo (nuevo sistema) o un FieldTypes legacy. */
+export function isAttributeType(type) {
+  return SUPPORTED_ATTRIBUTE_TYPES.includes(type)
+}
 
 /** Claves que no pueden usarse como atributo custom (ya existen como predefinidos). */
 export const RESERVED_FIELD_KEYS = Object.freeze([
@@ -152,10 +176,17 @@ export function createField({ key, label = '', type = FieldTypes.TEXT, required 
 }
 
 export function normalizeField(field) {
-  const type = SUPPORTED_FIELD_TYPES.includes(field?.type) ? field.type : FieldTypes.TEXT
+  let type = field?.type
+  if (SUPPORTED_ATTRIBUTE_TYPES.includes(type)) {
+    // keep attribute type
+  } else if (SUPPORTED_FIELD_TYPES.includes(type)) {
+    // legacy field type, keep
+  } else {
+    type = FieldTypes.TEXT
+  }
   const key = sanitizeFieldKey(field?.key)
-  const hasOptions = OPTION_FIELD_TYPES.includes(type)
-  return {
+  const hasOptions = OPTION_ATTRIBUTE_TYPES.includes(type) || OPTION_FIELD_TYPES.includes(type)
+  const normalized = {
     key,
     label: String(field?.label ?? '').trim(),
     type,
@@ -163,17 +194,31 @@ export function normalizeField(field) {
     defaultValue: normalizeDefaultValue(field?.defaultValue, type),
     options: hasOptions ? normalizeOptions(field?.options) : []
   }
+  // Preserve config if present
+  if (field?.config && typeof field.config === 'object') {
+    normalized.config = field.config
+  }
+  return normalized
 }
 
 function normalizeDefaultValue(value, type) {
   if (value === null || value === undefined) return ''
-  if (type === FieldTypes.SWITCH || type === FieldTypes.CHECKBOX) return Boolean(value)
-  if (type === FieldTypes.NUMBER) {
+  if (type === 'switch' || type === 'checkbox' || type === FieldTypes.SWITCH || type === FieldTypes.CHECKBOX) return Boolean(value)
+  if (type === 'number' || type === FieldTypes.NUMBER) {
     if (value === '') return ''
     const number = Number(value)
     return Number.isFinite(number) ? number : ''
   }
+  if (type === 'multi-option' || type === FieldTypes.MULTI_SELECT) {
+    if (Array.isArray(value)) return value.map((item) => String(item))
+    return []
+  }
+  if (type === 'currency') {
+    if (value && typeof value === 'object') return value
+    return ''
+  }
   if (Array.isArray(value)) return value.map((item) => String(item))
+  if (typeof value === 'boolean') return value
   return String(value)
 }
 
@@ -397,7 +442,8 @@ export function validateSpec(spec, { existingNames = [], originalProjectName = n
       else if (keys.has(field.key)) errors[`${base}:key`] = 'duplicate'
       if (field.key) keys.add(field.key)
       if (!String(field.label ?? '').trim()) errors[`${base}:label`] = 'required'
-      if (OPTION_FIELD_TYPES.includes(field.type) && (!Array.isArray(field.options) || field.options.length === 0)) {
+      const isOptionType = OPTION_FIELD_TYPES.includes(field.type) || OPTION_ATTRIBUTE_TYPES.includes(field.type)
+      if (isOptionType && (!Array.isArray(field.options) || field.options.length === 0)) {
         errors[`${base}:options`] = 'required'
       }
     }

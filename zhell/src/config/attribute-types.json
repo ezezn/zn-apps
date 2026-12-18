@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "types": {
+    "single-line-text": {
+      "labelKey": "editor.attributeTypes.singleLineText",
+      "fieldType": "text",
+      "builtin": true,
+      "editable": false,
+      "behavior": {
+        "required": false,
+        "maxLength": 200
+      },
+      "validation": {
+        "required": false,
+        "pattern": null
+      },
+      "visualization": {
+        "multiline": false,
+        "rows": 1,
+        "span": 1
+      },
+      "default": ""
+    },
+    "multi-line-text": {
+      "labelKey": "editor.attributeTypes.multiLineText",
+      "fieldType": "textarea",
+      "builtin": false,
+      "editable": true,
+      "behavior": {
+        "required": false,
+        "richText": false,
+        "maxLength": null
+      },
+      "validation": {
+        "required": false,
+        "pattern": null
+      },
+      "visualization": {
+        "multiline": true,
+        "rows": 3,
+        "span": 2,
+        "richText": false
+      },
+      "default": ""
+    },
+    "single-option": {
+      "labelKey": "editor.attributeTypes.singleOption",
+      "fieldType": "select",
+      "builtin": false,
+      "editable": true,
+      "behavior": {
+        "required": false,
+        "source": "inline",
+        "listId": null,
+        "labelField": null,
+        "valueField": "id"
+      },
+      "validation": {
+        "required": false
+      },
+      "visualization": {
+        "widget": "select",
+        "allowRadio": true
+      },
+      "options": [],
+      "default": ""
+    },
+    "multi-option": {
+      "labelKey": "editor.attributeTypes.multiOption",
+      "fieldType": "multi-select",
+      "builtin": false,
+      "editable": true,
+      "behavior": {
+        "required": false,
+        "source": "inline",
+        "listId": null,
+        "labelField": null,
+        "valueField": "id"
+      },
+      "validation": {
+        "required": false
+      },
+      "visualization": {
+        "widget": "multi-select"
+      },
+      "options": [],
+      "default": []
+    },
+    "date": {
+      "labelKey": "editor.attributeTypes.date",
+      "fieldType": "date",
+      "builtin": false,
+      "editable": true,
+      "behavior": {
+        "required": false,
+        "format": "date",
+        "storeTimezone": true
+      },
+      "validation": {
+        "required": false
+      },
+      "visualization": {
+        "display": "date",
+        "formatString": null
+      },
+      "default": ""
+    },
+    "currency": {
+      "labelKey": "editor.attributeTypes.currency",
+      "fieldType": "currency",
+      "builtin": false,
+      "editable": true,
+      "behavior": {
+        "required": false,
+        "decimals": 2
+      },
+      "validation": {
+        "required": false
+      },
+      "visualization": {
+        "showSymbol": true,
+        "showCode": false
+      },
+      "default": { "amount": 0, "currency": "USD" }
+    },
+    "number": {
+      "labelKey": "editor.attributeTypes.number",
+      "fieldType": "number",
+      "builtin": false,
+      "editable": true,
+      "behavior": {
+        "required": false,
+        "integer": false,
+        "negative": true,
+        "min": null,
+        "max": null
+      },
+      "validation": {
+        "required": false,
+        "numeric": true
+      },
+      "visualization": {
+        "span": 1
+      },
+      "default": ""
+    },
+    "email": {
+      "labelKey": "editor.attributeTypes.email",
+      "fieldType": "email",
+      "builtin": false,
+      "editable": true,
+      "behavior": {
+        "required": false
+      },
+      "validation": {
+        "required": false,
+        "email": true
+      },
+      "visualization": {
+        "span": 1
+      },
+      "default": ""
+    },
+    "url": {
+      "labelKey": "editor.attributeTypes.url",
+      "fieldType": "text",
+      "builtin": false,
+      "editable": true,
+      "behavior": {
+        "required": false
+      },
+      "validation": {
+        "required": false,
+        "url": true
+      },
+      "visualization": {
+        "span": 1
+      },
+      "default": ""
+    },
+    "phone": {
+      "labelKey": "editor.attributeTypes.phone",
+      "fieldType": "phone",
+      "builtin": false,
+      "editable": true,
+      "behavior": {
+        "required": false
+      },
+      "validation": {
+        "required": false,
+        "phone": true
+      },
+      "visualization": {
+        "span": 1
+      },
+      "default": ""
+    },
+    "color": {
+      "labelKey": "editor.attributeTypes.color",
+      "fieldType": "color",
+      "builtin": false,
+      "editable": true,
+      "behavior": {
+        "required": false,
+        "format": "hex"
+      },
+      "validation": {
+        "required": false,
+        "hex": true
+      },
+      "visualization": {
+        "widget": "color-picker",
+        "allowHexText": true
+      },
+      "default": "#6750A4"
+    },
+    "document-picker": {
+      "labelKey": "editor.attributeTypes.documentPicker",
+      "fieldType": "select",
+      "builtin": false,
+      "editable": true,
+      "behavior": {
+        "required": false,
+        "documentTypes": [],
+        "listId": null
+      },
+      "validation": {
+        "required": false
+      },
+      "visualization": {
+        "widget": "select"
+      },
+      "default": ""
+    }
+  }
+}

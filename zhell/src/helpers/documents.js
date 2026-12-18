@@ -6,6 +6,13 @@
 
 import { FieldTypes, formatFieldValue } from '@zn-apps/ui-data-core'
 import { PREDEFINED_FIELDS, VALUELESS_OPERATORS } from './filters.js'
+import {
+  attributeTypeToFieldType,
+  normalizeAttributeConfig,
+  attributeToSchemaField,
+  isBuiltinAttributeType,
+  SUPPORTED_ATTRIBUTE_TYPES
+} from './attributeTypes.js'
 import { OPTION_FIELD_TYPES } from './spec.js'
 
 /** Atributos predefinidos obligatorios en todo documento. */
@@ -23,6 +30,22 @@ export function nowIso() {
 
 /** Convierte un atributo custom de la spec en un campo de esquema `ui-data-*`. */
 export function customFieldToSchemaField(field) {
+  // Nuevo sistema de tipos de atributo
+  if (SUPPORTED_ATTRIBUTE_TYPES.includes(field?.type)) {
+    const schemaField = attributeToSchemaField({
+      key: field.key,
+      label: field.label,
+      type: field.type,
+      required: field.required,
+      defaultValue: field.defaultValue,
+      options: field.options,
+      config: field.config
+    })
+    schemaField.path = `data.${field.key}`
+    return schemaField
+  }
+
+  // Legacy: tipos FieldTypes de ui-data-core
   const type = field.type
   const schemaField = {
     path: `data.${field.key}`,
@@ -117,10 +140,12 @@ export function createDocumentDraft({ type, document = null } = {}) {
       data[field.key] = document.data[field.key]
     } else if (field.defaultValue !== '' && field.defaultValue !== undefined && field.defaultValue !== null) {
       data[field.key] = field.defaultValue
-    } else if (field.type === FieldTypes.SWITCH || field.type === FieldTypes.CHECKBOX) {
+    } else if (field.type === 'switch' || field.type === 'checkbox' || field.type === FieldTypes.SWITCH || field.type === FieldTypes.CHECKBOX) {
       data[field.key] = false
-    } else if (field.type === FieldTypes.MULTI_SELECT || field.type === FieldTypes.LIST) {
+    } else if (field.type === 'multi-option' || field.type === 'multi-select' || field.type === FieldTypes.MULTI_SELECT || field.type === FieldTypes.LIST) {
       data[field.key] = []
+    } else if (field.type === 'currency') {
+      data[field.key] = { amount: 0, currency: 'USD' }
     } else {
       data[field.key] = ''
     }
@@ -156,12 +181,12 @@ export function normalizeDocumentInput(draft, type) {
   for (const field of type?.fields ?? []) {
     const value = draft?.data?.[field.key]
     if (value === undefined) continue
-    if (field.type === FieldTypes.NUMBER && value !== '' && value !== null) {
+    if ((field.type === 'number' || field.type === FieldTypes.NUMBER) && value !== '' && value !== null) {
       data[field.key] = Number(value)
-    } else if (field.type === FieldTypes.SWITCH || field.type === FieldTypes.CHECKBOX) {
+    } else if (field.type === 'switch' || field.type === 'checkbox' || field.type === FieldTypes.SWITCH || field.type === FieldTypes.CHECKBOX) {
       data[field.key] = Boolean(value)
-    } else if (Array.isArray(value)) {
-      data[field.key] = value.map((item) => String(item))
+    } else if (field.type === 'multi-option' || Array.isArray(value)) {
+      data[field.key] = Array.isArray(value) ? value.map((item) => String(item)) : value
     } else {
       data[field.key] = value
     }

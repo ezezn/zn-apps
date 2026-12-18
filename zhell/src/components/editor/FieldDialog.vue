@@ -32,8 +32,14 @@
 
       <ZnSwitch v-model="draft.required" :label-right="t('editor.fieldRequired')" />
 
+      <ZnColorInput
+        v-if="isColorType"
+        v-model="draft.defaultValue"
+        :label="t('editor.fieldDefault')"
+        variant="outlined"
+      />
       <ZnSwitch
-        v-if="isBooleanType"
+        v-else-if="isBooleanType"
         v-model="draft.defaultValue"
         :label-right="t('editor.fieldDefault')"
       />
@@ -67,6 +73,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import {
   ZnButton,
+  ZnColorInput,
   ZnDialog,
   ZnMultilineText,
   ZnSelect,
@@ -79,10 +86,13 @@ import {
   FIELD_KEY_PATTERN,
   OPTION_FIELD_TYPES,
   RESERVED_FIELD_KEYS,
-  SUPPORTED_FIELD_TYPES,
+  SUPPORTED_ATTRIBUTE_TYPES,
+  OPTION_ATTRIBUTE_TYPES,
   formatOptionsText,
   parseOptionsText,
-  sanitizeFieldKey
+  sanitizeFieldKey,
+  getAttributeTypeConfig,
+  normalizeAttributeConfig
 } from '../../helpers/spec.js'
 
 const props = defineProps({
@@ -98,10 +108,11 @@ const t = (...args) => i18n.global.t(...args)
 const draft = reactive({
   key: '',
   label: '',
-  type: FieldTypes.TEXT,
+  type: 'single-line-text',
   required: false,
   defaultValue: '',
-  optionsText: ''
+  optionsText: '',
+  config: {}
 })
 const errors = ref({})
 
@@ -110,17 +121,23 @@ const title = computed(() =>
 )
 
 const typeOptions = computed(() =>
-  SUPPORTED_FIELD_TYPES.map((value) => ({
+  SUPPORTED_ATTRIBUTE_TYPES.map((value) => ({
     value,
     label: t(`editor.fieldTypes.${value}`)
   }))
+)
+
+const hasOptions = computed(() =>
+  OPTION_ATTRIBUTE_TYPES.includes(draft.type) || OPTION_FIELD_TYPES.includes(draft.type)
 )
 
 const isBooleanType = computed(() =>
   draft.type === FieldTypes.SWITCH || draft.type === FieldTypes.CHECKBOX
 )
 
-const hasOptions = computed(() => OPTION_FIELD_TYPES.includes(draft.type))
+const isColorType = computed(() => draft.type === 'color')
+
+const isAttributeType = computed(() => SUPPORTED_ATTRIBUTE_TYPES.includes(draft.type))
 
 watch(
   () => [props.modelValue, props.field],
@@ -128,19 +145,32 @@ watch(
     if (!open) return
     errors.value = {}
     if (props.field) {
-      const boolean = props.field.type === FieldTypes.SWITCH || props.field.type === FieldTypes.CHECKBOX
-      draft.key = props.field.key
-      draft.label = props.field.label
-      draft.type = props.field.type
-      draft.required = Boolean(props.field.required)
-      draft.defaultValue = boolean ? Boolean(props.field.defaultValue) : String(props.field.defaultValue ?? '')
-      draft.optionsText = formatOptionsText(props.field.options)
+      // Attribute type field editing
+      if (props.field.type && SUPPORTED_ATTRIBUTE_TYPES.includes(props.field.type)) {
+        draft.key = props.field.key
+        draft.label = props.field.label
+        draft.type = props.field.type
+        draft.required = Boolean(props.field.required)
+        draft.config = props.field.config || {}
+        draft.defaultValue = props.field.defaultValue !== undefined ? props.field.defaultValue : getAttributeTypeConfig(props.field.type)?.default ?? ''
+        draft.optionsText = formatOptionsText(props.field.options)
+      } else {
+        const boolean = props.field.type === FieldTypes.SWITCH || props.field.type === FieldTypes.CHECKBOX
+        draft.key = props.field.key
+        draft.label = props.field.label
+        draft.type = props.field.type
+        draft.required = Boolean(props.field.required)
+        draft.defaultValue = boolean ? Boolean(props.field.defaultValue) : String(props.field.defaultValue ?? '')
+        draft.optionsText = formatOptionsText(props.field.options)
+      }
     } else {
       draft.key = ''
       draft.label = ''
-      draft.type = FieldTypes.TEXT
+      draft.type = 'single-line-text'
       draft.required = false
-      draft.defaultValue = ''
+      const initialConfig = getAttributeTypeConfig('single-line-text')
+      draft.config = initialConfig || {}
+      draft.defaultValue = initialConfig?.default ?? ''
       draft.optionsText = ''
     }
   },
@@ -154,6 +184,12 @@ function setType(value) {
   if (nowBoolean && !wasBoolean) draft.defaultValue = false
   if (!nowBoolean && wasBoolean) draft.defaultValue = ''
   if (errors.value.options) errors.value = { ...errors.value, options: '' }
+
+  // Reset config and default value to the defaults of the selected attribute type
+  if (SUPPORTED_ATTRIBUTE_TYPES.includes(value)) {
+    draft.config = normalizeAttributeConfig(value)
+    draft.defaultValue = getAttributeTypeConfig(value)?.default ?? ''
+  }
 }
 
 function close() {
@@ -182,8 +218,12 @@ function submit() {
   let defaultValue
   if (draft.type === FieldTypes.SWITCH || draft.type === FieldTypes.CHECKBOX) {
     defaultValue = Boolean(draft.defaultValue)
-  } else if (draft.type === FieldTypes.NUMBER) {
+  } else if (draft.type === 'number' || draft.type === FieldTypes.NUMBER) {
     defaultValue = String(draft.defaultValue ?? '').trim() === '' ? '' : Number(draft.defaultValue)
+  } else if (draft.type === 'multi-option') {
+    defaultValue = Array.isArray(draft.defaultValue) ? draft.defaultValue.map(String) : []
+  } else if (draft.type === 'currency') {
+    defaultValue = draft.defaultValue && typeof draft.defaultValue === 'object' ? draft.defaultValue : { amount: 0, currency: 'USD' }
   } else {
     defaultValue = String(draft.defaultValue ?? '')
   }
@@ -194,7 +234,8 @@ function submit() {
     type: draft.type,
     required: Boolean(draft.required),
     defaultValue,
-    options
+    options,
+    config: draft.config
   })
   close()
 }

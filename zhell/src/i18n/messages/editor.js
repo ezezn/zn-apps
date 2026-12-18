@@ -106,20 +106,18 @@ export const messages = {
       usersDisabled: 'Only applies when the scope is “Specific users”.',
       ownerLabel: 'Creator: {id}',
       fieldTypes: {
-        text: 'Text',
-        textarea: 'Multiline text',
-        email: 'Email',
-        phone: 'Phone',
-        number: 'Number',
+        'single-line-text': 'Single line text',
+        'multi-line-text': 'Multi line text',
+        'single-option': 'Single option',
+        'multi-option': 'Multi option',
         date: 'Date',
-        time: 'Time',
-        datetime: 'Date and time',
-        select: 'Select',
-        'multi-select': 'Multi-select',
-        list: 'List of values',
-        switch: 'Switch',
-        checkbox: 'Checkbox',
-        color: 'Color'
+        currency: 'Currency',
+        number: 'Number',
+        email: 'Email',
+        url: 'URL',
+        phone: 'Phone',
+        color: 'Color',
+        'document-picker': 'Document picker'
       }
     }
   },
@@ -230,20 +228,18 @@ export const messages = {
       usersDisabled: 'Sólo aplica con el alcance “Usuarios específicos”.',
       ownerLabel: 'Creador: {id}',
       fieldTypes: {
-        text: 'Texto',
-        textarea: 'Texto multilínea',
-        email: 'Correo electrónico',
-        phone: 'Teléfono',
-        number: 'Número',
+        'single-line-text': 'Texto de una sola línea',
+        'multi-line-text': 'Texto multilínea',
+        'single-option': 'Opción simple',
+        'multi-option': 'Opciones múltiples',
         date: 'Fecha',
-        time: 'Hora',
-        datetime: 'Fecha y hora',
-        select: 'Selección',
-        'multi-select': 'Selección múltiple',
-        list: 'Lista de valores',
-        switch: 'Interruptor',
-        checkbox: 'Casilla',
-        color: 'Color'
+        currency: 'Moneda',
+        number: 'Número',
+        email: 'Correo electrónico',
+        url: 'URL',
+        phone: 'Teléfono',
+        color: 'Color',
+        'document-picker': 'Seleccionar documento'
       }
     }
   }
