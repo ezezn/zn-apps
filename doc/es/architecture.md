@@ -103,6 +103,10 @@ Si aún no hay una página dibujada (por ejemplo, mientras el router resuelve la
 
 El drawer es `ZnDrawer`, el navigation drawer MD3 de `ui-core`: variante modal con scrim, foco atrapado, cierre por Escape/scrim y restauración del foco, más una variante `standard` acoplada. Las apps sólo enlazan la ruta a `viewKey` y entregan los slots de navegación y contenido; nunca implementan el drawer, el breakpoint ni un botón de regreso.
 
+## Atributos de documento en Zhell
+
+Zhell separa los tipos de atributo de documento de la implementación de campos de `ui-data-*`. Los tipos se configuran en `zhell/src/config/attribute-types.json` con comportamiento, validación, visualización y valores por defecto, además del tipo de campo de `ui-data-core` que respaldan. Los tipos soportados son texto de una sola línea, texto multilínea, opción simple, opciones múltiples, fecha, moneda, número, correo, URL, teléfono, color y selector de documento. Cada atributo de un tipo de documento puede sobrescribir esos valores; `attributeToSchemaField` combina las sobrescrituras en un campo de esquema de `ui-data-core` para que listas, vistas y editores puedan presentar los atributos de otra forma sin cambiar los datos almacenados. El color se guarda como string hexadecimal, la moneda como `{ amount, currency }`, las fechas como ISO con fecha y hora, y las opciones pueden escribirse en línea o provenir de una lista configurada.
+
 ## Relacionado
 
 - [Primeros pasos](./getting-started.md) · [Tipos de app](./app-types.md) · [Convenciones](./conventions.md)

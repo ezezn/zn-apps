@@ -118,6 +118,10 @@ Details: [`../shared/ui-data-core/ai/README.md`](../shared/ui-data-core/ai/READM
 
 An empty default slot never takes the focus: apps mount with `router.isReady()` so the initial route is already rendered on the first paint, and the layout still falls back to the master while the router resolves. The breakpoint is resolved in `setup` (before the first render), so the layout starts with its real desktop/mobile classes and needs no `@media` fallback — a fallback that hid the content pane on mobile would leave the app blank. Apps with a default route should also add a catch-all redirect so any entry URL lands on that page. A route change on mobile puts the slave in focus and closes the drawer. `ZnScreen` reads the injected `screenNavigationKey` state, so apps never wire the drawer, breakpoint or back/menu button themselves. `ZnDrawer` is the shared MD3 drawer (`modal` with scrim + focus trap, `standard` docked) for any overlay navigation.
 
+## Zhell document attribute model
+
+Zhell decouples document attributes from the `ui-data-*` field implementations. Attribute types live in `zhell/src/config/attribute-types.json` and `zhell/src/helpers/attributeTypes.js`; each type declares default `behavior`, `validation`, `visualization` and `default` settings plus the backing `ui-data-core` field type. Supported types: `single-line-text`, `multi-line-text`, `single-option`, `multi-option`, `date`, `currency`, `number`, `email`, `url`, `phone`, `color`, `document-picker`. `attributeToSchemaField` merges per-attribute overrides with the type defaults into a `ui-data-core` schema field, so lists, views and editors can override behavior/visualization later without changing the data model. `color` is stored as a hex string, `currency` as `{ amount, currency }`, `date` as ISO date/time, and options come from inline values or a configured list. Details: [`../zhell/ai/README.md`](../zhell/ai/README.md).
+
 ## Where decisions live
 
 | Decision | Recorded in |

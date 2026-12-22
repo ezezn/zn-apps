@@ -103,6 +103,10 @@ When no page has been rendered yet (for example, while the router is still resol
 
 The drawer is `ZnDrawer`, the MD3 navigation drawer of `ui-core`: modal variant with scrim, focus trap, Escape/scrim dismissal and focus restore, plus a docked `standard` variant. Apps only bind the route to `viewKey` and provide the navigation and content slots; they never implement the drawer, the breakpoint or a back button.
 
+## Zhell document attributes
+
+Zhell separates document attribute types from the `ui-data-*` field implementations. Types are configured in `zhell/src/config/attribute-types.json` with default behavior, validation, visualization and default values, plus the backing `ui-data-core` field type. The supported types are single line text, multi line text, single option, multi option, date, currency, number, email, url, phone, color and document picker. Each attribute in a document type can override those defaults; `attributeToSchemaField` merges overrides into a `ui-data-core` schema field so lists, views and editors can present attributes differently without changing stored data. Color is stored as a hex string, currency as `{ amount, currency }`, dates as ISO date/time strings, and options can be entered inline or come from a configured list.
+
 ## Related
 
 - [Getting started](./getting-started.md) · [App types](./app-types.md) · [Conventions](./conventions.md)
