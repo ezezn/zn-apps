@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.4.0] - 2026-12-28
+
+### Español
+#### Tipo de cambio: Nueva feature
+- **Resumen**: Demos del campo `currency` en Kitchensink y actualización de dependencias de build para Vite 8.
+- **Detalles**:
+  - **Demos de datos**: muestra del campo `currency` (`profile.salary`) en el esquema de demo y en la página de datos (`/data/core`), con formato de importe, símbolo y código de moneda.
+  - **Build**: `vite-plugin-pwa` actualizado a 2.0.0 para ser compatible con Vite 8 y resolver el conflicto de dependencias en `npm install`.
+  - **Configuración**: alias compartidos en `vite.config.js` actualizados y dependencias reordenadas.
+
+### English
+#### Change type: New feature
+- **Summary**: `currency` field demos in Kitchensink and build dependency update for Vite 8.
+- **Details**:
+  - **Data demos**: `currency` field sample (`profile.salary`) in the demo schema and on the data page (`/data/core`), with amount, symbol and currency code formatting.
+  - **Build**: `vite-plugin-pwa` updated to 2.0.0 for Vite 8 compatibility, fixing the dependency conflict in `npm install`.
+  - **Config**: shared aliases in `vite.config.js` updated and dependencies reordered.
+
 ## [0.3.0] - 2026-12-14
 
 ### Español

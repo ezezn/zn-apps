@@ -62,7 +62,7 @@
     "@rollup/rollup-linux-x64-gnu": "*"
   },
   "dependencies": {
-    "vite-plugin-pwa": "^1.1.0"
+    "vite-plugin-pwa": "^2.0.0"
   },
   "allowScripts": {
     "esbuild@0.25.12": true

@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.3.0] - 2026-12-28
+
+### Español
+#### Tipo de cambio: Nueva feature
+- **Resumen**: Editor de campos por tarjetas con configuradores reutilizables, nuevo campo `currency` y mejoras de estabilidad y estado en Zhell.
+- **Detalles**:
+  - **Editor de campos**: cada atributo se muestra como tarjeta expandible (`FieldEditorCard`) con diálogo de alta por tipo (`AddFieldDialog`). El tipo se puede cambiar y las opciones se agrupan en comportamiento, validación y visualización (`FieldConfigurator`, `FieldConfigGroup`).
+  - **Configuradores por tipo**: componentes reutilizables para texto, texto multilínea, opciones, fecha, moneda, número, color y selector de documentos, registrados en un registro por tipo de atributo.
+  - **Valor por defecto**: control adaptado a cada tipo (`FieldDefaultValueInput`: selector de color, interruptor, lista de opciones, importe y moneda…).
+  - **Campo `currency`**: soporte en formulario, vista y editor con `ZnDataCurrencyInput`, decimales, símbolo y código de moneda; nuevo campo `color` con widget de texto hex.
+  - **Validaciones y tipos**: opciones de máximo de caracteres, patrón, mínimo/máximo numérico y validaciones de email, URL, teléfono y hex en `ui-data-*`.
+  - **Estados y UI**: componente `PageStatus` para carga y error, cierre de desplegables con Escape y clic fuera (`useDismissable`), traducción de errores de validación (`useValidationErrors`) y estilos de panel y cabecera.
+  - **Build**: `vite-plugin-pwa` actualizado a 2.0.0 para ser compatible con Vite 8.
+
+### English
+#### Change type: New feature
+- **Summary**: Card-based field editor with reusable configurators, new `currency` field, and stability and state improvements in Zhell.
+- **Details**:
+  - **Field editor**: each attribute shows as an expandable card (`FieldEditorCard`) with an add dialog per type (`AddFieldDialog`). The type can be changed and options are grouped into behavior, validation and visualization (`FieldConfigurator`, `FieldConfigGroup`).
+  - **Per-type configurators**: reusable components for text, multi-line text, options, date, currency, number, color and document picker, registered in a per-attribute-type registry.
+  - **Default value**: control adapted to each type (`FieldDefaultValueInput`: color picker, switch, option select, amount and currency…).
+  - **`currency` field**: support in form, view and editor with `ZnDataCurrencyInput`, decimals, symbol and currency code; new `color` field with hex-text widget.
+  - **Validations and types**: max length, pattern, numeric min/max and email, URL, phone and hex validation options in `ui-data-*`.
+  - **States and UI**: `PageStatus` component for loading and error states, dropdowns close on Escape and outside click (`useDismissable`), validation error translation (`useValidationErrors`) and panel and header styles.
+  - **Build**: `vite-plugin-pwa` updated to 2.0.0 for Vite 8 compatibility.
+
 ## [0.2.0] - 2026-12-17
 
 ### Español
