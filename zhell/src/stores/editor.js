@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { loadCollection, saveCollection } from '../db/collectionManager.js'
+import { saveCollection } from '../db/collectionManager.js'
+import { readCollection } from './collectionLoad.js'
 import {
   builtinListName,
   createDefaultList,
@@ -16,6 +17,7 @@ import {
   validateSpec
 } from '../helpers/spec.js'
 import { canEditCollection, normalizeRule } from '../helpers/permissions.js'
+import { normalizeFieldType } from '../helpers/fieldKinds.js'
 import { i18n } from '../i18n/index.js'
 import { useCatalogStore } from './catalog.js'
 import { useSessionStore } from './session.js'
@@ -80,12 +82,20 @@ export const useEditorStore = defineStore('editor', () => {
     error.value = ''
     notice.value = ''
     try {
-      const result = await loadCollection(projectName)
-      if (!result.entry || !result.spec) {
+      const result = await readCollection(projectName, {
+        notFoundKey: 'editor.notFound',
+        errorKey: 'editor.loadError'
+      })
+      if (result.status === 'missing') {
         spec.value = null
         entry.value = null
         loadedProjectName.value = null
-        error.value = 'editor.notFound'
+        error.value = result.error
+        return
+      }
+      if (result.status === 'error') {
+        spec.value = null
+        error.value = result.error
         return
       }
       originalProjectName.value = projectName
@@ -94,9 +104,6 @@ export const useEditorStore = defineStore('editor', () => {
       baseline.value = JSON.stringify(result.spec)
       loadedProjectName.value = projectName
       selectedKey.value = 'general'
-    } catch {
-      spec.value = null
-      error.value = 'editor.loadError'
     } finally {
       loading.value = false
     }
@@ -179,6 +186,23 @@ export const useEditorStore = defineStore('editor', () => {
     const duplicate = type.fields.some((field, position) => position !== index && field.key === next.key)
     if (duplicate) return null
 
+    type.fields.splice(index, 1, next)
+    return next
+  }
+
+  /**
+   * Aplica un cambio parcial a un campo por índice. Se usa desde las cards
+   * expandibles del editor: permite editar clave, etiqueta, valor por defecto
+   * y configuración sin exigir que la clave sea válida en cada pulsación
+   * (la validación se muestra al instante y bloquea el guardado).
+   */
+  function patchField(typeId, index, patch) {
+    const type = spec.value?.documentTypes.find((item) => item.id === typeId)
+    const field = type?.fields?.[index]
+    if (!field) return null
+    const next = { ...field, ...patch }
+    if ('key' in patch) next.key = sanitizeFieldKey(patch.key)
+    if ('type' in patch) next.type = normalizeFieldType(patch.type)
     type.fields.splice(index, 1, next)
     return next
   }
@@ -310,6 +334,7 @@ export const useEditorStore = defineStore('editor', () => {
     removeType,
     addField,
     updateField,
+    patchField,
     removeField,
     addList,
     updateList,

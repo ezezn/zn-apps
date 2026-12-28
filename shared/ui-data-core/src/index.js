@@ -80,6 +80,8 @@ export const FieldTypes = Object.freeze({
   RANGE: 'range',
   /** Color hexadecimal (`#RRGGBB`). */
   COLOR: 'color',
+  /** Importe con código de moneda (`{ amount, currency }`). */
+  CURRENCY: 'currency',
   /** Archivo seleccionado / subido. */
   FILE: 'file'
 })
@@ -205,6 +207,50 @@ function isEmptyValue(value) {
     (Array.isArray(value) && value.length === 0)
 }
 
+const CURRENCY_SYMBOLS = Object.freeze({
+  USD: '$',
+  EUR: '€',
+  GBP: '£',
+  JPY: '¥',
+  CNY: '¥',
+  COP: '$',
+  MXN: '$',
+  ARS: '$',
+  CLP: '$',
+  PEN: 'S/',
+  BRL: 'R$'
+})
+
+/** Formatea `{ amount, currency }` según `decimals`, `showSymbol` y `showCode`. */
+function formatCurrencyValue(field, value, emptyText = '—') {
+  const amount = value && typeof value === 'object' ? value.amount : value
+  if (amount === null || amount === undefined || amount === '') return emptyText
+  const numeric = Number(amount)
+  if (!Number.isFinite(numeric)) return String(amount)
+  const code = (value && typeof value === 'object' ? value.currency : field.currency) || 'USD'
+  const decimals = Number.isInteger(field.decimals) && field.decimals >= 0 ? field.decimals : 2
+  let text
+  try {
+    text = new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    }).format(numeric)
+  } catch {
+    text = numeric.toFixed(decimals)
+  }
+  const showSymbol = field.showSymbol !== false
+  const showCode = field.showCode === true
+  const symbol = CURRENCY_SYMBOLS[code] ?? code
+  let result = ''
+  if (showSymbol) {
+    result += symbol
+    if (/[A-Za-z]$/.test(symbol)) result += ' '
+  }
+  result += text
+  if (showCode) result += ` ${code}`
+  return result
+}
+
 /**
  * Texto de presentación de un valor según su configuración de campo.
  *
@@ -227,6 +273,10 @@ export function formatFieldValue(field = {}, value, options = {}) {
 
   if (type === FieldTypes.SELECT) {
     return optionLabel(field.options, value)
+  }
+
+  if (type === FieldTypes.CURRENCY) {
+    return formatCurrencyValue(field, value, emptyText)
   }
 
   if (type === FieldTypes.MULTI_SELECT) {

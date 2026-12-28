@@ -11,11 +11,5 @@ const preference = ref(VALID_PREFERENCES.includes(stored) ? stored : 'system')
  * `ZnApp`, que sigue `prefers-color-scheme`.
  */
 export function useAppTheme() {
-  function setPreference(value) {
-    if (!VALID_PREFERENCES.includes(value)) return
-    preference.value = value
-    settings.theme.preference = value
-  }
-
-  return { preference, setPreference }
+  return { preference }
 }

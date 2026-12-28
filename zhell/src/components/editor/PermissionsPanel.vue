@@ -38,24 +38,20 @@
 <script setup>
 import { computed } from 'vue'
 import { ZnSection } from '@zn-apps/ui-core'
-import { i18n } from '../../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '../../stores/editor.js'
 import { DATA_ACTIONS } from '../../helpers/permissions.js'
 import RuleEditor from './RuleEditor.vue'
 
-const t = (...args) => i18n.global.t(...args)
+const { t } = useI18n()
 const store = useEditorStore()
 const spec = computed(() => store.spec)
 const permissions = computed(() => store.spec?.permissions ?? null)
 </script>
 
-<style scoped>
-.panel {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
+<style scoped src="../../styles/editorPanel.css"></style>
 
+<style scoped>
 .panel__hint {
   margin: 0 0 8px;
   color: var(--md-on-surface-variant);

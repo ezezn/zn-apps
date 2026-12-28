@@ -15,8 +15,8 @@
     "build:icons": "npm run icons"
   },
   "dependencies": {
-    "@zn-apps/settings-core": "*",
     "@zn-apps/pwa-integration": "*",
+    "@zn-apps/settings-core": "*",
     "@zn-apps/ui-about": "*",
     "@zn-apps/ui-core": "*",
     "vue": "^3.5.34",
@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.0",
-    "vite": "^5.0.0",
-    "vite-plugin-pwa": "^0.20.0"
+    "vite": "^8.4.5",
+    "vite-plugin-pwa": "^1.1.0"
   }
 }

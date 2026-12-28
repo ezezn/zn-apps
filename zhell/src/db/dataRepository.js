@@ -63,10 +63,6 @@ export const dataRepository = {
     await documentsTable(projectName).delete(id)
   },
 
-  async removeByType(projectName, typeId) {
-    await documentsTable(projectName).where('typeId').equals(typeId).delete()
-  },
-
   /** Inserta documentos copiados (por ejemplo al renombrar el proyecto). */
   async bulkAdd(projectName, documents) {
     if (!documents.length) return

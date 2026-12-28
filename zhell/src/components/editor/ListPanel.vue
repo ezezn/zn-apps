@@ -127,20 +127,23 @@ import {
   ZnSingleLineText,
   useDialogs
 } from '@zn-apps/ui-core'
-import { i18n } from '../../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '../../stores/editor.js'
+import { useValidationErrors } from '../../composables/useValidationErrors.js'
 import { FILTER_OPERATOR_LIST } from '../../helpers/filters.js'
-import { filterableFields, listDisplayName, OPTION_FIELD_TYPES } from '../../helpers/spec.js'
+import { filterableFields, listDisplayName } from '../../helpers/spec.js'
+import { PREDEFINED_FIELD_KEYS } from '../../helpers/predefinedFields.js'
+import { isBooleanField, isOptionField } from '../../helpers/fieldKinds.js'
 import { operatorNeedsValue } from '../../helpers/documents.js'
 
 const props = defineProps({
   listId: { type: String, required: true }
 })
 
-const t = (...args) => i18n.global.t(...args)
-const locale = computed(() => i18n.global.locale.value)
+const { t, locale } = useI18n()
 const { confirm } = useDialogs()
 const store = useEditorStore()
+const errorFor = useValidationErrors()
 
 const list = computed(() =>
   store.spec?.lists.find((item) => item.id === props.listId) ?? null
@@ -174,10 +177,6 @@ const directionOptions = computed(() => [
   { value: 'desc', label: t('common.sortDesc') }
 ])
 
-function errorFor(key) {
-  const code = store.validationErrors[key]
-  return code ? t(`errors.${code}`) : ''
-}
 
 function fieldLabel(key) {
   const custom = (type.value?.fields ?? []).find((field) => field.key === key)
@@ -186,22 +185,21 @@ function fieldLabel(key) {
 }
 
 function fieldType(key) {
-  const predefined = fields.value.find((field) => field.key === key)
-  if (predefined && ['name', 'createdAt', 'updatedAt', 'createdBy', 'id'].includes(key)) {
-    return predefined.type
+  if (PREDEFINED_FIELD_KEYS.includes(key)) {
+    return fields.value.find((field) => field.key === key)?.type ?? 'text'
   }
   return type.value?.fields.find((field) => field.key === key)?.type ?? 'text'
 }
 
 function valueOptions(key) {
   const fieldTypeValue = fieldType(key)
-  if (fieldTypeValue === 'switch' || fieldTypeValue === 'checkbox') {
+  if (isBooleanField(fieldTypeValue)) {
     return [
       { value: 'true', label: t('common.yes') },
       { value: 'false', label: t('common.no') }
     ]
   }
-  if (OPTION_FIELD_TYPES.includes(fieldTypeValue)) {
+  if (isOptionField(fieldTypeValue)) {
     const options = type.value?.fields.find((field) => field.key === key)?.options ?? []
     return options.map((option) => ({ value: option.value, label: option.label }))
   }
@@ -210,7 +208,7 @@ function valueOptions(key) {
 
 function hasValueOptions(key) {
   const fieldTypeValue = fieldType(key)
-  return ['switch', 'checkbox'].includes(fieldTypeValue) || OPTION_FIELD_TYPES.includes(fieldTypeValue)
+  return isBooleanField(fieldTypeValue) || isOptionField(fieldTypeValue)
 }
 
 async function askRemoveList() {
@@ -224,13 +222,9 @@ async function askRemoveList() {
 }
 </script>
 
-<style scoped>
-.panel {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
+<style scoped src="../../styles/editorPanel.css"></style>
 
+<style scoped>
 .panel__hint {
   margin: 0 0 12px;
   color: var(--md-on-surface-variant);
@@ -242,12 +236,6 @@ async function askRemoveList() {
   margin: 0;
   color: var(--md-on-surface-variant);
   font-size: 0.875rem;
-}
-
-.form-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
 
 .filter-list {
@@ -271,12 +259,6 @@ async function askRemoveList() {
 
 .filters-actions {
   padding-top: 12px;
-}
-
-.danger-zone {
-  display: flex;
-  justify-content: flex-start;
-  padding: 8px 16px 24px;
 }
 
 @media (max-width: 640px) {

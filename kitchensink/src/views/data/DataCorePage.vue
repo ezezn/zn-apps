@@ -88,6 +88,13 @@ const samples = computed(() => [
     )
   },
   {
+    label: 'currency · salario',
+    value: formatFieldValue(
+      { type: FieldTypes.CURRENCY, showCode: true },
+      dataDemoValue.profile.salary
+    )
+  },
+  {
     label: 'vacío',
     value: formatFieldValue({ type: FieldTypes.TEXT }, null, { emptyText: 'Sin dato' })
   }

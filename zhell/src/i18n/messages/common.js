@@ -99,7 +99,17 @@ export const messages = {
       keyReserved: 'The key is reserved for a predefined attribute',
       keyDuplicate: 'Another attribute already uses this key',
       labelRequired: 'The label is required',
-      optionsRequired: 'Add at least one option'
+      optionsRequired: 'Add at least one option',
+      pattern: 'The value does not match the required pattern',
+      email: 'Enter a valid email address',
+      url: 'Enter a valid URL',
+      phone: 'Enter a valid phone number',
+      maxLength: 'The value is too long',
+      integer: 'Enter a whole number',
+      negative: 'Negative values are not allowed',
+      min: 'The value is below the minimum',
+      max: 'The value is above the maximum',
+      hex: 'Enter a valid hexadecimal color (#RRGGBB)'
     },
     pwa: {
       installTitle: 'Install Zhell',
@@ -210,7 +220,17 @@ export const messages = {
       keyReserved: 'La clave está reservada para un atributo predefinido',
       keyDuplicate: 'Otro atributo ya usa esta clave',
       labelRequired: 'La etiqueta es obligatoria',
-      optionsRequired: 'Agrega al menos una opción'
+      optionsRequired: 'Agrega al menos una opción',
+      pattern: 'El valor no cumple el patrón requerido',
+      email: 'Escribe un correo electrónico válido',
+      url: 'Escribe una URL válida',
+      phone: 'Escribe un teléfono válido',
+      maxLength: 'El valor es demasiado largo',
+      integer: 'Escribe un número entero',
+      negative: 'No se permiten valores negativos',
+      min: 'El valor es menor que el mínimo',
+      max: 'El valor es mayor que el máximo',
+      hex: 'Escribe un color hexadecimal válido (#RRGGBB)'
     },
     pwa: {
       installTitle: 'Instalar Zhell',

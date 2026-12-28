@@ -53,7 +53,8 @@ Methods: `save()`, `cancel()`, `reset()`, `clear()`, and `value` (current draft)
 8. `multi-select` and `list` edit values with MD3 chips; chips inherit `size`.
 9. `richtext` renders the Markdown rich text editor; the stored value is still a Markdown string.
 10. `file` fields use the `@zn-apps/ui-file` selector: one `{ url, mimeType, name, size? }` object, or an array with `multiple`. Optional `accept`, `layout` (`list`/`grid`), `preview`, `downloadable` and `autoBase64` are read from the field. File fields have their own box, so `variant`/`size` do not apply.
-11. Any new field capability must also exist in the view and the editor.
+11. `currency` fields store `{ amount, currency }`; the input edits the amount and the currency code. `currencyLabel` names the code field and `decimals` sets its display precision.
+12. Any new field capability must also exist in the view and the editor.
 
 ## Demo and tests
 

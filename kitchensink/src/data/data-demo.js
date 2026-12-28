@@ -48,6 +48,15 @@ export const dataDemoSchema = {
           label: 'Fecha de alta'
         },
         {
+          path: 'profile.salary',
+          type: 'currency',
+          label: 'Salario',
+          description: 'Importe con código de moneda; se muestra con dos decimales.',
+          currency: 'EUR',
+          decimals: 2,
+          showCode: true
+        },
+        {
           path: 'profile.bio',
           type: 'textarea',
           label: 'Biografía',
@@ -175,6 +184,7 @@ export const dataDemoValue = {
     email: 'ada@example.com',
     role: 'admin',
     joined: '2026-01-15',
+    salary: { amount: 4500.5, currency: 'EUR' },
     bio: 'Matemática y escritora. Primera programadora de la historia.',
     notes: '## Notas\n\nTexto **enriquecido** con *énfasis*, <u>subrayado</u> y ~~tachado~~.\n\n| Campo | Valor |\n| --- | :---: |\n| Estado | **Activo** |\n| Rol | Editor |'
   },

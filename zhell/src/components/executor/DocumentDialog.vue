@@ -28,12 +28,13 @@ import { computed, ref, watch } from 'vue'
 import { ZnButton, ZnDialog } from '@zn-apps/ui-core'
 import { ZnDataForm } from '@zn-apps/ui-data-form'
 import { clone } from '@zn-apps/ui-data-core'
-import { i18n } from '../../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import {
   buildDocumentFormSchema,
   createDocumentDraft,
   validateDocument
 } from '../../helpers/documents.js'
+import { useExecutorStore } from '../../stores/executor.js'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -44,7 +45,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'submit'])
-const t = (...args) => i18n.global.t(...args)
+const { t } = useI18n()
+const store = useExecutorStore()
 
 const formRef = ref(null)
 const draft = ref({ name: '', data: {} })
@@ -58,6 +60,7 @@ const schema = computed(() =>
   buildDocumentFormSchema({
     type: props.type,
     t,
+    resolveOptions: store.resolveOptions,
     errors: Object.fromEntries(
       Object.entries(errors.value).map(([path, code]) => [path, code ? t(`errors.${code}`) : ''])
     )

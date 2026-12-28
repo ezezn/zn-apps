@@ -23,6 +23,8 @@
     "description",
     "edit",
     "error",
+    "expand_less",
+    "expand_more",
     "folder",
     "inbox",
     "list",

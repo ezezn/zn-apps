@@ -57,14 +57,15 @@
 <script setup>
 import { computed } from 'vue'
 import { ZnMultilineText, ZnSection, ZnSingleLineText } from '@zn-apps/ui-core'
-import { i18n } from '../../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '../../stores/editor.js'
+import { useValidationErrors } from '../../composables/useValidationErrors.js'
 import { sanitizeProjectName } from '../../helpers/projectName.js'
 import { formatDateTime } from '../../helpers/format.js'
 
-const t = (...args) => i18n.global.t(...args)
-const locale = computed(() => i18n.global.locale.value)
+const { t, locale } = useI18n()
 const store = useEditorStore()
+const errorFor = useValidationErrors()
 const spec = computed(() => store.spec)
 
 const projectNameHint = computed(() => {
@@ -76,30 +77,16 @@ const projectNameHint = computed(() => {
   return t('editor.projectNameHint')
 })
 
-function errorFor(key) {
-  const code = store.validationErrors[key]
-  return code ? t(`errors.${code}`) : ''
-}
 </script>
 
-<style scoped>
-.panel {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
+<style scoped src="../../styles/editorPanel.css"></style>
 
+<style scoped>
 .panel__hint {
   margin: 0 0 8px;
   color: var(--md-on-surface-variant);
   font-size: 0.875rem;
   line-height: 1.5;
-}
-
-.form-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
 
 .meta-item {

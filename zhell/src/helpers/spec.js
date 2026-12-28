@@ -19,59 +19,32 @@ import {
   isValidProjectName
 } from './projectName.js'
 import { createPermissions, normalizePermissions } from './permissions.js'
-import { normalizeFilters, normalizeSort, normalizeFilter } from './filters.js'
+import { PREDEFINED_FIELDS, normalizeFilters, normalizeSort, normalizeFilter } from './filters.js'
 import {
-  AttributeTypes,
   SUPPORTED_ATTRIBUTE_TYPES,
-  ATTRIBUTE_TYPE_TO_FIELD_TYPE,
   getAttributeTypeConfig,
-  isBuiltinAttributeType,
-  attributeTypeToFieldType,
   normalizeAttributeConfig
 } from './attributeTypes.js'
+import {
+  LEGACY_FIELD_TYPES,
+  isBooleanField,
+  isCurrencyField,
+  isMultiValueField,
+  isNumericField,
+  isOptionField,
+  normalizeFieldType
+} from './fieldKinds.js'
 
 export const SPEC_VERSION = 1
 
 export const DEFAULT_TYPE_ID = 'documentos'
 export const DEFAULT_LIST_PREFIX = 'default-'
 
-/** Tipos de campo de `ui-data-*` ofrecidos por el editor de Zhell. */
-export const SUPPORTED_FIELD_TYPES = Object.freeze([
-  FieldTypes.TEXT,
-  FieldTypes.TEXTAREA,
-  FieldTypes.EMAIL,
-  FieldTypes.PHONE,
-  FieldTypes.NUMBER,
-  FieldTypes.DATE,
-  FieldTypes.TIME,
-  FieldTypes.DATETIME,
-  FieldTypes.SELECT,
-  FieldTypes.MULTI_SELECT,
-  FieldTypes.LIST,
-  FieldTypes.SWITCH,
-  FieldTypes.CHECKBOX,
-  FieldTypes.COLOR
-])
-
-export const OPTION_FIELD_TYPES = Object.freeze([
-  FieldTypes.SELECT,
-  FieldTypes.MULTI_SELECT
-])
+/** Tipos de campo de `ui-data-*` legacy que el editor todavía normaliza. */
+export const SUPPORTED_FIELD_TYPES = LEGACY_FIELD_TYPES
 
 /** Tipos de atributo (nuevo sistema) ofrecidos por el editor de Zhell. */
-export const SUPPORTED_ATTRIBUTE_TYPES_REEXPORT = SUPPORTED_ATTRIBUTE_TYPES
-export { AttributeTypes, SUPPORTED_ATTRIBUTE_TYPES, ATTRIBUTE_TYPE_TO_FIELD_TYPE, attributeTypeToFieldType, getAttributeTypeConfig, normalizeAttributeConfig }
-
-/** Tipos de atributo que requieren opciones. */
-export const OPTION_ATTRIBUTE_TYPES = Object.freeze([
-  'single-option',
-  'multi-option'
-])
-
-/** Indica si un tipo es un tipo de atributo (nuevo sistema) o un FieldTypes legacy. */
-export function isAttributeType(type) {
-  return SUPPORTED_ATTRIBUTE_TYPES.includes(type)
-}
+export { SUPPORTED_ATTRIBUTE_TYPES, getAttributeTypeConfig, normalizeAttributeConfig }
 
 /** Claves que no pueden usarse como atributo custom (ya existen como predefinidos). */
 export const RESERVED_FIELD_KEYS = Object.freeze([
@@ -164,28 +137,22 @@ export function normalizeOptions(options) {
   return result
 }
 
-export function createField({ key, label = '', type = FieldTypes.TEXT, required = false, defaultValue = '', options = [] } = {}) {
+export function createField({ key, label = '', type = FieldTypes.TEXT, required = false, defaultValue = '', options = [], config } = {}) {
   return normalizeField({
     key: key ?? '',
     label,
     type,
     required,
     defaultValue,
-    options
+    options,
+    config
   })
 }
 
 export function normalizeField(field) {
-  let type = field?.type
-  if (SUPPORTED_ATTRIBUTE_TYPES.includes(type)) {
-    // keep attribute type
-  } else if (SUPPORTED_FIELD_TYPES.includes(type)) {
-    // legacy field type, keep
-  } else {
-    type = FieldTypes.TEXT
-  }
+  const type = normalizeFieldType(field?.type)
   const key = sanitizeFieldKey(field?.key)
-  const hasOptions = OPTION_ATTRIBUTE_TYPES.includes(type) || OPTION_FIELD_TYPES.includes(type)
+  const hasOptions = isOptionField(type)
   const normalized = {
     key,
     label: String(field?.label ?? '').trim(),
@@ -203,17 +170,17 @@ export function normalizeField(field) {
 
 function normalizeDefaultValue(value, type) {
   if (value === null || value === undefined) return ''
-  if (type === 'switch' || type === 'checkbox' || type === FieldTypes.SWITCH || type === FieldTypes.CHECKBOX) return Boolean(value)
-  if (type === 'number' || type === FieldTypes.NUMBER) {
+  if (isBooleanField(type)) return Boolean(value)
+  if (isNumericField(type)) {
     if (value === '') return ''
     const number = Number(value)
     return Number.isFinite(number) ? number : ''
   }
-  if (type === 'multi-option' || type === FieldTypes.MULTI_SELECT) {
+  if (isMultiValueField(type)) {
     if (Array.isArray(value)) return value.map((item) => String(item))
     return []
   }
-  if (type === 'currency') {
+  if (isCurrencyField(type)) {
     if (value && typeof value === 'object') return value
     return ''
   }
@@ -396,17 +363,10 @@ export function createSpec({
 
 /** Campos disponibles para construir filtros de una lista de un tipo. */
 export function filterableFields(type) {
-  const predefined = [
-    { key: 'name', type: FieldTypes.TEXT },
-    { key: 'createdAt', type: FieldTypes.DATETIME },
-    { key: 'updatedAt', type: FieldTypes.DATETIME },
-    { key: 'createdBy', type: FieldTypes.TEXT },
-    { key: 'id', type: FieldTypes.NUMBER }
-  ]
   const custom = Array.isArray(type?.fields)
     ? type.fields.map((field) => ({ key: field.key, type: field.type }))
     : []
-  return [...predefined, ...custom]
+  return [...PREDEFINED_FIELDS, ...custom]
 }
 
 /**
@@ -442,8 +402,7 @@ export function validateSpec(spec, { existingNames = [], originalProjectName = n
       else if (keys.has(field.key)) errors[`${base}:key`] = 'duplicate'
       if (field.key) keys.add(field.key)
       if (!String(field.label ?? '').trim()) errors[`${base}:label`] = 'required'
-      const isOptionType = OPTION_FIELD_TYPES.includes(field.type) || OPTION_ATTRIBUTE_TYPES.includes(field.type)
-      if (isOptionType && (!Array.isArray(field.options) || field.options.length === 0)) {
+      if (isOptionField(field.type) && (!Array.isArray(field.options) || field.options.length === 0)) {
         errors[`${base}:options`] = 'required'
       }
     }

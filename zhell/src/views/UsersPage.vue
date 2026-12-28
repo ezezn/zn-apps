@@ -107,11 +107,11 @@ import {
   ZnSelect,
   ZnSingleLineText
 } from '@zn-apps/ui-core'
-import { i18n } from '../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { useSessionStore } from '../stores/session.js'
 import { USER_ROLES } from '../helpers/users.js'
 
-const t = (...args) => i18n.global.t(...args)
+const { t } = useI18n()
 const router = useRouter()
 const session = useSessionStore()
 

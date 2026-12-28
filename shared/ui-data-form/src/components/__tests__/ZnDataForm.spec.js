@@ -179,6 +179,33 @@ describe('ZnDataForm', () => {
     expect(wrapper.emitted('update:modelValue').at(-1)[0]).toMatchObject({ accent: '#00FF00' })
   })
 
+  it('renderiza el tipo currency y emite importe con código', async () => {
+    const currencySchema = {
+      sections: [
+        { fields: [{ path: 'total', type: 'currency', label: 'Total', currencyLabel: 'Moneda' }] }
+      ]
+    }
+
+    const wrapper = mount(ZnDataForm, {
+      props: {
+        schema: currencySchema,
+        modelValue: { total: { amount: 12.5, currency: 'EUR' } },
+        live: true,
+        showActions: false
+      }
+    })
+
+    const amount = wrapper.find('.zn-currency-input__amount')
+    expect(amount.element.value).toBe('12.5')
+    expect(wrapper.find('.zn-currency-input__code').element.value).toBe('EUR')
+
+    await amount.setValue('20')
+
+    expect(wrapper.emitted('update:modelValue').at(-1)[0]).toMatchObject({
+      total: { amount: 20, currency: 'EUR' }
+    })
+  })
+
   it('acepta variant y size como props del formulario', () => {
     const wrapper = mount(ZnDataForm, {
       props: { schema, modelValue: {}, variant: 'filled', size: 'large' }

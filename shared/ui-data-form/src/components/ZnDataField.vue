@@ -18,6 +18,7 @@ import {
 import { ZnRichTextEditor } from '@zn-apps/ui-data-richtext'
 import ZnDataListInput from './ZnDataListInput.vue'
 import ZnDataFileInput from './ZnDataFileInput.vue'
+import ZnDataCurrencyInput from './ZnDataCurrencyInput.vue'
 import {
   FieldTypes,
   fieldSpan,
@@ -72,7 +73,9 @@ const componentType = computed(() => {
     case FieldTypes.LIST:
       return ZnDataListInput
     case FieldTypes.COLOR:
-      return ZnColorInput
+      return props.field.widget === 'hex-text' ? ZnSingleLineText : ZnColorInput
+    case FieldTypes.CURRENCY:
+      return ZnDataCurrencyInput
     case FieldTypes.FILE:
       return ZnDataFileInput
     case FieldTypes.RICHTEXT:
@@ -120,6 +123,7 @@ const STYLED_TYPES = new Set([
   FieldTypes.MULTI_SELECT,
   FieldTypes.LIST,
   FieldTypes.COLOR,
+  FieldTypes.CURRENCY,
   FieldTypes.RICHTEXT
 ])
 
@@ -182,8 +186,19 @@ const componentProps = computed(() => {
     case FieldTypes.TIME:
     case FieldTypes.DATETIME:
       return { ...base, min: field.min, max: field.max, step: field.step }
+    case FieldTypes.CURRENCY:
+      return {
+        ...base,
+        currency: field.currency,
+        currencyLabel: field.currencyLabel,
+        decimals: field.decimals
+      }
+    case FieldTypes.COLOR:
+      return field.widget === 'hex-text'
+        ? { ...base, maxlength: field.maxlength, autocomplete: 'off' }
+        : { ...base }
     default:
-      return { ...base, maxlength: field.maxlength, autocomplete: field.autocomplete }
+      return { ...base, maxlength: field.maxlength, autocomplete: field.autocomplete, pattern: field.pattern }
   }
 })
 
@@ -214,6 +229,10 @@ const value = computed({
         : props.modelValue == null
           ? []
           : [props.modelValue]
+    }
+    if (type.value === FieldTypes.CURRENCY) {
+      const value = props.modelValue && typeof props.modelValue === 'object' ? props.modelValue : {}
+      return { amount: value.amount ?? 0, currency: value.currency ?? 'USD' }
     }
     if (type.value === FieldTypes.RANGE && props.modelValue == null) return 0
     return props.modelValue

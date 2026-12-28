@@ -38,7 +38,7 @@
       <template #title>
         <div class="section-title">
           <h2 class="section-title__text">{{ t('editor.customTitle') }}</h2>
-          <ZnButton variant="tonal" @click="openCreate">
+          <ZnButton variant="tonal" @click="addDialogOpen = true">
             <template #icon>
               <ZnIcon name="add" :size="18" />
             </template>
@@ -54,42 +54,21 @@
         icon="view_list"
         :title="t('editor.customEmpty')"
         :action-label="t('editor.addField')"
-        @action="openCreate"
+        @action="addDialogOpen = true"
       />
 
-      <ul v-else class="attribute-list">
-        <li v-for="field in type.fields" :key="field.key" class="attribute-row">
-          <span class="attribute-row__main">
-            <span class="attribute-row__label">{{ field.label || field.key }}</span>
-            <code class="attribute-row__key">{{ field.key }}</code>
-            <ZnChip
-              v-if="field.required"
-              variant="assist"
-              size="small"
-              :label="t('editor.fieldRequired')"
-            />
-          </span>
-          <span class="attribute-row__type">{{ t(`editor.fieldTypes.${field.type}`) }}</span>
-          <span class="attribute-row__actions">
-            <ZnButton
-              variant="text"
-              icon-only
-              :aria-label="t('common.edit')"
-              :title="t('common.edit')"
-              @click="openEdit(field)"
-            >
-              <ZnIcon name="edit" :size="20" />
-            </ZnButton>
-            <ZnButton
-              variant="text"
-              icon-only
-              :aria-label="t('common.delete')"
-              :title="t('common.delete')"
-              @click="askRemoveField(field)"
-            >
-              <ZnIcon name="delete" :size="20" />
-            </ZnButton>
-          </span>
+      <ul v-else class="field-list">
+        <li v-for="(field, index) in type.fields" :key="index">
+          <FieldEditorCard
+            :type-id="type.id"
+            :field="field"
+            :index="index"
+            :expanded="isExpanded(index)"
+            :lists="store.spec.lists"
+            :document-types="store.spec.documentTypes"
+            @toggle="toggle(index)"
+            @remove="askRemoveField(field, index)"
+          />
         </li>
       </ul>
     </ZnSection>
@@ -103,12 +82,7 @@
       </ZnButton>
     </div>
 
-    <FieldDialog
-      v-model="dialogOpen"
-      :field="editingField"
-      :type="type"
-      @submit="submitField"
-    />
+    <AddFieldDialog v-model="addDialogOpen" @select="addFieldOfType" />
   </div>
 </template>
 
@@ -116,68 +90,79 @@
 import { computed, ref, watch } from 'vue'
 import {
   ZnButton,
-  ZnChip,
   ZnIcon,
   ZnMultilineText,
   ZnSection,
   ZnSingleLineText,
   useDialogs
 } from '@zn-apps/ui-core'
-import { i18n } from '../../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '../../stores/editor.js'
+import { useValidationErrors } from '../../composables/useValidationErrors.js'
 import { PREDEFINED_ATTRIBUTES } from '../../helpers/documents.js'
+import { getAttributeTypeConfig, normalizeAttributeConfig } from '../../helpers/attributeTypes.js'
 import EmptyState from '../EmptyState.vue'
-import FieldDialog from './FieldDialog.vue'
+import AddFieldDialog from './AddFieldDialog.vue'
+import FieldEditorCard from './FieldEditorCard.vue'
 
 const props = defineProps({
   typeId: { type: String, required: true }
 })
 
-const t = (...args) => i18n.global.t(...args)
+const { t } = useI18n()
 const { confirm } = useDialogs()
 const store = useEditorStore()
+const errorFor = useValidationErrors()
 
 const type = computed(() =>
   store.spec?.documentTypes.find((item) => item.id === props.typeId) ?? null
 )
 
-const dialogOpen = ref(false)
-const editingField = ref(null)
+const addDialogOpen = ref(false)
+const expandedIndices = ref(new Set())
 
 watch(() => props.typeId, () => {
-  dialogOpen.value = false
-  editingField.value = null
+  addDialogOpen.value = false
+  expandedIndices.value = new Set()
 })
 
-function errorFor(key) {
-  const code = store.validationErrors[key]
-  return code ? t(`errors.${code}`) : ''
+function isExpanded(index) {
+  return expandedIndices.value.has(index)
+}
+
+function toggle(index) {
+  const next = new Set(expandedIndices.value)
+  if (next.has(index)) next.delete(index)
+  else next.add(index)
+  expandedIndices.value = next
+}
+
+function addFieldOfType(fieldType) {
+  if (!type.value) return
+  const defaults = getAttributeTypeConfig(fieldType)
+  const field = store.addField(props.typeId, {
+    key: fieldType,
+    label: t(`editor.fieldTypes.${fieldType}`),
+    type: fieldType,
+    required: false,
+    defaultValue: defaults?.default ?? '',
+    options: [],
+    config: normalizeAttributeConfig(fieldType)
+  })
+  if (!field) return
+  const index = type.value.fields.indexOf(field)
+  if (index >= 0) {
+    const next = new Set(expandedIndices.value)
+    next.add(index)
+    expandedIndices.value = next
+  }
 }
 
 function predefinedLabel(key) {
   return t(`common.fields.${key}`)
 }
 
-function openCreate() {
-  editingField.value = null
-  dialogOpen.value = true
-}
-
-function openEdit(field) {
-  editingField.value = field
-  dialogOpen.value = true
-}
-
-function submitField(payload) {
-  if (editingField.value) {
-    store.updateField(props.typeId, editingField.value.key, payload)
-  } else {
-    store.addField(props.typeId, payload)
-  }
-  editingField.value = null
-}
-
-async function askRemoveField(field) {
+async function askRemoveField(field, index) {
   const accepted = await confirm(
     t('editor.deleteFieldMessage', { label: field.label || field.key }),
     {
@@ -188,6 +173,12 @@ async function askRemoveField(field) {
   )
   if (!accepted) return
   store.removeField(props.typeId, field.key)
+  const next = new Set()
+  for (const position of expandedIndices.value) {
+    if (position < index) next.add(position)
+    else if (position > index) next.add(position - 1)
+  }
+  expandedIndices.value = next
 }
 
 async function askRemoveType() {
@@ -201,24 +192,14 @@ async function askRemoveType() {
 }
 </script>
 
-<style scoped>
-.panel {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
+<style scoped src="../../styles/editorPanel.css"></style>
 
+<style scoped>
 .panel__hint {
   margin: 0 0 12px;
   color: var(--md-on-surface-variant);
   font-size: 0.875rem;
   line-height: 1.5;
-}
-
-.form-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
 
 .section-title {
@@ -236,7 +217,8 @@ async function askRemoveType() {
   font-weight: 500;
 }
 
-.attribute-list {
+.attribute-list,
+.field-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -285,11 +267,6 @@ async function askRemoveType() {
   color: var(--md-on-surface-variant);
   font-size: 0.8125rem;
   white-space: nowrap;
-}
-
-.attribute-row__actions {
-  display: flex;
-  gap: 4px;
 }
 
 .danger-zone {

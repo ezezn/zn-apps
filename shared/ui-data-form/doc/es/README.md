@@ -53,7 +53,8 @@ Métodos: `save()`, `cancel()`, `reset()`, `clear()` y `value` (borrador actual)
 8. `multi-select` y `list` editan valores con chips MD3; los chips heredan `size`.
 9. `richtext` renderiza el editor de texto enriquecido; el valor guardado sigue siendo un string Markdown.
 10. Los campos `file` usan el selector de `@zn-apps/ui-file`: un objeto `{ url, mimeType, name, size? }` o un array con `multiple`. Se leen del campo `accept`, `layout` (`list`/`grid`), `preview`, `downloadable` y `autoBase64`. Los campos de archivo tienen su propio contenedor, así que `variant`/`size` no aplican.
-11. Toda capacidad nueva de un campo debe existir también en la vista y en el editor.
+11. Los campos `currency` guardan `{ amount, currency }`; el input edita el importe y el código de moneda. `currencyLabel` nombra el campo del código y `decimals` fija la precisión al mostrarlo.
+12. Toda capacidad nueva de un campo debe existir también en la vista y en el editor.
 
 ## Demo y tests
 

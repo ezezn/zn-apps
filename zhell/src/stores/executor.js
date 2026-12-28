@@ -1,19 +1,17 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { loadCollection } from '../db/collectionManager.js'
-import {
-  createDocument,
-  deleteDocument as deleteDocumentRecord,
-  listDocuments,
-  updateDocument as updateDocumentRecord
-} from '../db/collectionExecutor.js'
+import { readCollection } from './collectionLoad.js'
+import { dataRepository } from '../db/dataRepository.js'
 import { applyList } from '../helpers/filters.js'
 import {
   normalizeDocumentInput,
   nowIso,
+  resolveFieldOptions,
   validateDocument
 } from '../helpers/documents.js'
-import { canUseData, canViewCollection } from '../helpers/permissions.js'
+import { normalizeAttributeConfig } from '../helpers/attributeTypes.js'
+import { isAttributeField } from '../helpers/fieldKinds.js'
+import { DATA_ACTIONS, canUseData, canViewCollection } from '../helpers/permissions.js'
 import { useSessionStore } from './session.js'
 
 /**
@@ -35,6 +33,8 @@ export const useExecutorStore = defineStore('executor', () => {
   const selectedListId = ref(null)
 
   const documents = ref([])
+  /** Documentos cargados por tipo para resolver opciones de listas y selectores. */
+  const documentsByType = ref({})
   const documentsLoading = ref(false)
   const saving = ref(false)
   const docError = ref('')
@@ -45,10 +45,15 @@ export const useExecutorStore = defineStore('executor', () => {
     ? { createdBy: spec.value.createdBy, permissions: spec.value.permissions }
     : null)
 
-  const canRead = computed(() => Boolean(context.value) && canUseData(context.value, 'read', sessionStore.user))
-  const canCreate = computed(() => Boolean(context.value) && canUseData(context.value, 'create', sessionStore.user))
-  const canUpdate = computed(() => Boolean(context.value) && canUseData(context.value, 'update', sessionStore.user))
-  const canDelete = computed(() => Boolean(context.value) && canUseData(context.value, 'delete', sessionStore.user))
+  /** Acceso a datos por acción (`read` | `create` | `update` | `delete`). */
+  const dataAccess = computed(() => Object.fromEntries(
+    DATA_ACTIONS.map((action) => [action, canUseData(context.value, action, sessionStore.user)])
+  ))
+
+  const canRead = computed(() => dataAccess.value.read)
+  const canCreate = computed(() => dataAccess.value.create)
+  const canUpdate = computed(() => dataAccess.value.update)
+  const canDelete = computed(() => dataAccess.value.delete)
 
   const selectedType = computed(() =>
     types.value.find((type) => type.id === selectedTypeId.value) ?? null
@@ -70,12 +75,19 @@ export const useExecutorStore = defineStore('executor', () => {
     error.value = ''
     docError.value = ''
     try {
-      const result = await loadCollection(name)
-      if (!result.entry || !result.spec) {
+      const result = await readCollection(name, {
+        notFoundKey: 'executor.notFound',
+        errorKey: 'executor.loadError'
+      })
+      if (result.status === 'missing') {
         entry.value = null
         spec.value = null
         loadedProjectName.value = null
-        error.value = 'executor.notFound'
+        error.value = result.error
+        return
+      }
+      if (result.status === 'error') {
+        error.value = result.error
         return
       }
       projectName.value = name
@@ -87,9 +99,9 @@ export const useExecutorStore = defineStore('executor', () => {
         || !canRead.value) {
         return
       }
+      documentsByType.value = {}
       selectInitial()
-    } catch {
-      error.value = 'executor.loadError'
+      ensureOptionsData()
     } finally {
       loading.value = false
     }
@@ -113,12 +125,12 @@ export const useExecutorStore = defineStore('executor', () => {
     const list = lists.value.find((item) => item.id === listId)
     if (!list) return
     selectedListId.value = list.id
-    if (selectedTypeId.value !== list.typeId) {
-      selectedTypeId.value = list.typeId
-      loadDocuments()
-    } else {
-      loadDocuments()
-    }
+    selectedTypeId.value = list.typeId
+    loadDocuments()
+  }
+
+  function setDocumentsForType(typeId, list) {
+    documentsByType.value = { ...documentsByType.value, [typeId]: list }
   }
 
   async function loadDocuments() {
@@ -126,16 +138,69 @@ export const useExecutorStore = defineStore('executor', () => {
       documents.value = []
       return
     }
+    const typeId = selectedTypeId.value
     documentsLoading.value = true
     docError.value = ''
     try {
-      documents.value = await listDocuments(loadedProjectName.value, selectedTypeId.value)
-      // Descarta selección de documento si ya no existe en la lista.
+      documents.value = await dataRepository.listByType(loadedProjectName.value, typeId)
+      setDocumentsForType(typeId, documents.value)
     } catch {
       docError.value = 'executor.loadError'
     } finally {
       documentsLoading.value = false
     }
+  }
+
+  async function ensureDocumentsForType(typeId) {
+    if (!loadedProjectName.value || !typeId) return []
+    if (Array.isArray(documentsByType.value[typeId])) return documentsByType.value[typeId]
+    try {
+      const list = await dataRepository.listByType(loadedProjectName.value, typeId)
+      setDocumentsForType(typeId, list)
+      return list
+    } catch {
+      return []
+    }
+  }
+
+  /** Tipos de documento referenciados por fuentes de opciones y selectores. */
+  function referencedTypeIds() {
+    const ids = new Set()
+    const currentSpec = spec.value
+    if (!currentSpec) return ids
+    for (const type of currentSpec.documentTypes ?? []) {
+      for (const field of type.fields ?? []) {
+        if (!isAttributeField(field.type)) continue
+        const config = normalizeAttributeConfig(field.type, field.config)
+        if (field.type === 'single-option' || field.type === 'multi-option') {
+          if (config?.behavior?.source === 'list' && config.behavior.listId) {
+            const list = (currentSpec.lists ?? []).find((item) => item.id === config.behavior.listId)
+            if (list) ids.add(list.typeId)
+          }
+        } else if (field.type === 'document-picker') {
+          if (config?.behavior?.listId) {
+            const list = (currentSpec.lists ?? []).find((item) => item.id === config.behavior.listId)
+            if (list) ids.add(list.typeId)
+          } else {
+            const allowed = Array.isArray(config?.behavior?.documentTypes) ? config.behavior.documentTypes : []
+            if (allowed.length > 0) allowed.forEach((typeId) => ids.add(typeId))
+            else (currentSpec.documentTypes ?? []).forEach((item) => ids.add(item.id))
+          }
+        }
+      }
+    }
+    return ids
+  }
+
+  function ensureOptionsData() {
+    return Promise.all([...referencedTypeIds()].map((typeId) => ensureDocumentsForType(typeId)))
+  }
+
+  function resolveOptions(field) {
+    return resolveFieldOptions(field, {
+      spec: spec.value,
+      documentsByType: documentsByType.value
+    })
   }
 
   async function createDocumentFromDraft(draft) {
@@ -147,13 +212,14 @@ export const useExecutorStore = defineStore('executor', () => {
     docError.value = ''
     try {
       const payload = normalizeDocumentInput(draft, selectedType.value)
-      const created = await createDocument(
+      const created = await dataRepository.create(
         loadedProjectName.value,
         selectedType.value.id,
         payload,
         { user: sessionStore.user, now: nowIso() }
       )
       documents.value = [...documents.value, created]
+      setDocumentsForType(selectedType.value.id, documents.value)
       return { ok: true, document: created }
     } catch {
       docError.value = 'executor.saveError'
@@ -172,9 +238,10 @@ export const useExecutorStore = defineStore('executor', () => {
     docError.value = ''
     try {
       const payload = normalizeDocumentInput(draft, selectedType.value)
-      const updated = await updateDocumentRecord(loadedProjectName.value, id, payload, nowIso())
+      const updated = await dataRepository.update(loadedProjectName.value, id, payload, nowIso())
       if (!updated) return { ok: false, errors: null }
       documents.value = documents.value.map((document) => document.id === id ? updated : document)
+      setDocumentsForType(selectedType.value.id, documents.value)
       return { ok: true, document: updated }
     } catch {
       docError.value = 'executor.saveError'
@@ -189,8 +256,9 @@ export const useExecutorStore = defineStore('executor', () => {
     saving.value = true
     docError.value = ''
     try {
-      await deleteDocumentRecord(loadedProjectName.value, id)
+      await dataRepository.remove(loadedProjectName.value, id)
       documents.value = documents.value.filter((document) => document.id !== id)
+      setDocumentsForType(selectedType.value.id, documents.value)
       return true
     } catch {
       docError.value = 'executor.removeError'
@@ -209,6 +277,7 @@ export const useExecutorStore = defineStore('executor', () => {
     selectedTypeId,
     selectedListId,
     documents,
+    documentsByType,
     documentsLoading,
     saving,
     docError,
@@ -228,6 +297,9 @@ export const useExecutorStore = defineStore('executor', () => {
     selectType,
     selectList,
     loadDocuments,
+    ensureDocumentsForType,
+    ensureOptionsData,
+    resolveOptions,
     createDocumentFromDraft,
     updateDocumentFromDraft,
     removeDocument

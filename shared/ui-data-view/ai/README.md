@@ -37,6 +37,7 @@ Per-field: `labelPosition`, `size`, `span` (`zn-span-N`, clamped to `section.lay
 | `multi-select` / `list` / any array | MD3 `ZnChip variant="input"` group inheriting `size`; `emptyText` when empty |
 | `richtext` | `ZnRichTextView` (Markdown → HTML5: headings, inline marks, lists, tables) |
 | `number` | numeric value as-is |
+| `currency` | `{ amount, currency }` formatted with `decimals`, `showSymbol` and `showCode` |
 | `range` (array) | `min – max` |
 | `file` | `ZnFileList`: name, size and extension (list) or card with preview (grid); optional download |
 | `switch` / `checkbox` / boolean | `trueText` / `falseText` |

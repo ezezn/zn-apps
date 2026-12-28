@@ -32,6 +32,29 @@
     .card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
     /* Mensaje que aparecerá dinámicamente si el usuario está completamente offline */
     #offline-status { display: none; margin-top: 20px; color: #dc2626; font-weight: 500; }
+
+    /* Responsive grid: 4 cards on desktop, 2 on tablet, 1 on mobile */
+    @media (max-width: 900px) {
+      .grid {
+        flex-wrap: wrap;
+        max-width: 960px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .card {
+        flex: 1 1 100%;
+        max-width: 400px;
+      }
+    }
+    @media (max-width: 600px) {
+      .grid {
+        gap: 10px;
+      }
+      .card {
+        padding: 15px 20px;
+        font-size: 1rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -45,6 +68,8 @@
       <a class="card" href="./zound-box/">Ejecutar Zound box</a>
       <a class="card" href="./kitchensink/">Ejecutar Dev Kitchenksink</a>
       <a class="card" href="./daily-task-report/">Ejecutar Daily Task Report</a>
+      <a class="card" href="./finanzes/">Ejecutar Finanzes</a>
+      <a class="card" href="./zhell/">Ejecutar Zhell</a>
     </div>
 
     <div id="offline-status">⚠️ Estás navegando sin conexión a internet. Las aplicaciones cargadas previamente seguirán funcionando.</div>

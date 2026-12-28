@@ -24,10 +24,10 @@
 import '@zn-apps/ui-core/dist/ui-core.css'
 import { ZnApp, ZnDialogHost } from '@zn-apps/ui-core'
 import { ZnPwaInstallPrompt, ZnPwaUpdatePrompt } from '@zn-apps/pwa-integration'
-import { i18n } from './i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { useAppTheme } from './composables/useAppTheme.js'
 
-const t = (...args) => i18n.global.t(...args)
+const { t } = useI18n()
 const { preference } = useAppTheme()
 
 const pwaIconUrl = `${import.meta.env.BASE_URL}pwa-icon.svg`

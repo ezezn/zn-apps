@@ -124,7 +124,7 @@ import {
   ZnScreen,
   ZnSingleLineText
 } from '@zn-apps/ui-core'
-import { i18n } from '../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { useCatalogStore } from '../stores/catalog.js'
 import { useSessionStore } from '../stores/session.js'
 import {
@@ -135,7 +135,7 @@ import {
 import EmptyState from '../components/EmptyState.vue'
 import UserMenu from '../components/UserMenu.vue'
 
-const t = (...args) => i18n.global.t(...args)
+const { t, locale } = useI18n()
 const router = useRouter()
 const catalog = useCatalogStore()
 const session = useSessionStore()
@@ -190,7 +190,7 @@ async function submitCreate() {
     displayName,
     description: String(form.description ?? '').trim(),
     typeName: String(form.initialTypeName ?? '').trim() || t('home.defaultTypeName'),
-    locale: i18n.global.locale.value,
+    locale: locale.value,
     createdBy: session.user.id
   })
   if (!result) return

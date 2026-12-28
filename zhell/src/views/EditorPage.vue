@@ -157,15 +157,13 @@
       </ZnButton>
     </template>
 
-    <div class="state">
-      <p v-if="store.loading" class="state__text">{{ t('editor.loading') }}</p>
-
-      <ZnAlert v-else-if="store.error && !store.spec" variant="error" :dismissible="false">
-        {{ t(store.error) }}
-      </ZnAlert>
-
+    <PageStatus
+      :loading="store.loading"
+      :loading-text="t('editor.loading')"
+      :error="store.error && !store.spec ? t(store.error) : ''"
+    >
       <EmptyState
-        v-else-if="store.spec && !store.canEdit"
+        v-if="store.spec && !store.canEdit"
         icon="lock"
         :title="t('editor.accessDeniedTitle')"
         :description="t('editor.accessDeniedMessage')"
@@ -182,7 +180,7 @@
         action-icon="arrow_back"
         @action="goHome"
       />
-    </div>
+    </PageStatus>
   </ZnScreen>
 </template>
 
@@ -190,11 +188,12 @@
 import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ZnAlert, ZnButton, ZnIcon, ZnMasterSlaveLayout, ZnScreen } from '@zn-apps/ui-core'
-import { i18n } from '../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '../stores/editor.js'
 import { useCatalogStore } from '../stores/catalog.js'
 import { listDisplayName } from '../helpers/spec.js'
 import EmptyState from '../components/EmptyState.vue'
+import PageStatus from '../components/PageStatus.vue'
 import CollectionSelector from '../components/CollectionSelector.vue'
 import UserMenu from '../components/UserMenu.vue'
 import GeneralPanel from '../components/editor/GeneralPanel.vue'
@@ -206,8 +205,7 @@ const props = defineProps({
   projectName: { type: String, required: true }
 })
 
-const t = (...args) => i18n.global.t(...args)
-const locale = computed(() => i18n.global.locale.value)
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const store = useEditorStore()
@@ -279,84 +277,14 @@ watch(() => props.projectName, (name) => {
 })
 </script>
 
+<style scoped src="../styles/shell.css"></style>
+
 <style scoped>
 .editor-page {
   display: flex;
   flex-direction: column;
   gap: 16px;
   width: 100%;
-}
-
-.nav-link,
-.nav-item {
-  gap: 12px;
-}
-
-.nav-item {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.nav-item:disabled,
-.nav-link:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.nav-link--secondary {
-  margin-top: auto;
-}
-
-.master-user {
-  display: none;
-}
-
-.slave-user {
-  display: inline-flex;
-  margin-left: 12px;
-}
-
-@media (max-width: 768px) {
-  .master-user {
-    display: inline-flex;
-  }
-
-  .slave-user {
-    display: none;
-  }
-}
-
-.nav-item--add {
-  color: var(--md-primary);
-}
-
-.nav-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
-}
-
-.nav-group__title {
-  margin: 8px 0 2px;
-  padding: 0 16px;
-  color: var(--md-on-surface-variant);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.nav-group__hint {
-  margin: 2px 0 0;
-  padding: 0 16px;
-  color: var(--md-on-surface-variant);
-  font-size: 0.75rem;
-  line-height: 1.4;
 }
 
 .dirty-badge {
@@ -368,20 +296,6 @@ watch(() => props.projectName, (name) => {
   font-size: 0.75rem;
   font-weight: 500;
   white-space: nowrap;
-}
-
-.state {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px 0;
-}
-
-.state__text {
-  margin: 0;
-  padding: 32px 16px;
-  color: var(--md-on-surface-variant);
-  text-align: center;
 }
 
 @media (max-width: 600px) {

@@ -9,15 +9,17 @@ vi.mock('../../db/collectionManager.js', () => ({
   saveCollection: vi.fn()
 }))
 
-vi.mock('../../db/collectionExecutor.js', () => ({
-  listDocuments: vi.fn(),
-  createDocument: vi.fn(),
-  updateDocument: vi.fn(),
-  deleteDocument: vi.fn()
+vi.mock('../../db/dataRepository.js', () => ({
+  dataRepository: {
+    listByType: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn()
+  }
 }))
 
 const { loadCollection } = await import('../../db/collectionManager.js')
-const dataApi = await import('../../db/collectionExecutor.js')
+const { dataRepository } = await import('../../db/dataRepository.js')
 
 function buildSpec() {
   const spec = createSpec({
@@ -58,7 +60,7 @@ describe('executor store', () => {
       entry: { projectName: spec.projectName, displayName: spec.displayName },
       spec
     })
-    dataApi.listDocuments.mockResolvedValue([
+    dataRepository.listByType.mockResolvedValue([
       { id: 1, typeId: 'documentos', name: 'Beta', data: { estado: 'abierto' }, createdAt: '2026-01-01', updatedAt: '2026-01-01', createdBy: 'alice' },
       { id: 2, typeId: 'documentos', name: 'Alfa', data: { estado: 'cerrado' }, createdAt: '2026-01-02', updatedAt: '2026-01-02', createdBy: 'alice' }
     ])
@@ -71,7 +73,7 @@ describe('executor store', () => {
     expect(store.spec.displayName).toBe('Tareas')
     expect(store.selectedListId).toBe('default-documentos')
     expect(store.visibleDocuments.map((doc) => doc.id)).toEqual([2, 1])
-    expect(dataApi.listDocuments).toHaveBeenCalledWith('tareas', 'documentos')
+    expect(dataRepository.listByType).toHaveBeenCalledWith('tareas', 'documentos')
 
     store.selectList('list-abiertas')
     expect(store.visibleDocuments.map((doc) => doc.id)).toEqual([1])
@@ -105,19 +107,19 @@ describe('executor store', () => {
     const invalid = await store.createDocumentFromDraft({ name: '', data: {} })
     expect(invalid.ok).toBe(false)
     expect(invalid.errors).toEqual({ name: 'required', 'data.estado': 'required' })
-    expect(dataApi.createDocument).not.toHaveBeenCalled()
+    expect(dataRepository.create).not.toHaveBeenCalled()
 
-    dataApi.createDocument.mockResolvedValue({ id: 3, typeId: 'documentos', name: 'Nueva', data: { estado: 'abierto' } })
+    dataRepository.create.mockResolvedValue({ id: 3, typeId: 'documentos', name: 'Nueva', data: { estado: 'abierto' } })
     const created = await store.createDocumentFromDraft({ name: ' Nueva ', data: { estado: 'abierto' } })
     expect(created.ok).toBe(true)
     expect(store.documents).toHaveLength(3)
 
-    dataApi.updateDocument.mockResolvedValue({ id: 3, typeId: 'documentos', name: 'Editada', data: { estado: 'cerrado' } })
+    dataRepository.update.mockResolvedValue({ id: 3, typeId: 'documentos', name: 'Editada', data: { estado: 'cerrado' } })
     const updated = await store.updateDocumentFromDraft(3, { name: 'Editada', data: { estado: 'cerrado' } })
     expect(updated.ok).toBe(true)
     expect(store.documents.find((doc) => doc.id === 3).name).toBe('Editada')
 
-    dataApi.deleteDocument.mockResolvedValue(undefined)
+    dataRepository.remove.mockResolvedValue(undefined)
     expect(await store.removeDocument(3)).toBe(true)
     expect(store.documents).toHaveLength(2)
   })

@@ -4,34 +4,98 @@
  * de las librerías `ui-data-*` usando el mismo contrato de `ui-data-core`.
  */
 
-import { FieldTypes, formatFieldValue } from '@zn-apps/ui-data-core'
-import { PREDEFINED_FIELDS, VALUELESS_OPERATORS } from './filters.js'
+import { FieldTypes, normalizeOptions } from '@zn-apps/ui-data-core'
+import { VALUELESS_OPERATORS, applyList } from './filters.js'
+import { PREDEFINED_ATTRIBUTES, PREDEFINED_ATTRIBUTE_KEYS } from './predefinedFields.js'
+import { attributeToSchemaField, normalizeAttributeConfig } from './attributeTypes.js'
 import {
-  attributeTypeToFieldType,
-  normalizeAttributeConfig,
-  attributeToSchemaField,
-  isBuiltinAttributeType,
-  SUPPORTED_ATTRIBUTE_TYPES
-} from './attributeTypes.js'
-import { OPTION_FIELD_TYPES } from './spec.js'
+  isAttributeField,
+  isBooleanField,
+  isCurrencyField,
+  isMultiValueField,
+  isNumericField,
+  isOptionField
+} from './fieldKinds.js'
 
-/** Atributos predefinidos obligatorios en todo documento. */
-export const PREDEFINED_ATTRIBUTES = Object.freeze([
-  { key: 'id', type: FieldTypes.NUMBER },
-  { key: 'name', type: FieldTypes.TEXT },
-  { key: 'createdAt', type: FieldTypes.DATETIME },
-  { key: 'updatedAt', type: FieldTypes.DATETIME },
-  { key: 'createdBy', type: FieldTypes.TEXT }
-])
+/** Atributos predefinidos obligatorios en todo documento (re-export). */
+export { PREDEFINED_ATTRIBUTES }
 
 export function nowIso() {
   return new Date().toISOString()
 }
 
+function fieldConfig(field) {
+  return isAttributeField(field?.type) ? normalizeAttributeConfig(field.type, field.config) : {}
+}
+
+function documentAttributeValue(document, key) {
+  if (PREDEFINED_ATTRIBUTE_KEYS.includes(key)) return document?.[key]
+  return document?.data?.[key]
+}
+
+/**
+ * Resuelve las opciones efectivas de un campo en el ejecutor: opciones en
+ * línea, documentos de una lista configurada o documentos permitidos por el
+ * selector de documento.
+ */
+export function resolveFieldOptions(field, { spec = null, documentsByType = {} } = {}) {
+  if (!field) return []
+  const config = fieldConfig(field)
+  const byType = documentsByType || {}
+
+  function documentsForList(listId) {
+    const list = (spec?.lists ?? []).find((item) => item.id === listId)
+    if (!list) return []
+    const type = (spec?.documentTypes ?? []).find((item) => item.id === list.typeId) ?? null
+    return applyList(byType[list.typeId] ?? [], list, type)
+  }
+
+  if (field.type === 'single-option' || field.type === 'multi-option') {
+    if (config?.behavior?.source === 'list') {
+      const valueKey = config.behavior.valueField || 'id'
+      const labelKey = config.behavior.labelField || 'name'
+      const seen = new Set()
+      const options = []
+      for (const document of documentsForList(config.behavior.listId)) {
+        const rawValue = documentAttributeValue(document, valueKey)
+        if (rawValue === undefined || rawValue === null || rawValue === '') continue
+        const value = String(rawValue)
+        if (seen.has(value)) continue
+        seen.add(value)
+        const rawLabel = documentAttributeValue(document, labelKey)
+        options.push({ value, label: String(rawLabel ?? value) })
+      }
+      return options
+    }
+    return normalizeOptions(field.options)
+  }
+
+  if (field.type === 'document-picker') {
+    let documents = []
+    if (config?.behavior?.listId) {
+      documents = documentsForList(config.behavior.listId)
+    } else {
+      const allowed = Array.isArray(config?.behavior?.documentTypes)
+        ? config.behavior.documentTypes
+        : []
+      const typeIds = allowed.length > 0
+        ? allowed
+        : (spec?.documentTypes ?? []).map((type) => type.id)
+      documents = typeIds.flatMap((typeId) => byType[typeId] ?? [])
+    }
+    return documents.map((document) => ({
+      value: String(document.id),
+      label: String(document.name ?? document.id)
+    }))
+  }
+
+  return normalizeOptions(field.options)
+}
+
 /** Convierte un atributo custom de la spec en un campo de esquema `ui-data-*`. */
-export function customFieldToSchemaField(field) {
+export function customFieldToSchemaField(field, resolveOptions = null) {
   // Nuevo sistema de tipos de atributo
-  if (SUPPORTED_ATTRIBUTE_TYPES.includes(field?.type)) {
+  if (isAttributeField(field?.type)) {
     const schemaField = attributeToSchemaField({
       key: field.key,
       label: field.label,
@@ -42,6 +106,9 @@ export function customFieldToSchemaField(field) {
       config: field.config
     })
     schemaField.path = `data.${field.key}`
+    if (resolveOptions && (isOptionField(field.type) || field.type === 'document-picker')) {
+      schemaField.options = resolveOptions(field)
+    }
     return schemaField
   }
 
@@ -54,7 +121,7 @@ export function customFieldToSchemaField(field) {
     required: Boolean(field.required)
   }
 
-  if (OPTION_FIELD_TYPES.includes(type)) {
+  if (isOptionField(type)) {
     schemaField.options = (field.options ?? []).map((option) => ({
       value: option.value,
       label: option.label
@@ -67,7 +134,7 @@ export function customFieldToSchemaField(field) {
   if (type === FieldTypes.LIST) {
     schemaField.span = 2
   }
-  if (type === FieldTypes.SWITCH || type === FieldTypes.CHECKBOX) {
+  if (isBooleanField(type)) {
     if (field.defaultValue === true) schemaField.default = true
   } else if (field.defaultValue !== '' && field.defaultValue !== undefined && field.defaultValue !== null) {
     schemaField.default = field.defaultValue
@@ -76,9 +143,9 @@ export function customFieldToSchemaField(field) {
 }
 
 /** Esquema de formulario (crear/editar documento) para `ZnDataForm`. */
-export function buildDocumentFormSchema({ type, t, errors = {} }) {
+export function buildDocumentFormSchema({ type, t, errors = {}, resolveOptions = null }) {
   const customFields = (type?.fields ?? []).map((field) => {
-    const schemaField = customFieldToSchemaField(field)
+    const schemaField = customFieldToSchemaField(field, resolveOptions)
     if (errors[schemaField.path]) schemaField.error = errors[schemaField.path]
     return schemaField
   })
@@ -106,8 +173,8 @@ export function buildDocumentFormSchema({ type, t, errors = {} }) {
 }
 
 /** Esquema de vista (detalle de documento) para `ZnDataView`. */
-export function buildDocumentViewSchema({ type, t }) {
-  const customFields = (type?.fields ?? []).map((field) => customFieldToSchemaField(field))
+export function buildDocumentViewSchema({ type, t, resolveOptions = null }) {
+  const customFields = (type?.fields ?? []).map((field) => customFieldToSchemaField(field, resolveOptions))
   return {
     sections: [
       {
@@ -140,11 +207,11 @@ export function createDocumentDraft({ type, document = null } = {}) {
       data[field.key] = document.data[field.key]
     } else if (field.defaultValue !== '' && field.defaultValue !== undefined && field.defaultValue !== null) {
       data[field.key] = field.defaultValue
-    } else if (field.type === 'switch' || field.type === 'checkbox' || field.type === FieldTypes.SWITCH || field.type === FieldTypes.CHECKBOX) {
+    } else if (isBooleanField(field.type)) {
       data[field.key] = false
-    } else if (field.type === 'multi-option' || field.type === 'multi-select' || field.type === FieldTypes.MULTI_SELECT || field.type === FieldTypes.LIST) {
+    } else if (isMultiValueField(field.type)) {
       data[field.key] = []
-    } else if (field.type === 'currency') {
+    } else if (isCurrencyField(field.type)) {
       data[field.key] = { amount: 0, currency: 'USD' }
     } else {
       data[field.key] = ''
@@ -163,14 +230,94 @@ function isEmpty(value) {
   return false
 }
 
-/** Valida nombre y atributos custom obligatorios. Devuelve errores por ruta de campo. */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const PHONE_PATTERN = /^[+()\d\s.-]{6,}$/
+const HEX_PATTERN = /^#[0-9a-fA-F]{6}$/
+
+function isValidUrl(value) {
+  if (String(value).startsWith('/')) return true
+  try {
+    const parsed = new URL(String(value))
+    return ['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol)
+  } catch {
+    return false
+  }
+}
+
+function isValidPattern(pattern, value) {
+  try {
+    return new RegExp(pattern).test(String(value))
+  } catch {
+    return true
+  }
+}
+
+/** Valida nombre y atributos custom según su comportamiento y validación. */
 export function validateDocument(draft, type) {
   const errors = {}
   if (!String(draft?.name ?? '').trim()) errors.name = 'required'
   for (const field of type?.fields ?? []) {
-    if (!field.required) continue
+    const path = `data.${field.key}`
     const value = draft?.data?.[field.key]
-    if (isEmpty(value)) errors[`data.${field.key}`] = 'required'
+    const config = fieldConfig(field)
+    if (isEmpty(value)) {
+      if (field.required) errors[path] = 'required'
+      continue
+    }
+
+    if (field.type === 'number') {
+      const number = Number(value)
+      if (!Number.isFinite(number)) {
+        errors[path] = 'format'
+        continue
+      }
+      if (config?.behavior?.integer && !Number.isInteger(number)) {
+        errors[path] = 'integer'
+        continue
+      }
+      if (config?.behavior?.negative === false && number < 0) {
+        errors[path] = 'negative'
+        continue
+      }
+      const min = config?.behavior?.min
+      if (min !== null && min !== undefined && min !== '' && number < Number(min)) {
+        errors[path] = 'min'
+        continue
+      }
+      const max = config?.behavior?.max
+      if (max !== null && max !== undefined && max !== '' && number > Number(max)) {
+        errors[path] = 'max'
+        continue
+      }
+    }
+
+    if (typeof value === 'string') {
+      const pattern = config?.validation?.pattern
+      if (typeof pattern === 'string' && pattern.trim() !== '' && !isValidPattern(pattern, value)) {
+        errors[path] = 'pattern'
+        continue
+      }
+      if (field.type === 'email' && config?.validation?.email !== false && !EMAIL_PATTERN.test(value)) {
+        errors[path] = 'email'
+        continue
+      }
+      if (field.type === 'url' && config?.validation?.url !== false && !isValidUrl(value)) {
+        errors[path] = 'url'
+        continue
+      }
+      if (field.type === 'phone' && config?.validation?.phone !== false && !PHONE_PATTERN.test(value)) {
+        errors[path] = 'phone'
+        continue
+      }
+      if (field.type === 'color' && config?.validation?.hex !== false && !HEX_PATTERN.test(value)) {
+        errors[path] = 'hex'
+        continue
+      }
+      const maxLength = Number(config?.behavior?.maxLength)
+      if (Number.isFinite(maxLength) && maxLength > 0 && value.length > maxLength) {
+        errors[path] = 'maxLength'
+      }
+    }
   }
   return errors
 }
@@ -181,11 +328,11 @@ export function normalizeDocumentInput(draft, type) {
   for (const field of type?.fields ?? []) {
     const value = draft?.data?.[field.key]
     if (value === undefined) continue
-    if ((field.type === 'number' || field.type === FieldTypes.NUMBER) && value !== '' && value !== null) {
+    if (isNumericField(field.type) && value !== '' && value !== null) {
       data[field.key] = Number(value)
-    } else if (field.type === 'switch' || field.type === 'checkbox' || field.type === FieldTypes.SWITCH || field.type === FieldTypes.CHECKBOX) {
+    } else if (isBooleanField(field.type)) {
       data[field.key] = Boolean(value)
-    } else if (field.type === 'multi-option' || Array.isArray(value)) {
+    } else if (isMultiValueField(field.type) || Array.isArray(value)) {
       data[field.key] = Array.isArray(value) ? value.map((item) => String(item)) : value
     } else {
       data[field.key] = value
@@ -197,18 +344,6 @@ export function normalizeDocumentInput(draft, type) {
   }
 }
 
-/** Valor legible de un campo para filtros y resúmenes. */
-export function formatDocumentField(field, value, t) {
-  const options = {
-    emptyText: t('common.emptyValue'),
-    trueText: t('common.yes'),
-    falseText: t('common.no')
-  }
-  return formatFieldValue(field, value, options)
-}
-
 export function operatorNeedsValue(operator) {
   return !VALUELESS_OPERATORS.includes(operator)
 }
-
-export { PREDEFINED_FIELDS }

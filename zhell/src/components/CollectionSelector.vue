@@ -34,13 +34,14 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ZnIcon } from '@zn-apps/ui-core'
-import { i18n } from '../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { useCatalogStore } from '../stores/catalog.js'
 import { useSessionStore } from '../stores/session.js'
 import { canViewCollection } from '../helpers/permissions.js'
+import { useDismissable } from '../composables/useDismissable.js'
 
 const props = defineProps({
   projectName: { type: String, default: '' },
@@ -53,7 +54,7 @@ const props = defineProps({
   }
 })
 
-const t = (...args) => i18n.global.t(...args)
+const { t } = useI18n()
 const router = useRouter()
 const catalog = useCatalogStore()
 const session = useSessionStore()
@@ -82,31 +83,7 @@ function selectCollection(collection) {
   router.push({ name: props.routeName, params: { projectName: collection.projectName } })
 }
 
-function onDocumentPointerDown(event) {
-  if (!open.value) return
-  if (rootRef.value && !rootRef.value.contains(event.target)) close()
-}
-
-function onDocumentKeydown(event) {
-  if (open.value && event.key === 'Escape') close()
-}
-
-watch(open, (value) => {
-  if (typeof document === 'undefined') return
-  if (value) {
-    document.addEventListener('pointerdown', onDocumentPointerDown)
-    document.addEventListener('keydown', onDocumentKeydown)
-  } else {
-    document.removeEventListener('pointerdown', onDocumentPointerDown)
-    document.removeEventListener('keydown', onDocumentKeydown)
-  }
-})
-
-onBeforeUnmount(() => {
-  if (typeof document === 'undefined') return
-  document.removeEventListener('pointerdown', onDocumentPointerDown)
-  document.removeEventListener('keydown', onDocumentKeydown)
-})
+useDismissable(open, rootRef, close)
 
 watch(() => props.projectName, close)
 </script>

@@ -104,7 +104,16 @@ function clear() {
   if (props.live) emit('update:modelValue', {})
 }
 
-defineExpose({ save, cancel, reset, clear, value: localData })
+defineExpose({
+  save,
+  cancel,
+  reset,
+  clear,
+  /** Borrador actual (objeto plano), no el ref interno. */
+  get value() {
+    return localData.value
+  }
+})
 </script>
 
 <template>

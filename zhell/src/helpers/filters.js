@@ -3,6 +3,8 @@
  * especificación de una lista sobre los documentos de un tipo.
  */
 
+import { PREDEFINED_FIELD_KEYS, PREDEFINED_FIELDS } from './predefinedFields.js'
+
 export const FILTER_OPERATORS = Object.freeze({
   EQ: 'eq',
   NEQ: 'neq',
@@ -25,16 +27,8 @@ export const VALUELESS_OPERATORS = Object.freeze([
 
 export const SORT_DIRECTIONS = Object.freeze(['asc', 'desc'])
 
-/** Campos predefinidos disponibles en toda lista, además de los custom. */
-export const PREDEFINED_FIELDS = Object.freeze([
-  { key: 'name', type: 'text' },
-  { key: 'createdAt', type: 'datetime' },
-  { key: 'updatedAt', type: 'datetime' },
-  { key: 'createdBy', type: 'text' },
-  { key: 'id', type: 'number' }
-])
-
-export const PREDEFINED_FIELD_KEYS = Object.freeze(PREDEFINED_FIELDS.map((field) => field.key))
+/** Campos predefinidos disponibles en toda lista (fuente: `predefinedFields.js`). */
+export { PREDEFINED_FIELDS, PREDEFINED_FIELD_KEYS }
 
 export function normalizeFilter(filter) {
   const operator = FILTER_OPERATOR_LIST.includes(filter?.operator)

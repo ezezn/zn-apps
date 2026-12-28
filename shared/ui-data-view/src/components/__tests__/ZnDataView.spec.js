@@ -155,6 +155,23 @@ describe('ZnDataView', () => {
     expect(field.find('.zn-field-color__hex').text()).toBe('#00695C')
   })
 
+  it('presenta importes de moneda con formato', () => {
+    const currencySchema = {
+      sections: [
+        { fields: [{ path: 'total', type: 'currency', label: 'Total', showCode: true }] }
+      ]
+    }
+
+    const wrapper = mount(ZnDataView, {
+      props: {
+        schema: currencySchema,
+        modelValue: { total: { amount: 1234.5, currency: 'EUR' } }
+      }
+    })
+
+    expect(fieldByLabel(wrapper, 'Total').text()).toContain('€1,234.50 EUR')
+  })
+
   it('presenta el tipo file con ZnFileList en lista y en grilla', () => {
     const fileSchema = {
       sections: [

@@ -31,7 +31,7 @@ The shared contract behind the `ui-data-*` family: schema shape, nested JSON hel
 
 ## Field types
 
-`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (free scalar array), `richtext` (Markdown), `switch`, `checkbox`, `range`, `color` (`#RRGGBB`, edited with `ZnColorInput` and shown as a swatch plus its hex value), `file` (one file object or an array; see below).
+`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (free scalar array), `richtext` (Markdown), `switch`, `checkbox`, `range`, `color` (`#RRGGBB`, edited with `ZnColorInput` and shown as a swatch plus its hex value; `widget: 'hex-text'` uses a text input), `currency` (`{ amount, currency }`, formatted with `decimals`, `showSymbol` and `showCode`), `file` (one file object or an array; see below).
 
 `file` fields are edited with the `@zn-apps/ui-file` components and use the
 optional keys `accept` (native filter), `multiple` (array value), `layout`

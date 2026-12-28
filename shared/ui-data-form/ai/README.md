@@ -12,6 +12,7 @@ Consumes `ui-core` inputs and the `ui-data-core` contract; `richtext` fields ren
 | `ZnDataField` | Renders the `ui-core` input for `field.type` (all `FieldTypes`) |
 | `ZnDataListInput` | Internal: `FieldTypes.LIST` as editable MD3 input chips (add with Enter/comma, remove with × or Backspace) |
 | `ZnDataFileInput` | Internal: `FieldTypes.FILE` over `ZnFileInput` (`accept`, `multiple`, `layout` list\|grid, `preview`, `downloadable`, `autoBase64`) |
+| `ZnDataCurrencyInput` | Internal: `FieldTypes.CURRENCY` as number input + currency code, value `{ amount, currency }` |
 
 ## `ZnDataForm` props
 
@@ -42,6 +43,7 @@ Exposed methods: `save()`, `cancel()`, `reset()`, `clear()`, `value`.
 10. `richtext` renders `ZnRichTextEditor`; the value stays a Markdown string.
 11. `file` renders `ZnFileInput`: one `{ url, mimeType, name, size? }` object, or an array with `field.multiple`. `field.accept`, `field.layout` (`list`/`grid`), `field.preview`, `field.downloadable` and `field.autoBase64` are forwarded; the component has its own box, so `variant`/`size` do not apply.
 12. **Contract parity**: any new prop/state/type must also exist in `ZnDataViewField` and the `ZnDataEditorField` dialog.
+13. `currency` renders `ZnDataCurrencyInput` and keeps `{ amount, currency }`; `field.decimals` is forwarded. `color` uses `ZnSingleLineText` when `field.widget === 'hex-text'` (other values keep `ZnColorInput`). Text-like fields forward `field.pattern` and `field.maxlength`.
 
 ## Example
 

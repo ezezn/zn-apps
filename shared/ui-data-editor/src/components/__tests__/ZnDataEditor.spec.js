@@ -154,6 +154,36 @@ describe('ZnDataEditor', () => {
     expect(wrapper.find('dialog .zn-file-input__native').exists()).toBe(true)
   })
 
+  it('muestra y edita campos currency en el trigger y en el diálogo', async () => {
+    const currencySchema = {
+      sections: [{ fields: [{ path: 'total', type: 'currency', label: 'Total' }] }]
+    }
+
+    const wrapper = mount(ZnDataEditor, {
+      props: {
+        schema: currencySchema,
+        modelValue: { total: { amount: 42, currency: 'USD' } }
+      }
+    })
+
+    expect(wrapper.text()).toContain('$42.00')
+
+    await wrapper.find('.zn-field-trigger').trigger('click')
+    await nextTick()
+    await nextTick()
+
+    expect(wrapper.find('dialog .zn-currency-input__amount').exists()).toBe(true)
+    const amount = wrapper.find('dialog .zn-currency-input__amount')
+    expect(amount.element.value).toBe('42')
+
+    await amount.setValue('50')
+    await saveButton(wrapper).trigger('click')
+
+    expect(wrapper.emitted('update:modelValue')[0][0]).toMatchObject({
+      total: { amount: 50, currency: 'USD' }
+    })
+  })
+
   it('aplica variante y tamaño del editor al input del diálogo', async () => {
     const wrapper = mount(ZnDataEditor, {
       props: { schema, modelValue, variant: 'filled', size: 'large' }

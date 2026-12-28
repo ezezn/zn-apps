@@ -116,15 +116,13 @@
       </ZnButton>
     </template>
 
-    <div class="state">
-      <p v-if="store.loading" class="state-text">{{ t('executor.loading') }}</p>
-
-      <ZnAlert v-else-if="store.error && !store.spec" variant="error" :dismissible="false">
-        {{ t(store.error) }}
-      </ZnAlert>
-
+    <PageStatus
+      :loading="store.loading"
+      :loading-text="t('executor.loading')"
+      :error="store.error && !store.spec ? t(store.error) : ''"
+    >
       <EmptyState
-        v-else-if="store.spec && (!canView || !store.canRead)"
+        v-if="store.spec && (!canView || !store.canRead)"
         icon="lock"
         :title="t('executor.accessDeniedTitle')"
         :description="t('executor.accessDeniedMessage')"
@@ -151,7 +149,7 @@
         action-icon="arrow_back"
         @action="goHome"
       />
-    </div>
+    </PageStatus>
   </ZnScreen>
 </template>
 
@@ -168,13 +166,15 @@ import {
   useDialogs
 } from '@zn-apps/ui-core'
 import { ZnDataGrid } from '@zn-apps/ui-data-grid'
-import { i18n } from '../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { useExecutorStore } from '../stores/executor.js'
 import { useSessionStore } from '../stores/session.js'
 import { canEditCollection, canViewCollection } from '../helpers/permissions.js'
 import { VALUELESS_OPERATORS } from '../helpers/filters.js'
+import { customFieldToSchemaField } from '../helpers/documents.js'
 import { listDisplayName } from '../helpers/spec.js'
 import EmptyState from '../components/EmptyState.vue'
+import PageStatus from '../components/PageStatus.vue'
 import CollectionSelector from '../components/CollectionSelector.vue'
 import UserMenu from '../components/UserMenu.vue'
 import { useCatalogStore } from '../stores/catalog.js'
@@ -185,8 +185,7 @@ const props = defineProps({
   projectName: { type: String, required: true }
 })
 
-const t = (...args) => i18n.global.t(...args)
-const locale = computed(() => i18n.global.locale.value)
+const { t, locale } = useI18n()
 const router = useRouter()
 const { confirm } = useDialogs()
 const store = useExecutorStore()
@@ -255,13 +254,15 @@ const activeFilters = computed(() => {
 
 const columns = computed(() => {
   const type = store.selectedType
-  const customColumns = (type?.fields ?? []).map((field) => ({
-    key: `data.${field.key}`,
-    label: field.label || field.key,
-    type: field.type,
-    options: field.options,
-    sortable: false
-  }))
+  const customColumns = (type?.fields ?? []).map((field) => {
+    const schemaField = customFieldToSchemaField(field, store.resolveOptions)
+    return {
+      ...schemaField,
+      key: schemaField.path,
+      label: field.label || field.key,
+      sortable: false
+    }
+  })
 
   return [
     { key: 'name', label: t('executor.fields.name'), type: 'text', sortable: true },
@@ -297,9 +298,9 @@ function fieldLabel(key) {
 
 function filterValueLabel(key, value) {
   const field = (store.selectedType?.fields ?? []).find((item) => item.key === key)
-  const match = field?.options?.find((option) => option.value === value)
-  if (match) return match.label
-  return value
+  if (!field) return value
+  const match = store.resolveOptions(field).find((option) => option.value === value)
+  return match ? match.label : value
 }
 
 function openCreate() {
@@ -386,66 +387,14 @@ watch(() => props.projectName, (name) => {
 })
 </script>
 
+<style scoped src="../styles/shell.css"></style>
+
 <style scoped>
 .executor-page {
   display: flex;
   flex-direction: column;
   gap: 16px;
   width: 100%;
-}
-
-.nav-link,
-.nav-item {
-  gap: 12px;
-}
-
-.nav-item {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.nav-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
-}
-
-.nav-group__title {
-  margin: 8px 0 2px;
-  padding: 0 16px;
-  color: var(--md-on-surface-variant);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.nav-link--secondary {
-  margin-top: auto;
-}
-
-.master-user {
-  display: none;
-}
-
-.slave-user {
-  display: inline-flex;
-  margin-left: 12px;
-}
-
-@media (max-width: 768px) {
-  .master-user {
-    display: inline-flex;
-  }
-
-  .slave-user {
-    display: none;
-  }
 }
 
 .filters-summary {
@@ -459,19 +408,5 @@ watch(() => props.projectName, (name) => {
   color: var(--md-on-surface-variant);
   font-size: 0.8125rem;
   font-weight: 500;
-}
-
-.state {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px 0;
-}
-
-.state-text {
-  margin: 0;
-  padding: 32px 16px;
-  color: var(--md-on-surface-variant);
-  text-align: center;
 }
 </style>

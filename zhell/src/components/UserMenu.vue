@@ -36,14 +36,15 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ZnAvatar, ZnIcon } from '@zn-apps/ui-core'
-import { i18n } from '../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { useSessionStore } from '../stores/session.js'
+import { useDismissable } from '../composables/useDismissable.js'
 import UserSwitchDialog from './UserSwitchDialog.vue'
 
-const t = (...args) => i18n.global.t(...args)
+const { t } = useI18n()
 const router = useRouter()
 const session = useSessionStore()
 
@@ -69,31 +70,7 @@ function openManage() {
   router.push({ name: 'users' })
 }
 
-function onDocumentPointerDown(event) {
-  if (!open.value) return
-  if (rootRef.value && !rootRef.value.contains(event.target)) close()
-}
-
-function onDocumentKeydown(event) {
-  if (open.value && event.key === 'Escape') close()
-}
-
-watch(open, (value) => {
-  if (typeof document === 'undefined') return
-  if (value) {
-    document.addEventListener('pointerdown', onDocumentPointerDown)
-    document.addEventListener('keydown', onDocumentKeydown)
-  } else {
-    document.removeEventListener('pointerdown', onDocumentPointerDown)
-    document.removeEventListener('keydown', onDocumentKeydown)
-  }
-})
-
-onBeforeUnmount(() => {
-  if (typeof document === 'undefined') return
-  document.removeEventListener('pointerdown', onDocumentPointerDown)
-  document.removeEventListener('keydown', onDocumentKeydown)
-})
+useDismissable(open, rootRef, close)
 </script>
 
 <style scoped>

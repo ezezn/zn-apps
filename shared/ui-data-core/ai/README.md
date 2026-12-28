@@ -32,6 +32,7 @@ Form, view and editor consume the same `schema` and the same JSON `value`, so an
       rows: 4, maxlength: 500,                // textarea
       accept: 'image/*,.pdf', multiple: false, layout: 'grid', // file
       preview: true, downloadable: false, autoBase64: true,   // file
+      decimals: 2, showSymbol: true, showCode: false, // currency (`{ amount, currency }`)
       labelPosition: 'inline'                 // presentation override
     }]
   }]
@@ -59,7 +60,8 @@ Form, view and editor consume the same `schema` and the same JSON `value`, so an
 | `SWITCH` | `switch` | `ZnSwitch` | `trueText`/`falseText` |
 | `CHECKBOX` | `checkbox` | `ZnSwitch` | `trueText`/`falseText` |
 | `RANGE` | `range` | `ZnRangeInput` | `min – max` |
-| `COLOR` | `color` | `ZnColorInput` (hex `#RRGGBB`) | swatch + hex |
+| `COLOR` | `color` | `ZnColorInput` (hex `#RRGGBB`; `field.widget: 'hex-text'` uses a text input) | swatch + hex |
+| `CURRENCY` | `currency` | `ZnDataCurrencyInput` (`{ amount, currency }`; `decimals`) | formatted amount with `showSymbol`/`showCode` |
 | `FILE` | `file` | `ZnDataFileInput` → `ZnFileInput` (`accept`, `multiple`, `layout` list\|grid, `preview`, `downloadable`, `autoBase64`) | `ZnFileList` list\|grid; click opens the file, `downloadable` saves a copy |
 
 Adding a value here requires implementations in `ZnDataField`, `ZnDataViewField` and the `ZnDataEditorField` dialog, plus tests in the three libraries.
@@ -78,7 +80,7 @@ Adding a value here requires implementations in `ZnDataField`, `ZnDataViewField`
 |---|---|
 | Objects | `isObject`, `clone`, `merge(base, override)` (override wins), `pathParts`, `readAt(obj, path)`, `writeAt(obj, path, value)` (copy-on-write, creates intermediates, never mutates) |
 | Schema | `schemaSections`, `schemaFields`, `sectionColumns`, `fieldSpan`, `collectDefaults`, `withDefaults(schema, value)` (received value wins) |
-| Format | `normalizeOptions`, `optionLabel`, `formatFieldValue(field, value, options)` — `options`: `emptyText` (`'—'`), `trueText` (`'Yes'`), `falseText` (`'No'`), `separator` (`', '`); `richtext` yields plain text without Markdown syntax |
+| Format | `normalizeOptions`, `optionLabel`, `formatFieldValue(field, value, options)` — `options`: `emptyText` (`'—'`), `trueText` (`'Yes'`), `falseText` (`'No'`), `separator` (`', '`); `richtext` yields plain text without Markdown syntax; `currency` formats `{ amount, currency }` with `decimals`, `showSymbol` and `showCode` |
 
 ## Example
 

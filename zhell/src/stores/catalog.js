@@ -1,10 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { catalogRepository } from '../db/catalogRepository.js'
-import {
-  createCollection as createCollectionRecord,
-  removeCollection as removeCollectionRecord
-} from '../db/collectionManager.js'
+import { createCollection as createCollectionRecord } from '../db/collectionManager.js'
 
 /** Catálogo de colecciones visible en el lanzador (Home). */
 export const useCatalogStore = defineStore('catalog', () => {
@@ -45,21 +42,6 @@ export const useCatalogStore = defineStore('catalog', () => {
     }
   }
 
-  async function removeCollection(projectName) {
-    saving.value = true
-    error.value = ''
-    try {
-      await removeCollectionRecord(projectName)
-      collections.value = collections.value.filter((entry) => entry.projectName !== projectName)
-      return true
-    } catch {
-      error.value = 'home.removeError'
-      return false
-    } finally {
-      saving.value = false
-    }
-  }
-
   /** Inserta o reemplaza una entrada (por ejemplo tras guardar en el editor). */
   function applyEntry(entry) {
     if (!entry) return
@@ -69,11 +51,6 @@ export const useCatalogStore = defineStore('catalog', () => {
     ].sort((a, b) => String(a.displayName).localeCompare(String(b.displayName), 'es'))
   }
 
-  async function refresh() {
-    loaded.value = false
-    await load({ force: true })
-  }
-
   return {
     collections,
     loaded,
@@ -81,9 +58,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     saving,
     error,
     load,
-    refresh,
     createCollection,
-    removeCollection,
     applyEntry
   }
 })

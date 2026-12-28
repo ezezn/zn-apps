@@ -125,6 +125,23 @@ describe('ui-data-core · formato', () => {
     expect(formatFieldValue({ type: FieldTypes.RICHTEXT }, '')).toBe('—')
   })
 
+  it('formatea importes con moneda', () => {
+    expect(FieldTypes.CURRENCY).toBe('currency')
+    expect(
+      formatFieldValue({ type: FieldTypes.CURRENCY }, { amount: 1234.5, currency: 'USD' })
+    ).toBe('$1,234.50')
+    expect(
+      formatFieldValue({ type: FieldTypes.CURRENCY, showCode: true }, { amount: 10, currency: 'EUR' })
+    ).toBe('€10.00 EUR')
+    expect(
+      formatFieldValue(
+        { type: FieldTypes.CURRENCY, showSymbol: false, decimals: 0 },
+        { amount: 10.4, currency: 'USD' }
+      )
+    ).toBe('10')
+    expect(formatFieldValue({ type: FieldTypes.CURRENCY }, null)).toBe('—')
+  })
+
   it('formatea booleanos y valores vacíos', () => {
     expect(formatFieldValue({ type: FieldTypes.SWITCH }, true)).toBe('Yes')
     expect(formatFieldValue({ type: FieldTypes.TEXT }, null)).toBe('—')

@@ -27,7 +27,7 @@ import { computed } from 'vue'
 import { ZnSelect } from '@zn-apps/ui-core'
 import { ZnDataForm } from '@zn-apps/ui-data-form'
 import { FieldTypes } from '@zn-apps/ui-data-core'
-import { i18n } from '../../i18n/index.js'
+import { useI18n } from 'vue-i18n'
 import { PERMISSION_SCOPES } from '../../helpers/permissions.js'
 
 const props = defineProps({
@@ -35,7 +35,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update'])
-const t = (...args) => i18n.global.t(...args)
+const { t } = useI18n()
 
 const scopeOptions = computed(() =>
   PERMISSION_SCOPES.map((scope) => ({ value: scope, label: t(`common.scopes.${scope}`) }))

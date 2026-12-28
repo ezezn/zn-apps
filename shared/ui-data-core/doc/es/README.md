@@ -31,7 +31,7 @@ El contrato compartido de la familia `ui-data-*`: forma del esquema, utilidades 
 
 ## Tipos de campo
 
-`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (array libre de escalares), `richtext` (Markdown), `switch`, `checkbox`, `range`, `color` (`#RRGGBB`, editado con `ZnColorInput` y mostrado como muestra más su valor hex), `file` (un archivo o un array; ver abajo).
+`text`, `textarea`, `email`, `phone`, `number`, `date`, `time`, `datetime`, `select`, `multi-select`, `list` (array libre de escalares), `richtext` (Markdown), `switch`, `checkbox`, `range`, `color` (`#RRGGBB`, editado con `ZnColorInput` y mostrado como muestra más su valor hex; `widget: 'hex-text'` usa un campo de texto), `currency` (`{ amount, currency }`, formateado con `decimals`, `showSymbol` y `showCode`), `file` (un archivo o un array; ver abajo).
 
 Los campos `file` se editan con los componentes de `@zn-apps/ui-file` y usan las
 claves opcionales `accept` (filtro nativo), `multiple` (valor array), `layout`

@@ -11,10 +11,7 @@ import {
   validateProjectName
 } from '../helpers/projectName.js'
 import { createSpec, normalizeSpec } from '../helpers/spec.js'
-
-function nowIso() {
-  return new Date().toISOString()
-}
+import { nowIso } from '../helpers/documents.js'
 
 /** Entrada del catálogo derivada de la especificación guardada. */
 export function buildCatalogEntry(spec, existing = null) {
