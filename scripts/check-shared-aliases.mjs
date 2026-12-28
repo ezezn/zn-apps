@@ -68,11 +68,18 @@ function reachablePackages(project, byName) {
  */
 function aliasesPackageToSource(configFile, project) {
   const source = readFileSync(path.join(root, configFile), 'utf8')
-  const specifier = new RegExp(`['"]@zn-apps/${project.name.replace(/^@zn-apps\//, '')}['"]`)
+  const shortName = project.name.replace(/^@zn-apps\//, '')
+  // Acepta alias como cadena ('@zn-apps/x') o como expresión regular
+  // (/^@zn-apps\/x$/), necesaria para no capturar subrutas como /dist/...
+  const regexForm = `/^@zn-apps\\/${shortName}$/`
+  const mentionsSpecifier =
+    source.includes(`'@zn-apps/${shortName}'`) ||
+    source.includes(`"@zn-apps/${shortName}"`) ||
+    source.includes(regexForm)
   const libDir = project.dir.split('/').pop()
   const sourcePath = new RegExp(`/${libDir}/src/index\\.js`)
 
-  return specifier.test(source) && sourcePath.test(source)
+  return mentionsSpecifier && sourcePath.test(source)
 }
 
 function main() {
